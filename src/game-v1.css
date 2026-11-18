@@ -128,7 +128,12 @@
 .quest-checkpoint__copy { display: grid; gap: 3px; padding: 5px 8px; border: 2px solid #28483b; background: #fff9e0; box-shadow: 3px 3px 0 rgba(20, 50, 41, .6); }
 .quest-checkpoint__copy strong { font-size: 12px; font-weight: 790; line-height: 1.1; }
 .quest-checkpoint__copy small { color: #526560; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .02em; }
-.guide-figure--quest { z-index: 6; width: 7.2%; height: 14%; filter: drop-shadow(4px 5px 0 rgba(25, 50, 32, .7)); animation: guide-idle 1s steps(2, end) infinite; }
+.guide-figure--quest { z-index: 6; width: 5.3%; height: auto; aspect-ratio: 4 / 5; filter: drop-shadow(2px 3px 0 #17202a55); }
+.guide-figure--quest img { display: block; filter: none; }
+.guide-figure--quest i { position: absolute; inset: 0; display: none; background: var(--guide-strip) 0 0 / 300% 100% no-repeat; image-rendering: pixelated; }
+.guide-figure--quest:is([data-step='left'], [data-step='right']) img { visibility: hidden; }
+.guide-figure--quest:is([data-step='left'], [data-step='right']) i { display: block; animation: guide-walk .28s steps(1, end) 2; }
+.guide-figure--quest[data-step='left'] i { transform: scaleX(-1); }
 .map-object { position: absolute; z-index: 4; display: grid; gap: 5px; justify-items: center; width: max-content; padding: 0; transform: translate(-50%, -22px); border: 0; background: transparent; color: #173c32; font: 800 10px/1 ui-monospace, monospace; }
 .map-object__tile { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #17202a; background: var(--trail-color); box-shadow: 3px 3px 0 #17202a; color: #17202a; font-size: 20px; }
 .map-object__label { padding: 4px 6px; border: 1px solid #17202a; background: #fff8df; color: #17202a; }
@@ -141,6 +146,7 @@
 .map-object:focus-visible { outline: 3px solid #fff5be; outline-offset: 5px; }
 .relic-sprite { display: grid; grid-template-columns: repeat(7, 1fr); width: var(--sprite-size, 28px); height: var(--sprite-size, 28px); color: inherit; }
 .relic-sprite .is-filled { background: currentColor; }
+.relic-sprite .is-lit { background: #fff1be; }
 .map-castle--quest { z-index: 5; min-width: 0; gap: 4px; transform: translate(-50%, -32%); color: #bb5f3d; }
 .map-castle--quest svg { width: clamp(35px, 4vw, 58px); height: auto; }
 .map-castle--quest span { border-color: #28483b; border-radius: 0; box-shadow: 3px 3px 0 rgba(20, 50, 41, .6); }
@@ -213,6 +219,7 @@
 .practice-choices button:hover:not(:disabled) { border-color: var(--quest-aqua); background: color-mix(in srgb, var(--quest-aqua) 10%, var(--paper)); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--quest-shadow); }
 .practice-feedback, .practice-aside { border: 2px solid var(--quest-line); border-radius: 0; box-shadow: 4px 4px 0 var(--quest-shadow); background: var(--quest-paper); }
 .practice-aside blockquote { border-left-color: var(--quest-aqua); }
+.practice-aside img { width: 64px; height: 80px; }
 .challenge-heading svg { color: var(--quest-gold); }
 .challenge-count > div { border: 2px solid var(--quest-line); border-radius: 0; background: var(--quest-paper); }
 .challenge-count i { border-radius: 0; background: var(--quest-aqua); }
@@ -224,7 +231,7 @@
 
 @keyframes route-dash { to { stroke-dashoffset: -25; } }
 @keyframes checkpoint-beacon { 0%, 100% { box-shadow: 4px 5px 0 rgba(20, 50, 41, .75), 0 0 0 0 rgba(255, 245, 190, .75), inset 0 0 0 5px #75d4c6; } 50% { box-shadow: 4px 5px 0 rgba(20, 50, 41, .75), 0 0 0 8px rgba(255, 245, 190, 0), inset 0 0 0 5px #75d4c6; } }
-@keyframes guide-idle { 50% { transform: translateY(-4px); } }
+@keyframes guide-walk { 0%, 100% { background-position-x: 0%; } 25% { background-position-x: 50%; } 75% { background-position-x: 100%; } }
 @keyframes weather-drift { 0%, 100% { opacity: 0; } 30%, 72% { opacity: .6; } 100% { transform: translate(90px, -18px); } }
 @keyframes weather-dust { 0%, 100% { opacity: 0; } 33%, 65% { opacity: .75; } 100% { transform: translate(125px, 5px); } }
 @keyframes weather-snow { 0%, 100% { opacity: 0; } 30%, 78% { opacity: .8; } 100% { transform: translate(13px, 100px); } }
@@ -285,4 +292,6 @@
 @media (prefers-reduced-motion: reduce) {
   .quest-route__dash, .guide-figure--quest, .map-weather, .quest-checkpoint.is-current .quest-checkpoint__orb, .completion-burst span, .map-object__hint, .map-object--relic[aria-pressed='true'] .map-object__tile { animation: none; }
   .quest-primary, .quest-secondary, .quest-checkpoint, .mission-console__continue { transition: none; }
+  .guide-figure--quest:is([data-step='left'], [data-step='right']) img { visibility: visible; }
+  .guide-figure--quest:is([data-step='left'], [data-step='right']) i { display: none; animation: none; }
 }

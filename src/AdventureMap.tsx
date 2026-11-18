@@ -5,7 +5,8 @@ import type { LearningWorld, WorldStop } from './data/worlds'
 import type { ProgressRecord } from './types'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { fieldMissionId, fieldMissionRoute, mapHeight, mapWidth, traceRoute, worldTrails } from './data/world-trails'
-import teacher from './assets/profesor-guia-pixel.png'
+import teacher from './assets/retro/guide.png'
+import guideWalk from './assets/retro/guide-walk.png'
 import meadowArt from './assets/world-meadow-pixel.png'
 import dunesArt from './assets/world-dunes-pixel.png'
 import coastArt from './assets/world-coast-pixel.png'
@@ -51,8 +52,15 @@ const kindSymbol = (stop: WorldStop) => stop.kind === 'verb' ? 'V' : stop.kind =
 const chunkStops = (world: LearningWorld) => Array.from({ length: 5 }, (_, index) => world.stops.slice(index * 4, index * 4 + 4))
 const displayWorldName = (world: LearningWorld) => worldCopy[world.id]?.name ?? world.name
 
-function CastleIcon({ className = '' }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M8 23V12h12v7h10v-7h12v7h10v-7h12v11l-5 5v32H13V28l-5-5Z" fill="currentColor"/><path d="M28 60V45a8 8 0 0 1 16 0v15" fill="var(--castle-door, #f8f3e8)"/><path d="M8 28h56M20 12v16M42 12v16M52 12v16" stroke="var(--castle-lines, #f8f3e8)" strokeWidth="2"/></svg>
+function CastleIcon() {
+  return <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+    <path fill="#192337" d="M6 0h6v4H9v3h3v2h2v4h2v3H0v-3h2V9h2V7h2z" />
+    <path fill="#eb9c62" d="M7 1h4v2H7z" />
+    <path fill="#8dd6bf" d="M5 8h6v2h2v4h2v1H1v-1h2v-4h2z" />
+    <path fill="#467b77" d="M3 12h3v2H3zm7 0h3v2h-3z" />
+    <path fill="#192337" d="M7 10h2v1h1v4H6v-4h1z" />
+    <path fill="#f6d791" d="M8 3h1v4H8z" />
+  </svg>
 }
 
 function RouteLine({ route, branch }: { route: string; branch: string }) {
@@ -67,7 +75,7 @@ function RouteLine({ route, branch }: { route: string; branch: string }) {
 
 function RelicSprite({ pixels }: { pixels: readonly string[] }) {
   return <span className="relic-sprite" aria-hidden="true">
-    {[...pixels.join('')].map((pixel, index) => <i key={index} className={pixel === '#' ? 'is-filled' : undefined} />)}
+    {[...pixels.join('')].map((pixel, index) => <i key={index} className={pixel === '#' ? 'is-filled' : pixel === '+' ? 'is-lit' : undefined} />)}
   </span>
 }
 
@@ -87,6 +95,9 @@ function WorldMap({ world, progress, go, onTravel, showField }: { world: Learnin
   const sideTrailMessage = `The dotted trail branches off at ${checkpoints[mission.branchFrom][0]}.`
   const [mapMessage, setMapMessage] = useState(showField ? sideTrailMessage : 'Choose a checkpoint to open its missions, or follow the dotted side trail.')
   const [signRead, setSignRead] = useState(false)
+  const [guideStep, setGuideStep] = useState<'idle' | 'left' | 'right'>('idle')
+  const walkTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(walkTimer.current), [])
   useEffect(() => {
     const map = mapScrollRef.current
     const x = showField ? mission.position[0] : checkpoints[currentChapter][1]
@@ -101,13 +112,18 @@ function WorldMap({ world, progress, go, onTravel, showField }: { world: Learnin
   const copy = worldCopy[world.id]
 
   function selectStop(next: number | 'field', panMap = false) {
+    const x = next === 'field' ? mission.position[0] : checkpoints[next][1]
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (next !== selection && !reduceMotion) {
+      window.clearTimeout(walkTimer.current)
+      setGuideStep(x < guideX ? 'left' : 'right')
+      walkTimer.current = window.setTimeout(() => setGuideStep('idle'), 560)
+    }
     setSelection(next)
     setMapMessage(next === 'field' ? sideTrailMessage : `${checkpoints[next][0]} has ${chapters[next].length} missions.`)
     const map = mapScrollRef.current
     if (!panMap || !map) return
-    const x = next === 'field' ? mission.position[0] : checkpoints[next][1]
     const left = map.scrollWidth * x / mapWidth - map.clientWidth / 2
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     map.scrollTo({ left, behavior: reduceMotion ? 'instant' : 'smooth' })
   }
 
@@ -143,7 +159,12 @@ function WorldMap({ world, progress, go, onTravel, showField }: { world: Learnin
             <span className="quest-checkpoint__orb">{completed === stops.length ? '✓' : String(index + 1).padStart(2, '0')}</span><span className="quest-checkpoint__copy"><strong>{title}</strong><small>{completed}/{stops.length} missions</small></span>
           </button>
         })}
-        <div className="guide-figure guide-figure--quest" style={mapPoint(guideX + (guideX > 970 ? -128 : 47), guideY - 95)} aria-hidden="true"><img src={teacher} alt="" /></div>
+        <div className="guide-figure guide-figure--quest" data-step={guideStep} style={{
+          ...mapPoint(guideX + (guideX > 970 ? -112 : 38), guideY - 62),
+          '--guide-strip': `url("${guideWalk}")`,
+        } as CSSProperties} aria-hidden="true">
+          <img src={teacher} alt="" /><i />
+        </div>
         <button className="map-object map-object--sign" style={mapPoint(...sign)} aria-label="Trail sign" aria-expanded={signRead} onClick={() => {
           setSignRead(!signRead)
           setMapMessage(signRead ? 'Trail sign closed.' : mission.hint)
