@@ -7,9 +7,9 @@ import { useProgress } from './hooks/useProgress'
 import { useTheme } from './hooks/useTheme'
 import { AdventureHome, ReviewPage, VerbPractice, WorldChallenge, WorldFieldMission, WorldReview } from './AdventureMap'
 import { findWorld, worlds, type LearningWorld } from './data/worlds'
-import presentSimpleVisual from './assets/ejemplo-presente-simple.png'
-import prepositionsVisual from './assets/ejemplo-preposiciones.png'
-import countableVisual from './assets/ejemplo-contables.png'
+import presentSimpleVisual from './assets/retro/lesson-study.webp'
+import prepositionsVisual from './assets/retro/lesson-location.webp'
+import countableVisual from './assets/retro/lesson-quantity.webp'
 import type { ContentToken, Exercise, GrammarCategory, GrammarTable, GrammarTopic, LearningItem, ReferenceSection, SearchResult, TermLink } from './types'
 
 type Go = (route: string) => void
@@ -72,15 +72,18 @@ function RichSentence({ tokens, go }: { tokens: ContentToken[]; go: Go }) {
 }
 
 const lessonVisuals: Record<string, { src: string; english: string; spanish: string; alt: string }> = {
-  'present-simple': { src: presentSimpleVisual, english: 'I study English every evening.', spanish: 'Estudio inglés cada tarde.', alt: 'Una persona estudia inglés en su escritorio al atardecer.' },
-  prepositions: { src: prepositionsVisual, english: 'At the station · in the bag · on the table', spanish: 'En la estación · dentro de la bolsa · sobre la mesa', alt: 'Una estación, unas llaves dentro de una bolsa y un libro sobre una mesa.' },
-  'countable-quantifiers': { src: countableVisual, english: 'How many books? How much water?', spanish: '¿Cuántos libros? ¿Cuánta agua?', alt: 'Tres libros junto a una jarra y un vaso de agua.' },
+  'present-simple': { src: presentSimpleVisual, english: 'I study English every evening.', spanish: 'Estudio inglés cada tarde.', alt: 'A student reads at a desk as the sun sets.' },
+  prepositions: { src: prepositionsVisual, english: 'At the station · in the bag · on the table', spanish: 'En la estación · dentro de la bolsa · sobre la mesa', alt: 'A traveler at a station, keys inside a bag, and a book on a table.' },
+  'countable-quantifiers': { src: countableVisual, english: 'How many books? How much water?', spanish: '¿Cuántos libros? ¿Cuánta agua?', alt: 'Three books sit beside a jug and a glass of water.' },
 }
 
 function LessonVisual({ itemId }: { itemId: string }) {
   const visual = lessonVisuals[itemId]
   if (!visual) return null
-  return <figure className="lesson-visual"><img src={visual.src} alt={visual.alt} loading="lazy" /><figcaption><span>Ejemplo visual</span><strong>{visual.english}</strong><small lang="es">{visual.spanish}</small></figcaption></figure>
+  return <figure className="lesson-visual">
+    <img src={visual.src} alt={visual.alt} width={960} height={480} loading="lazy" />
+    <figcaption><span>Visual example</span><strong>{visual.english}</strong><small lang="es">{visual.spanish}</small></figcaption>
+  </figure>
 }
 
 function ExercisePanel({ exercise, topicId, onAttempt }: { exercise: Exercise; topicId: string; onAttempt: (id: string, correct: boolean) => void }) {
