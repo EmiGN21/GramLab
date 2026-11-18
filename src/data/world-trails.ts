@@ -226,8 +226,15 @@ export function traceRoute(points: readonly MapPoint[]) {
   const [start, ...rest] = points
   return rest.reduce((path, [x, y], index) => {
     const [previousX, previousY] = points[index]
-    const middleX = (previousX + x) / 2
-    return `${path} C${middleX} ${previousY}, ${middleX} ${y}, ${x} ${y}`
+    const steps = Math.max(2, Math.ceil(Math.abs(x - previousX) / 22))
+    for (let step = 1; step < steps; step += 1) {
+      const t = step / steps
+      const curve = t * t * (3 - 2 * t)
+      const nextX = Math.round((previousX + (x - previousX) * t) / 10) * 10
+      const nextY = Math.round((previousY + (y - previousY) * curve) / 10) * 10
+      path += `H${nextX}V${nextY}`
+    }
+    return `${path}H${x}V${y}`
   }, `M${start[0]} ${start[1]}`)
 }
 

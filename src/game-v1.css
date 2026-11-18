@@ -81,8 +81,8 @@
 .world-atlas__grid button { position: relative; isolation: isolate; grid-row: var(--atlas-row); grid-column: var(--atlas-column); display: grid; align-items: end; min-width: 0; min-height: 108px; overflow: hidden; padding: 10px; border: 2px solid #78948e; background: #1d2a32; color: #fff8df; text-align: left; }
 .world-atlas__grid button:hover, .world-atlas__grid button.is-active { border-color: var(--quest-gold); }
 .world-atlas__grid button:hover { translate: 0 -2px; box-shadow: 3px 3px 0 #091115; }
-.world-atlas__grid img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; image-rendering: pixelated; }
-.world-atlas__grid button::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #111b22 0%, #111b22d9 43%, #111b2220 100%); content: ''; }
+.world-atlas__grid img { position: absolute; z-index: -2; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: cover; object-position: center 18%; image-rendering: pixelated; }
+.world-atlas__grid button::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #17212c 38%, #17212ce8 47%, #17212c30 73%, #17212c00 100%); content: ''; }
 .world-atlas__grid span { display: grid; gap: 4px; min-width: 0; }
 .world-atlas__grid small { color: #ffe39e; font: 700 9px/1 ui-monospace, monospace; }
 .world-atlas__grid strong { font-size: 15px; }
@@ -103,7 +103,7 @@
 .map-scroll { width: auto; min-width: 0; margin: 0; align-self: start; overflow: auto; border: 0; border-right: 4px solid var(--quest-line); border-radius: 0; scrollbar-color: var(--quest-gold) var(--quest-night); }
 .map-stage.map-stage--quest { width: 100%; min-width: 650px; height: auto; aspect-ratio: 1200 / 820; background: #79a86f; }
 .map-stage--quest .map-backdrop { object-position: center 42%; image-rendering: pixelated; }
-.map-stage--quest::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgba(15, 29, 34, .23), transparent 35%); content: ''; pointer-events: none; }
+.map-stage--quest::before { position: absolute; z-index: 1; inset: 0; box-shadow: inset 0 0 0 2px #17202a33; content: ''; pointer-events: none; }
 .map-weather { position: absolute; z-index: 1; width: 5px; height: 5px; background: currentColor; color: #fff2c2; box-shadow: 29px 25px currentColor, 105px -16px currentColor, 205px 28px currentColor, 340px -43px currentColor, 432px 16px currentColor; pointer-events: none; }
 .map-weather--one { top: 27%; left: 15%; animation: weather-drift 14s -5s steps(36, end) infinite; }
 .map-weather--two { top: 72%; left: 30%; animation: weather-drift 20s -11s steps(42, end) infinite; }
@@ -112,9 +112,9 @@
 .landscape-volcano .map-weather { color: #ffbc65; animation-name: weather-embers; }
 .landscape-gothic .map-weather { color: #d9b3ff; animation-name: weather-embers; }
 .quest-route { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.quest-route__edge { fill: none; stroke: #254038; stroke-width: 28; stroke-linejoin: round; stroke-linecap: square; }
-.quest-route__bed { fill: none; stroke: var(--trail-color); stroke-width: 20; stroke-linejoin: round; stroke-linecap: square; }
-.quest-route__dash { fill: none; stroke: #fff5ca; stroke-width: 3; stroke-dasharray: 13 12; stroke-linecap: square; animation: route-dash 1.6s linear infinite; }
+.quest-route__edge { fill: none; stroke: #253441; stroke-width: 21; stroke-linejoin: miter; stroke-linecap: square; }
+.quest-route__bed { fill: none; stroke: var(--trail-color); stroke-width: 14; stroke-linejoin: miter; stroke-linecap: square; }
+.quest-route__dash { fill: none; stroke: #fff5ca; stroke-width: 2; stroke-dasharray: 7 18; stroke-linecap: square; animation: route-dash 1.6s steps(8, end) infinite; }
 .quest-route__branch-shadow, .quest-route__branch { fill: none; stroke-dasharray: 9 11; stroke-linecap: square; }
 .quest-route__branch-shadow { stroke: #17202a; stroke-width: 13; }
 .quest-route__branch { stroke: var(--trail-color); stroke-width: 5; }
@@ -157,7 +157,7 @@
 .mission-console { display: grid; align-content: start; min-width: 0; background: var(--quest-night); color: #fff8df; }
 .mission-console__top { display: flex; justify-content: space-between; padding: 15px 15px 12px; border-bottom: 2px solid #405c60; color: var(--quest-gold); font: 750 10px/1 ui-monospace, monospace; letter-spacing: .1em; }
 .mission-console__top strong { color: #d8ebe1; font: inherit; }
-.mission-console__minimap { position: relative; isolation: isolate; min-height: 152px; margin: 12px 13px 0; border: 2px solid #6f938e; background-color: #293e41; background-position: center; background-size: cover; }
+.mission-console__minimap { position: relative; isolation: isolate; min-height: 152px; margin: 12px 13px 0; border: 2px solid #6f938e; background-color: #293e41; background-position: center; background-size: 100% 100%; image-rendering: pixelated; }
 .mission-console__minimap::before { position: absolute; z-index: -1; inset: 0; background: #17202a94; content: ''; }
 .mission-console__minimap > span { position: absolute; top: 6px; left: 6px; padding: 4px 6px; background: #17202a; color: #fff8df; font: 700 9px/1 ui-monospace, monospace; letter-spacing: .1em; }
 .mission-console__minimap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -282,6 +282,8 @@
   .world-atlas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .world-atlas__route { display: none; }
   .world-atlas__grid button { grid-area: auto; min-height: 100px; }
+  .world-atlas__grid img { width: 100%; }
+  .world-atlas__grid button::after { background: linear-gradient(0deg, #17212c 9%, #17212ce0 48%, #17212c25 100%); }
   .world-header--game { align-items: start; }
   .world-header--game .world-header__progress { width: 86px; flex: 0 0 86px; }
   .mission-console__minimap { margin-inline: 8px; }
