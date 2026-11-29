@@ -3,9 +3,11 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { allItems, categoryMeta, findItem, relatedBacklinks, roleMeta, searchCatalog, tenseColumns, tenseGrid, tenseRows } from './data/catalog'
 import { contentIssues } from './data/integrity'
 import { irregularVerbs } from './data/verbs'
+import { emptyCourse, isCourseStop } from './data/course-pilot'
 import { useProgress } from './hooks/useProgress'
 import { useTheme } from './hooks/useTheme'
 import { AdventureHome, ReviewPage, VerbPractice, WorldChallenge, WorldFieldMission, WorldReview } from './AdventureMap'
+import { CoursePilot } from './CoursePilot'
 import { findWorld, worlds, type LearningWorld } from './data/worlds'
 import presentSimpleVisual from './assets/retro/lesson-study.webp'
 import prepositionsVisual from './assets/retro/lesson-location.webp'
@@ -189,7 +191,7 @@ function ReferenceSectionCard({ entry, go }: { entry: ReferenceSection; go: Go }
   </article>
 }
 
-function TopicPage({ item, sectionId, go, note, saveNote, onAttempt, missionWorld, completed }: {
+function TopicPage({ item, sectionId, go, note, saveNote, onAttempt, missionWorld, courseReturn, completed }: {
   item: LearningItem
   sectionId?: string
   go: Go
@@ -197,6 +199,7 @@ function TopicPage({ item, sectionId, go, note, saveNote, onAttempt, missionWorl
   saveNote: (id: string, text: string) => void
   onAttempt: (id: string, correct: boolean) => void
   missionWorld?: LearningWorld
+  courseReturn?: string
   completed: boolean
 }) {
   const [showSpanish, setShowSpanish] = useState(true)
@@ -217,7 +220,7 @@ function TopicPage({ item, sectionId, go, note, saveNote, onAttempt, missionWorl
   const missionIndex = missionWorld?.stops.findIndex((stop) => stop.kind === 'lesson' && stop.id === item.id) ?? -1
 
   return <main className={`page-shell topic-page ${showSpanish ? '' : 'hide-spanish'}`.trim()}>
-    <button className="back-button" onClick={() => go(missionWorld ? `#/?world=${missionWorld.id}` : '#/library')}>{missionWorld ? '← Back to map' : '← Library'}</button>
+    <button className="back-button" onClick={() => go(courseReturn ?? (missionWorld ? `#/?world=${missionWorld.id}` : '#/library'))}>{courseReturn ? '← Volver a la práctica' : missionWorld ? '← Back to map' : '← Library'}</button>
     <section className="topic-hero"><div><div className="topic-meta"><span className="level-tag">{item.level}</span><span>{item.category}</span></div><h1>{item.title}</h1><p>{item.overview}</p>{showSpanish && <p className="spanish-overview" lang="es">{item.spanishOverview}</p>}</div><button className={`language-toggle ${showSpanish ? 'active' : ''}`} onClick={() => setShowSpanish((value) => !value)} aria-pressed={showSpanish}><span>ES</span> Spanish support {showSpanish ? 'visible' : 'hidden'}</button></section>
     <RoleLegend />
     <LessonVisual itemId={item.id} />
@@ -228,7 +231,7 @@ function TopicPage({ item, sectionId, go, note, saveNote, onAttempt, missionWorl
       {topic.traps.length > 0 && <section className="warning-panel"><p className="eyebrow">Common mistakes</p><SpanishHint>Errores comunes</SpanishHint>{topic.traps.map((trap) => <p key={trap}><span>!</span>{trap}</p>)}</section>}
     </>}
     {table && <><section className="panel"><p className="eyebrow">Quick reference</p><SpanishHint>Tabla rápida</SpanishHint><h2>{table.subtitle}</h2><div className="reference-table-wrap"><table><thead><tr><th>Key</th><th>Meaning or form</th><th>Example</th></tr></thead><tbody>{table.rows.map((row) => <tr key={`${row.left}-${row.middle}`}><td>{row.left}{row.spanishLeft && <SpanishHint>{row.spanishLeft}</SpanishHint>}</td><td>{row.middle}{row.spanishMiddle && <SpanishHint>{row.spanishMiddle}</SpanishHint>}</td><td>{row.right}{row.spanishRight && <SpanishHint>{row.spanishRight}</SpanishHint>}</td></tr>)}</tbody></table></div></section>{table.notes.length > 0 && <section className="warning-panel"><p className="eyebrow">Remember</p><SpanishHint>Recuerda</SpanishHint>{table.notes.map((entry) => <p key={entry}><span>!</span>{entry}</p>)}</section>}</>}
-    {(item.sections ?? []).length > 0 && <section className="deep-sections"><div className="section-heading"><div><p className="eyebrow">Linked sections</p><h2>Jump straight to the detail</h2><SpanishHint>Ve directo al detalle</SpanishHint></div><div className="anchor-list">{item.sections!.map((entry) => <button onClick={() => go(`#/topic/${item.id}?section=${entry.id}${missionWorld ? `&world=${missionWorld.id}` : ''}`)} key={entry.id}>#{entry.id}</button>)}</div></div>{item.sections!.map((entry) => <ReferenceSectionCard entry={entry} go={go} key={entry.id} />)}</section>}
+    {(item.sections ?? []).length > 0 && <section className="deep-sections"><div className="section-heading"><div><p className="eyebrow">Linked sections</p><h2>Jump straight to the detail</h2><SpanishHint>Ve directo al detalle</SpanishHint></div><div className="anchor-list">{item.sections!.map((entry) => <button onClick={() => go(`#/topic/${item.id}?section=${entry.id}${missionWorld ? `&world=${missionWorld.id}` : ''}${courseReturn ? `&course=${courseReturn.slice('#/course/'.length)}` : ''}`)} key={entry.id}>#{entry.id}</button>)}</div></div>{item.sections!.map((entry) => <ReferenceSectionCard entry={entry} go={go} key={entry.id} />)}</section>}
     {exercises.length > 0 && <div className="practice-grid">{exercises.map((exercise) => <ExercisePanel key={exercise.id} exercise={exercise} topicId={item.id} onAttempt={onAttempt} />)}</div>}
     {missionWorld && <section className="mission-finish panel" aria-label="Mission progress">
       <p role="status">{completed ? 'Mission cleared!' : exercises.length ? 'Answer a practice question correctly to clear this mission.' : 'Done reading? Mark this mission as read.'}</p>
@@ -262,7 +265,7 @@ function DataPage({ completed, attempts, noteCount, exportProgress, importProgre
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; try { await importProgress(file); setMessage('Backup imported successfully.') } catch (error) { setMessage(error instanceof Error ? error.message : 'The backup could not be imported.') } event.target.value = '' }
-  return <main className="page-shell"><section className="page-intro"><p className="eyebrow">Local data</p><h1>Your laboratory lives in this browser</h1><SpanishHint>Tu laboratorio vive en este navegador</SpanishHint><p>No account, cloud, or external services. Your practice and notes can travel in a JSON backup.<SpanishHint>Sin cuenta, nube ni servicios externos. Tus prácticas y notas pueden viajar en un respaldo JSON.</SpanishHint></p></section><section className="stats-grid"><div><strong>{allItems.length}</strong><span>available notes</span></div><div><strong>{completed}</strong><span>paradas practicadas</span></div><div><strong>{attempts}</strong><span>attempts</span></div><div><strong>{noteCount}</strong><span>personal notes</span></div></section><section className="panel backup-panel"><div><p className="eyebrow">GramLab v2 backup</p><h2>Export or restore everything</h2><SpanishHint>Exporta o restaura todo</SpanishHint><p>It also accepts Grammar Canvas v1 backups and preserves attempts and completed topics.<SpanishHint>También acepta respaldos v1 de Grammar Canvas y conserva intentos y temas completados.</SpanishHint></p></div><div><button className="primary-button" onClick={exportProgress}>Export backup</button><button className="secondary-button" onClick={() => fileRef.current?.click()}>Import backup</button><input hidden ref={fileRef} type="file" accept=".json,application/json" onChange={handleImport} />{message && <p role="status" className="import-message">{message}</p>}</div></section><section className="panel integrity-panel"><div><p className="eyebrow">Content integrity</p><h2>{contentIssues.length ? `${contentIssues.length} warnings to review` : 'Index verified'}</h2><p>{contentIssues.length ? 'The app found pending editorial references.' : 'No duplicate IDs, broken links, missing sections, or missing verb references.'}</p></div><span className={contentIssues.length ? 'status-warn' : 'status-ok'}>{contentIssues.length ? 'REVIEW' : 'OK'}</span>{contentIssues.length > 0 && <ul>{contentIssues.map((issue) => <li key={`${issue.type}-${issue.detail}`}>{issue.detail}</li>)}</ul>}</section><section className="danger-zone"><h2>Reset local data</h2><SpanishHint>Reiniciar datos locales</SpanishHint><p>Deletes GramLab practice and notes in this browser. Your color theme remains unchanged.<SpanishHint>Borra prácticas y notas de GramLab en este navegador. El modo de color se conserva.</SpanishHint></p><button onClick={() => { if (window.confirm('Delete GramLab practice and local notes?')) resetProgress() }}>Delete practice and notes</button></section></main>
+  return <main className="page-shell"><section className="page-intro"><p className="eyebrow">Local data</p><h1>Your laboratory lives in this browser</h1><SpanishHint>Tu laboratorio vive en este navegador</SpanishHint><p>No account, cloud, or external services. Your course progress, practice, and notes can travel in a JSON backup.<SpanishHint>Sin cuenta, nube ni servicios externos. Tu avance del curso, prácticas y notas pueden viajar en un respaldo JSON.</SpanishHint></p></section><section className="stats-grid"><div><strong>{allItems.length}</strong><span>available notes</span></div><div><strong>{completed}</strong><span>paradas practicadas</span></div><div><strong>{attempts}</strong><span>attempts</span></div><div><strong>{noteCount}</strong><span>personal notes</span></div></section><section className="panel backup-panel"><div><p className="eyebrow">GramLab v2 backup</p><h2>Export or restore everything</h2><SpanishHint>Exporta o restaura todo</SpanishHint><p>It also accepts Grammar Canvas v1 backups and preserves attempts and completed topics.<SpanishHint>También acepta respaldos v1 de Grammar Canvas y conserva intentos y temas completados.</SpanishHint></p></div><div><button className="primary-button" onClick={exportProgress}>Export backup</button><button className="secondary-button" onClick={() => fileRef.current?.click()}>Import backup</button><input hidden ref={fileRef} type="file" accept=".json,application/json" onChange={handleImport} />{message && <p role="status" className="import-message">{message}</p>}</div></section><section className="panel integrity-panel"><div><p className="eyebrow">Content integrity</p><h2>{contentIssues.length ? `${contentIssues.length} warnings to review` : 'Index verified'}</h2><p>{contentIssues.length ? 'The app found pending editorial references.' : 'No duplicate IDs, broken links, missing sections, or missing verb references.'}</p></div><span className={contentIssues.length ? 'status-warn' : 'status-ok'}>{contentIssues.length ? 'REVIEW' : 'OK'}</span>{contentIssues.length > 0 && <ul>{contentIssues.map((issue) => <li key={`${issue.type}-${issue.detail}`}>{issue.detail}</li>)}</ul>}</section><section className="danger-zone"><h2>Reset local data</h2><SpanishHint>Reiniciar datos locales</SpanishHint><p>Deletes course progress, practice, and notes in this browser.<SpanishHint>Borra el avance del curso, las prácticas y las notas de este navegador.</SpanishHint></p><button onClick={() => { if (window.confirm('Delete course progress, practice, and local notes?')) resetProgress() }}>Delete local progress</button></section></main>
 }
 
 function NotFound({ go }: { go: Go }) { return <main className="page-shell empty-state"><p className="eyebrow">404</p><h1>That note does not exist</h1><SpanishHint>Esa ficha no existe</SpanishHint><button className="primary-button" onClick={() => go('#/')}>Back to the laboratory</button></main> }
@@ -270,7 +273,7 @@ function NotFound({ go }: { go: Go }) { return <main className="page-shell empty
 function App() {
   const [route, setRoute] = useState(readRoute)
   const { theme, toggleTheme } = useTheme()
-  const { progress, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary } = useProgress()
+  const { progress, updateCourse, storageWarning, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary } = useProgress()
   useEffect(() => { const update = () => setRoute(readRoute()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update) }, [])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }) }, [route.path])
   const go: Go = (next) => { if (window.location.hash === next) setRoute(readRoute()); else window.location.hash = next }
@@ -279,9 +282,19 @@ function App() {
   const missionWorld = route.params.get('world') ? findWorld(route.params.get('world')!) : undefined
   const worldReviewMatch = route.path.match(/^\/world\/([^/]+)\/review\/([^/]+)$/)
   const fieldMatch = route.path.match(/^\/world\/([^/]+)\/field$/)
+  const courseStop = route.path.match(/^\/course\/([^/]+)$/)?.[1] ?? ''
+  const returnStop = route.params.get('course') ?? ''
+  const isLegacyMap = route.path === '/map' || (route.path === '/' && route.params.has('world'))
+  const isCourseMap = route.path === '/' && !isLegacyMap
+  const course = progress.course ?? emptyCourse()
+  const courseScene = courseStop === 'avatars' || courseStop === 'city' || courseStop === 'atlas' ? courseStop : undefined
+
+  if (isCourseMap || isCourseStop(courseStop) || courseScene) {
+    return <CoursePilot stop={isCourseStop(courseStop) ? courseStop : undefined} scene={courseScene} progress={course} updateCourse={updateCourse} go={go} storageWarning={storageWarning} exportProgress={exportProgress} />
+  }
 
   let content
-  if (route.path === '/') content = <AdventureHome selectedWorld={route.params.get('world') ?? undefined} showField={route.params.get('view') === 'field'} progress={progress} go={go} />
+  if (isLegacyMap) content = <AdventureHome selectedWorld={route.params.get('world') ?? undefined} showField={route.params.get('view') === 'field'} progress={progress} go={go} />
   else if (route.path === '/library') content = <Library go={go} selectedCategory={route.params.get('category') ?? undefined} />
   else if (route.path === '/tenses') content = <main className="page-shell tense-page"><button className="back-button" onClick={() => go('#/?world=viaje-en-el-tiempo')}>← Time Dunes</button><TenseMatrix go={go} /></main>
   else if (route.path === '/verbs') content = <VerbDictionary selectedId={route.params.get('verb') ?? undefined} go={go} />
@@ -296,10 +309,10 @@ function App() {
   }
   else if (route.path.startsWith('/world/') && route.path.endsWith('/challenge')) { const worldId = decodeURIComponent(route.path.slice('/world/'.length, -'/challenge'.length)); content = findWorld(worldId) ? <WorldChallenge key={worldId} worldId={worldId} progress={progress} onAttempt={recordAttempt} go={go} /> : <NotFound go={go} /> }
   else if (route.path === '/data') content = <DataPage completed={worlds.flatMap((world) => world.stops).filter((stop) => progress.topics[stop.id]?.completed).length} attempts={summary.attempts} noteCount={summary.notes} exportProgress={exportProgress} importProgress={importProgress} resetProgress={resetProgress} />
-  else if (item) content = <TopicPage item={item} sectionId={route.params.get('section') ?? undefined} go={go} note={progress.notes[item.id]?.text ?? ''} saveNote={saveNote} onAttempt={recordAttempt} missionWorld={missionWorld?.stops.some((stop) => stop.kind === 'lesson' && stop.id === item.id) ? missionWorld : undefined} completed={Boolean(progress.topics[item.id]?.completed)} />
+  else if (item) content = <TopicPage item={item} sectionId={route.params.get('section') ?? undefined} go={go} note={progress.notes[item.id]?.text ?? ''} saveNote={saveNote} onAttempt={recordAttempt} missionWorld={missionWorld?.stops.some((stop) => stop.kind === 'lesson' && stop.id === item.id) ? missionWorld : undefined} courseReturn={isCourseStop(returnStop) ? `#/course/${returnStop}` : undefined} completed={Boolean(progress.topics[item.id]?.completed)} />
   else content = <NotFound go={go} />
 
-  return <div className="app-shell"><header className="site-header game-hud"><button className="brand game-brand" onClick={() => go('#/')} aria-label="Go to the GramLab world map"><span className="game-brand__tile" aria-hidden="true">GL</span><span><strong>GramLab</strong><small>ENGLISH QUEST</small></span></button><nav aria-label="Main navigation"><button className={route.path === '/' ? 'active' : ''} onClick={() => go('#/')}>Map</button><button className={route.path === '/library' || Boolean(item) ? 'active' : ''} onClick={() => go('#/library')}>Notes</button><button className={route.path === '/verbs' || route.path.startsWith('/practice/verb/') ? 'active' : ''} onClick={() => go('#/verbs')}>Verbs</button><button className={route.path === '/review' ? 'active' : ''} onClick={() => go('#/review')}>Review</button><button className={route.path === '/data' ? 'active' : ''} onClick={() => go('#/data')}>Save</button></nav><SearchBox go={go} compact /><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`${theme === 'light' ? 'Dark' : 'Light'} mode`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☀'}</span></button></header>{content}<footer><span><strong>GramLab</strong> · an English quest, saved locally</span><span>{allItems.length} notes · {irregularVerbs.length} verbs · offline</span></footer></div>
+  return <div className="app-shell"><header className="site-header game-hud"><button className="brand game-brand" onClick={() => go('#/')} aria-label="Go to the GramLab course"><span className="game-brand__tile" aria-hidden="true">GL</span><span><strong>GramLab</strong><small>ENGLISH QUEST</small></span></button><nav aria-label="Main navigation"><button className={isCourseMap || isCourseStop(courseStop) || isLegacyMap ? 'active' : ''} onClick={() => go('#/')}>Map</button><button className={route.path === '/library' || Boolean(item) ? 'active' : ''} onClick={() => go('#/library')}>Notes</button><button className={route.path === '/verbs' || route.path.startsWith('/practice/verb/') ? 'active' : ''} onClick={() => go('#/verbs')}>Verbs</button><button className={route.path === '/review' ? 'active' : ''} onClick={() => go('#/review')}>Review</button><button className={route.path === '/data' ? 'active' : ''} onClick={() => go('#/data')}>Save</button></nav><SearchBox go={go} compact /><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`${theme === 'light' ? 'Dark' : 'Light'} mode`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☀'}</span></button></header>{storageWarning && <p className="course-storage-warning" role="status" lang="es">{storageWarning} <button onClick={exportProgress}>Exportar respaldo</button></p>}{content}<footer><span><strong>GramLab</strong> · an English quest, saved locally</span><span>{allItems.length} notes · {irregularVerbs.length} verbs · offline</span></footer></div>
 }
 
 export default App

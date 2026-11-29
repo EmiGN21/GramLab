@@ -1,40 +1,62 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { LegacyProgressRecord, ProgressRecord } from '../types'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { emptyCourse, isCourseProgress } from '../data/course-pilot'
+import type { CourseProgress } from '../data/course-pilot'
+import type { LegacyProgressRecord, ProgressRecord, TopicNote, TopicProgress } from '../types'
 
 const STORAGE_KEY = 'gramlab-data-v2'
 const LEGACY_KEY = 'grammar-canvas-progress-v1'
 
 const emptyProgress = (): ProgressRecord => ({ version: 2, topics: {}, notes: {} })
-const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object'
-const isLegacy = (value: unknown): value is LegacyProgressRecord => isObject(value) && value.version === 1 && isObject(value.topics)
-const isCurrent = (value: unknown): value is ProgressRecord => isObject(value) && value.version === 2 && isObject(value.topics) && isObject(value.notes)
+const isObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0
+const isTopic = (value: unknown): value is TopicProgress => isObject(value) && isCount(value.attempts) && isCount(value.correct) && value.correct <= value.attempts && typeof value.completed === 'boolean' && (value.lastPracticedAt === undefined || typeof value.lastPracticedAt === 'string')
+const isNote = (value: unknown): value is TopicNote => isObject(value) && typeof value.text === 'string' && typeof value.updatedAt === 'string'
+const isLegacy = (value: unknown): value is LegacyProgressRecord => isObject(value) && value.version === 1 && isObject(value.topics) && Object.values(value.topics).every(isTopic)
+const isCurrent = (value: unknown): value is ProgressRecord => isObject(value) && value.version === 2 && isObject(value.topics) && Object.values(value.topics).every(isTopic) && isObject(value.notes) && Object.values(value.notes).every(isNote) && (value.course === undefined || isCourseProgress(value.course))
 const migrate = (value: LegacyProgressRecord): ProgressRecord => ({ version: 2, topics: value.topics, notes: {} })
 
-const readProgress = (): ProgressRecord => {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved) {
+const readProgress = () => {
+  let badSave = false
+  for (const key of [STORAGE_KEY, LEGACY_KEY]) {
+    try {
+      const saved = window.localStorage.getItem(key)
+      if (saved === null) continue
       const parsed: unknown = JSON.parse(saved)
       if (isCurrent(parsed)) return parsed
       if (isLegacy(parsed)) return migrate(parsed)
+      badSave = true
+    } catch {
+      badSave = true
     }
-    const legacy = window.localStorage.getItem(LEGACY_KEY)
-    if (legacy) {
-      const parsed: unknown = JSON.parse(legacy)
-      if (isLegacy(parsed)) return migrate(parsed)
-    }
-  } catch {
-    // A corrupt value should never prevent GramLab from opening.
   }
-  return emptyProgress()
+  return badSave ? null : emptyProgress()
 }
 
 export const useProgress = () => {
-  const [progress, setProgress] = useState<ProgressRecord>(readProgress)
+  const [initial] = useState(() => {
+    const progress = readProgress()
+    return { damaged: progress === null, progress: progress ?? emptyProgress() }
+  })
+  const [progress, setProgress] = useState(initial.progress)
+  const [storageWarning, setStorageWarning] = useState(initial.damaged ? 'No se pudo leer el guardado anterior. Puedes seguir jugando y exportar un respaldo.' : '')
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
-  }, [progress])
+    if (initial.damaged && progress === initial.progress) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+      setStorageWarning('')
+    } catch {
+      setStorageWarning('No se pudo guardar en este navegador. Exporta un respaldo para conservar tu avance.')
+    }
+  }, [initial, progress])
+
+  const updateCourse = useCallback((update: (current: CourseProgress) => CourseProgress) => {
+    setProgress((current) => {
+      const currentCourse = current.course ?? emptyCourse()
+      const course = update(currentCourse)
+      return course === currentCourse ? current : { ...current, course }
+    })
+  }, [])
 
   const recordAttempt = (topicId: string, correct: boolean) => {
     setProgress((current) => {
@@ -71,10 +93,12 @@ export const useProgress = () => {
   }
 
   const importProgress = async (file: File) => {
-    const parsed: unknown = JSON.parse(await file.text())
+    const raw = await file.text()
+    let parsed: unknown
+    try { parsed = JSON.parse(raw) } catch { throw new Error('El respaldo no contiene JSON válido.') }
     if (isCurrent(parsed)) setProgress(parsed)
     else if (isLegacy(parsed)) setProgress(migrate(parsed))
-    else throw new Error('This file is not a valid GramLab or Grammar Canvas backup.')
+    else throw new Error('Este archivo no es un respaldo válido de GramLab o Grammar Canvas.')
   }
 
   const summary = useMemo(() => ({
@@ -83,5 +107,5 @@ export const useProgress = () => {
     notes: Object.values(progress.notes).filter((note) => note.text.trim()).length,
   }), [progress])
 
-  return { progress, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary }
+  return { progress, updateCourse, storageWarning, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary }
 }

@@ -1,3 +1,5 @@
+import type { CourseProgress } from './data/course-pilot'
+
 export type Level = 'A1' | 'A2' | 'B1' | 'B2'
 
 export type TopicStatus = 'ready' | 'coming-soon'
@@ -163,6 +165,7 @@ export type ProgressRecord = {
   version: 2
   topics: Record<string, TopicProgress>
   notes: Record<string, TopicNote>
+  course?: CourseProgress
 }
 
 export type VerbEntry = {

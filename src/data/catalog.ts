@@ -33,7 +33,21 @@ const section = (value: ReferenceSection): ReferenceSection => value
 const metadata: Record<string, { category: GrammarCategory; aliases?: string[]; keywords?: string[]; sections?: ReferenceSection[] }> = {
   'present-simple': {
     category: 'Tenses & time', aliases: ['simple present', 'presente simple'], keywords: ['do', 'does', 'routine', 'habits'],
-    sections: [section({ id: 'quick', title: 'Quick answer', spanishTitle: 'Respuesta rápida', quickAnswer: 'Use the Present Simple for routines, facts, and schedules. With he, she, and it, add -s in affirmative sentences; use does + base verb in questions.', spanishQuickAnswer: 'Usa Present Simple para rutinas, hechos y horarios. En he/she/it el verbo afirmativo lleva -s; en preguntas usa does + verbo base.', pattern: 'Subject + base verb (or verb + -s)', links: [link('question-words'), link('frequency-adverbs')] })],
+    sections: [
+      section({ id: 'quick', title: 'Quick answer', spanishTitle: 'Respuesta rápida', quickAnswer: 'Use the Present Simple for routines, facts, and schedules. With he, she, and it, add -s in affirmative sentences; use does + base verb in questions.', spanishQuickAnswer: 'Usa Present Simple para rutinas, hechos y horarios. En he/she/it el verbo afirmativo lleva -s; en preguntas usa does + verbo base.', pattern: 'Subject + base verb (or verb + -s)', links: [link('question-words'), link('frequency-adverbs')] }),
+      section({
+        id: 'to-be', title: 'To be in the present', spanishTitle: 'To be en presente',
+        quickAnswer: 'Choose am, is, or are from the subject to describe who someone is or where someone is.',
+        spanishQuickAnswer: 'Elige am, is o are según el sujeto para decir quién es alguien o dónde está.',
+        pattern: 'Subject + am / is / are + detail',
+        rows: [
+          { key: 'I → am', meaning: 'I’m', example: 'I am Nora.', spanishExample: 'Soy Nora.' },
+          { key: 'he / she / it → is', meaning: 'he’s / she’s / it’s', example: 'She is my friend.', spanishExample: 'Ella es mi amiga.' },
+          { key: 'you / we / they → are', meaning: 'you’re / we’re / they’re', example: 'We are at school.', spanishExample: 'Estamos en el instituto.' },
+        ],
+        links: [link('pronouns'), link('be', undefined, 'verb')],
+      }),
+    ],
   },
   'present-continuous': {
     category: 'Tenses & time', aliases: ['present progressive', 'presente continuo'], keywords: ['now', 'ing', 'am is are'],
