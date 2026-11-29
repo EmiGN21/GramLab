@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { allItems, categoryMeta, findItem, relatedBacklinks, roleMeta, searchCatalog, tenseColumns, tenseGrid, tenseRows } from './data/catalog'
 import { contentIssues } from './data/integrity'
 import { irregularVerbs } from './data/verbs'
-import { emptyCourse, isCourseStop } from './data/course-pilot'
+import { emptyCourse, isCityId, isCourseStop, isStageId } from './data/course-pilot'
 import { useProgress } from './hooks/useProgress'
 import { useTheme } from './hooks/useTheme'
 import { AdventureHome, ReviewPage, VerbPractice, WorldChallenge, WorldFieldMission, WorldReview } from './AdventureMap'
@@ -283,14 +283,33 @@ function App() {
   const worldReviewMatch = route.path.match(/^\/world\/([^/]+)\/review\/([^/]+)$/)
   const fieldMatch = route.path.match(/^\/world\/([^/]+)\/field$/)
   const courseStop = route.path.match(/^\/course\/([^/]+)$/)?.[1] ?? ''
+  const courseStageMatch = route.path.match(/^\/course\/stage\/([^/]+)$/)?.[1] ?? ''
+  const courseCityMapMatch = route.path.match(/^\/course\/city-map\/([^/]+)$/)?.[1] ?? ''
   const returnStop = route.params.get('course') ?? ''
   const isLegacyMap = route.path === '/map' || (route.path === '/' && route.params.has('world'))
   const isCourseMap = route.path === '/' && !isLegacyMap
   const course = progress.course ?? emptyCourse()
-  const courseScene = courseStop === 'avatars' || courseStop === 'city' || courseStop === 'atlas' ? courseStop : undefined
+  const courseScene =
+    courseStop === 'avatars' || courseStop === 'city' || courseStop === 'atlas' || courseStop === 'world'
+      ? courseStop
+      : undefined
+  const activeStage = isStageId(courseStageMatch) ? courseStageMatch : undefined
+  const activeCityMap = isCityId(courseCityMapMatch) ? courseCityMapMatch : undefined
 
-  if (isCourseMap || isCourseStop(courseStop) || courseScene) {
-    return <CoursePilot stop={isCourseStop(courseStop) ? courseStop : undefined} scene={courseScene} progress={course} updateCourse={updateCourse} go={go} storageWarning={storageWarning} exportProgress={exportProgress} />
+  if (isCourseMap || isCourseStop(courseStop) || courseScene || activeStage || activeCityMap) {
+    return (
+      <CoursePilot
+        stop={isCourseStop(courseStop) ? courseStop : undefined}
+        stageId={activeStage}
+        cityMapId={activeCityMap}
+        scene={courseScene}
+        progress={course}
+        updateCourse={updateCourse}
+        go={go}
+        storageWarning={storageWarning}
+        exportProgress={exportProgress}
+      />
+    )
   }
 
   let content

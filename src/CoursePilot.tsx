@@ -1,365 +1,199 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
-import street from './assets/course-night/nyc-night.webp'
-import skyline from './assets/course-night/nyc-study.webp'
-import avatar1 from './assets/course-night/avatar-1.png'
-import avatar2 from './assets/course-night/avatar-2.png'
-import avatar3 from './assets/course-night/avatar-3.png'
-import avatar4 from './assets/course-night/avatar-4.png'
-import miguel from './assets/course-night/miguel.png'
-import lessonArt from './assets/course-pilot/lesson-1.png'
-import { avatarIds, courseQuestions, courseStops, isCourseAnswerCorrect, isCourseStopAvailable, isPracticeId, nextCourseStop } from './data/course-pilot'
-import type { CourseProgress, CourseStop, PracticeId, PracticeProgress } from './data/course-pilot'
+import { avatarSprites, miguelSprite } from './data/story-assets'
+import {
+  avatarIds,
+  findCity,
+  findStage,
+  findStop,
+  highestUnlockedStage,
+  isCourseStopAvailable,
+  isFreeExploreEnabled,
+  isLessonStopId,
+  isPracticeId,
+  isStageUnlocked,
+  markStageVisited,
+} from './data/course-pilot'
+import type { CityId, CourseProgress, CourseStop, StageId } from './data/course-pilot'
 import { playCourseSound, setCourseAmbience } from './course-audio'
+import { SceneBackdrop } from './components/SceneBackdrop'
+import { StoryStageMap } from './components/StoryStageMap'
+import { CityOverworldMap } from './components/CityOverworldMap'
+import { WorldTravelMap } from './components/WorldTravelMap'
+import { LessonEncounter, PracticeEncounter } from './components/StoryEncounter'
 
-type CourseActions = {
+type CourseScene = 'avatars' | 'city' | 'atlas' | 'world'
+
+type CoursePilotProps = {
+  stop?: CourseStop
+  stageId?: StageId
+  cityMapId?: CityId
+  scene?: CourseScene
   progress: CourseProgress
   updateCourse: (update: (current: CourseProgress) => CourseProgress) => void
   go: (route: string) => void
-  sound: boolean
-}
-
-const avatars = [avatar1, avatar2, avatar3, avatar4]
-const avatarNames = ['Leo', 'Álex', 'Maya', 'Nora']
-const courseRoute = (stop: CourseStop) => `#/course/${stop}`
-const cityRoute = '#/course/city'
-const atlasRoute = '#/course/atlas'
-const avatarRoute = '#/course/avatars'
-const statusText = { current: 'Próxima parada', available: 'Disponible', done: 'Completada', skipped: 'Omitida', locked: 'Bloqueada' }
-
-const lessons = {
-  'class-1': {
-    number: 1, videoId: 'l0Xtt9WpHVY', name: 'Instituto', title: 'Tu primera conversación',
-    topics: [['Pronombres de sujeto', 'I, you, he, she, it, we, they'], ['Posesivos', 'My name is Leo.'], ['Verbo to be', 'I am, she is, they are.']],
-  },
-  'class-2': {
-    number: 2, videoId: 'vIz-e45XBxU', name: 'Cafetería', title: 'Oraciones negativas con to be',
-    topics: [['Negación con to be', 'Añade not después de am, is o are.'], ['Contracciones', 'She is not → She isn’t.'], ['Primer vistazo al presente continuo', 'Escucha cómo se usa to be con un verbo que acaba en -ing.']],
-  },
-} as const
-
-const cities = [
-  { id: 'nyc', name: 'Nueva York', country: 'Estados Unidos' },
-  { id: 'sf', name: 'San Francisco', country: 'Estados Unidos' },
-  { id: 'la', name: 'Los Ángeles', country: 'Estados Unidos' },
-  { id: 'london', name: 'Londres', country: 'Reino Unido' },
-  { id: 'sydney', name: 'Sídney', country: 'Australia' },
-] as const
-
-const skyLights = [[7, 22], [16, 15], [22, 31], [36, 19], [49, 10], [58, 28], [68, 16], [80, 8], [87, 29], [93, 19]]
-const streetWindows = [[18, 47], [23, 50], [39, 47], [54, 47], [60, 45], [78, 47], [83, 49], [90, 47]]
-const skylineWindows = [[9, 65], [13, 61], [29, 64], [38, 69], [50, 64], [65, 65], [69, 66], [80, 62]]
-const stopIcons: Record<CourseStop, string> = { 'class-1': 'video', 'practice-a': 'coin', 'practice-b': 'book', 'class-2': 'next' }
-
-function stopState(progress: CourseProgress, id: CourseStop) {
-  if (id === 'class-1' && progress.watched) return 'done'
-  if (isPracticeId(id)) {
-    if (progress.practices[id]?.last) return 'done'
-    if (progress.practices[id]?.skipped) return 'skipped'
-  }
-  if (id === 'class-2' && nextCourseStop(progress) !== id) return 'locked'
-  if (id === nextCourseStop(progress)) return 'current'
-  return isCourseStopAvailable(progress, id) ? 'available' : 'locked'
-}
-
-function Backdrop({ study = false }: { study?: boolean }) {
-  return <div className="course-backdrop" data-study={study || undefined} aria-hidden="true">
-    <img className="course-scene" src={study ? skyline : street} alt="" />
-    <div className="course-effects">
-      <i className="course-cloud" /><i className="course-cloud" />
-      {skyLights.map(([left, top], index) => <i key={left} className="course-spark" style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * -0.71}s` }} />)}
-      {(study ? skylineWindows : streetWindows).map(([left, top], index) => <i key={left} className="course-window" style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * -1.25}s` }} />)}
-      <i className="course-neon" style={{ left: '32%', top: '59%' }} /><i className="course-neon" style={{ left: '76%', top: '62%', animationDelay: '-3s' }} />
-      <i className="course-headlight" />
-    </div>
-  </div>
-}
-
-function Welcome({ go }: Pick<CourseActions, 'go'>) {
-  return <section className="course-stage course-welcome" aria-labelledby="course-welcome-title">
-    <h1 id="course-welcome-title">Nueva York</h1>
-    <div className="course-dialogue">
-      <img className="course-portrait" src={miguel} alt="" />
-      <div>
-        <p className="course-kicker">Miguel · Tu guía</p>
-        <h2>¡Bienvenido a Nueva York!</h2>
-        <p>Soy Miguel. Te guiaré por la ciudad mientras aprendes inglés. Elige a tu personaje y nos vemos en el instituto.</p>
-        <button className="course-primary" onClick={() => go(avatarRoute)}>Empezar aventura <span aria-hidden="true">→</span></button>
-      </div>
-    </div>
-  </section>
-}
-
-function AvatarSelection({ progress, updateCourse, go }: CourseActions) {
-  const [selected, setSelected] = useState(progress.avatar)
-  function start() {
-    updateCourse((current) => ({ ...current, avatar: selected, started: true }))
-    go(cityRoute)
-  }
-
-  return <section className="course-stage course-profile" aria-labelledby="course-profile-title">
-    <h1 id="course-profile-title">Elige tu personaje</h1>
-    <div className="course-avatars">
-      {avatarIds.map((id, index) => <button key={id} className="course-avatar" aria-pressed={id === selected} onClick={() => setSelected(id)}>
-        <img className="course-avatar-art" src={avatars[index]} alt="" />
-        <strong>{avatarNames[index]}</strong>
-        {id === selected && <span className="course-avatar-selected" aria-hidden="true">✓</span>}
-      </button>)}
-    </div>
-    <div className="course-actions">
-      <button className="course-primary" onClick={start}>{progress.started ? 'Confirmar personaje' : 'Ir a Nueva York'} <span aria-hidden="true">→</span></button>
-      <button className="course-secondary" onClick={() => go(progress.started ? cityRoute : '#/')}>Volver</button>
-    </div>
-  </section>
-}
-
-function CityMap({ progress, go, sound }: CourseActions) {
-  const [position, setPosition] = useState(progress.lastStop)
-  const [destination, setDestination] = useState<CourseStop>()
-  const [selected, setSelected] = useState<CourseStop>(() => {
-    return isPracticeId(progress.lastStop) && progress.practices[progress.lastStop]?.draft ? progress.lastStop : nextCourseStop(progress)
-  })
-  const walkTimer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(walkTimer.current), [])
-  const sprite = avatars[avatarIds.indexOf(progress.avatar)]
-  const currentStop = courseStops.find((stop) => stop.id === selected)!
-  const selectedIndex = courseStops.findIndex((stop) => stop.id === selected)
-  const completed = courseStops.filter((stop) => stopState(progress, stop.id) === 'done').length
-
-  function travel(stop: CourseStop, enterAfter = false) {
-    window.clearTimeout(walkTimer.current)
-    setSelected(stop)
-    if (!isCourseStopAvailable(progress, stop)) {
-      setDestination(undefined)
-      return
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || stop === position) {
-      setPosition(stop)
-      setDestination(undefined)
-      if (enterAfter) go(courseRoute(stop))
-      return
-    }
-    playCourseSound('travel', sound)
-    setDestination(stop)
-    setPosition(stop)
-    walkTimer.current = window.setTimeout(() => {
-      setDestination(undefined)
-      if (enterAfter) go(courseRoute(stop))
-    }, 480)
-  }
-
-  return <section className="course-stage course-city" aria-labelledby="course-city-title">
-    <header className="course-city-header">
-      <p className="course-kicker">Ciudad 01 · Estados Unidos</p>
-      <h1 id="course-city-title">Nueva York</h1>
-      <p>{completed} de {courseStops.length} paradas completadas</p>
-    </header>
-    <div className="course-map" aria-label="Calle del curso en Nueva York">
-      <Backdrop />
-      {courseStops.map((stop) => {
-        const state = stopState(progress, stop.id)
-        return <button key={stop.id} className="course-pin" type="button" data-stop={stop.id} data-state={state} aria-label={`${stop.kind}, ${stop.name}. ${statusText[state]}`} aria-pressed={selected === stop.id} onClick={() => travel(stop.id)}>
-          <span className="course-stop-icon" data-icon={stopIcons[stop.id]} aria-hidden="true" />
-          {state === 'done' && <span className="course-pin-check" aria-hidden="true">✓</span>}
-        </button>
-      })}
-      <img className={`course-map-avatar${destination ? ' is-walking' : ''}`} src={sprite} data-stop={position} alt="" />
-    </div>
-    <div className="course-map-info">
-      <div aria-live="polite">
-        <p className="course-kicker">{currentStop.kind} · {currentStop.name}</p>
-        <h2>{selected === 'class-2' ? lessons[selected].title : currentStop.title}</h2>
-        <p>{selected === 'class-2' && isCourseStopAvailable(progress, selected) ? 'El siguiente video de Miguel está disponible.' : currentStop.detail}</p>
-      </div>
-      <div className="course-map-actions">
-        <button className="course-secondary course-step-arrow" type="button" aria-label="Parada anterior" disabled={selectedIndex === 0} onClick={() => travel(courseStops[selectedIndex - 1].id)}>←</button>
-        <button className="course-primary" onClick={() => travel(selected, true)} disabled={Boolean(destination) || !isCourseStopAvailable(progress, selected)}>{isCourseStopAvailable(progress, selected) ? 'Entrar' : 'Bloqueada'} <span aria-hidden="true">→</span></button>
-        <button className="course-secondary course-step-arrow" type="button" aria-label="Parada siguiente" disabled={selectedIndex === courseStops.length - 1} onClick={() => travel(courseStops[selectedIndex + 1].id)}>→</button>
-      </div>
-    </div>
-  </section>
-}
-
-function Atlas({ go, started }: Pick<CourseActions, 'go'> & { started: boolean }) {
-  const [destination, setDestination] = useState<(typeof cities)[number]>()
-  return <section className="course-stage course-atlas" aria-labelledby="course-atlas-title">
-    <h1 id="course-atlas-title">{destination?.name ?? 'Mapa de ciudades'}</h1>
-    {destination ? <div className="course-dialogue course-destination">
-      <div><p className="course-kicker">{destination.country}</p><h2>Próximo destino</h2><p>Esta ciudad aún no tiene clases disponibles.</p></div>
-      <button className="course-secondary" onClick={() => setDestination(undefined)}>Volver al mapa</button>
-    </div> : <div className="course-city-grid">
-      {cities.map((city) => {
-        const origin = city.id === 'nyc'
-        const info = <><span className="course-city-landmark" aria-hidden="true" /><span>{city.country}</span><strong>{city.name}</strong><small>{origin ? 'Disponible' : 'Próximamente'}</small></>
-        return origin
-          ? <button type="button" key={city.id} className="course-city-card" data-city={city.id} data-state="current" onClick={() => go(started ? cityRoute : '#/')}>{info}</button>
-          : <button type="button" key={city.id} className="course-city-card" data-city={city.id} data-state="locked" onClick={() => setDestination(city)}>{info}</button>
-      })}
-    </div>}
-  </section>
-}
-
-function Lesson({ id, progress, updateCourse, go }: CourseActions & { id: keyof typeof lessons }) {
-  const lesson = lessons[id]
-  const youtube = `https://www.youtube.com/watch?v=${lesson.videoId}`
-  function markWatched() {
-    updateCourse((current) => ({ ...current, watched: true, lastStop: 'practice-a' }))
-    go(courseRoute('practice-a'))
-  }
-  return <section className="course-panel course-lesson" aria-labelledby="course-lesson-title">
-    <div className="course-lesson-header">
-      <p className="course-kicker">Nueva York · {lesson.name} · Clase {lesson.number}</p>
-      <h1 id="course-lesson-title">{lesson.title}</h1>
-    </div>
-    <div className="course-lesson-grid">
-      <div className="course-video-column">
-        <iframe className="course-video" title={`Clase ${lesson.number} de Soy Miguel Idiomas`} src={`https://www.youtube-nocookie.com/embed/${lesson.videoId}?cc_load_policy=1&cc_lang_pref=es&hl=es`} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        <div className="course-actions course-lesson-actions">
-          {id === 'class-1' && <button className="course-primary" onClick={markWatched}>{progress.watched ? 'Ir a las prácticas' : 'Marcar como vista y continuar'} <span aria-hidden="true">→</span></button>}
-          <a className="course-secondary" href={youtube} target="_blank" rel="noreferrer">Abrir en YouTube ↗</a>
-        </div>
-      </div>
-      <aside className="course-topics" aria-label="Temas de la clase">
-        <h2>Qué vas a aprender</h2>
-        <ul className="course-topic-list">{lesson.topics.map(([title, detail]) => <li key={title}><strong>{title}</strong><span>{detail}</span></li>)}</ul>
-        {id === 'class-1' && <img className="course-lesson-art" src={lessonArt} alt="Ana y Leo se encuentran en el instituto" />}
-      </aside>
-    </div>
-  </section>
-}
-
-function Exercise({ question, answer, submit }: { question: (typeof courseQuestions)[PracticeId][number]; answer?: string; submit: (answer: string) => void }) {
-  const [input, setInput] = useState('')
-  const [ordered, setOrdered] = useState<string[]>([])
-  const hasAnswer = answer !== undefined
-
-  function check(event: FormEvent) {
-    event.preventDefault()
-    const response = question.kind === 'order' ? ordered.join(' ') : input.trim()
-    if (response && !hasAnswer) submit(response)
-  }
-
-  if (question.kind === 'choice') return <div className="course-options">
-    {question.options.map((option) => <button key={option} className="course-option" onClick={() => submit(option)} disabled={hasAnswer} data-answer={answer === option ? (isCourseAnswerCorrect(question, option) ? 'correct' : 'wrong') : undefined} lang="en">{option}</button>)}
-  </div>
-
-  if (hasAnswer) return <p className="course-answer" lang="en">{answer}</p>
-
-  return <form onSubmit={check}>
-    {question.kind === 'order' ? <>
-      <p className="course-answer" aria-live="polite" lang={ordered.length ? 'en' : 'es'}>{ordered.join(' ') || 'Selecciona las palabras en orden.'}</p>
-      <div className="course-options">
-        {question.options.map((word) => <button key={word} type="button" className="course-option" lang="en" disabled={ordered.includes(word)} onClick={() => setOrdered((words) => [...words, word])}>{word}</button>)}
-        <button type="button" className="course-secondary" disabled={!ordered.length} onClick={() => setOrdered((words) => words.slice(0, -1))}>Deshacer</button>
-      </div>
-    </> : <label className="course-answer-input">Tu respuesta <input name="answer" type="text" lang="en" autoComplete="off" value={input} onChange={(event) => setInput(event.target.value)} /></label>}
-    <button className="course-primary" type="submit" disabled={question.kind === 'order' ? ordered.length !== question.options.length : !input.trim()}>Comprobar</button>
-  </form>
-}
-
-function Practice({ id, progress, updateCourse, go, sound }: CourseActions & { id: PracticeId }) {
-  const { title, detail, kind, name } = courseStops.find((stop) => stop.id === id)!
-  const practice = progress.practices[id] ?? {}
-  const questions = courseQuestions[id]
-  const { draft, last, best, skipped } = practice
-  const headingRef = useRef<HTMLHeadingElement>(null)
-  const resultTitle = useRef<HTMLHeadingElement>(null)
-  const advanceButton = useRef<HTMLButtonElement>(null)
-  const answered = draft !== undefined && draft.answers.length > draft.index
-  const index = draft?.index
-
-  useEffect(() => { if (index !== undefined) headingRef.current?.focus() }, [index])
-  useEffect(() => { if (answered) advanceButton.current?.focus() }, [answered])
-  useEffect(() => { if (last && !draft) resultTitle.current?.focus() }, [draft, last])
-
-  function updatePractice(update: (current: PracticeProgress) => PracticeProgress) {
-    updateCourse((current) => ({ ...current, practices: { ...current.practices, [id]: update(current.practices[id] ?? {}) } }))
-  }
-
-  function skip() {
-    const next = nextCourseStop({ ...progress, practices: { ...progress.practices, [id]: { ...practice, skipped: true } } })
-    updatePractice((current) => ({ ...current, skipped: true, draft: undefined }))
-    go(courseRoute(next))
-  }
-
-  const actions = <div className="course-actions"><button className="course-primary" onClick={() => updatePractice((current) => ({ ...current, draft: { index: 0, answers: [] } }))}>{last ? 'Reintentar' : 'Iniciar'}</button>{!last && <button className="course-secondary" onClick={skip}>Saltar</button>}</div>
-
-  if (!draft) return <section className={`course-panel course-practice${last ? ' course-result' : ''}`}>
-    <p className="course-kicker">{kind} · {name}</p>
-    <h1 ref={resultTitle} tabIndex={-1}>{title}</h1>
-    {last ? <>
-      <p className="course-status" role="status">{last.correct}/{questions.length} aciertos · Mejor resultado {best?.correct ?? last.correct}/{questions.length}</p>
-      <p>{last.correct === questions.length ? 'Respondiste bien todos los ejercicios.' : 'Puedes reintentar y aplicar las correcciones.'} Tu ruta continúa.</p>
-      <button className="course-primary" onClick={() => go(courseRoute(nextCourseStop(progress)))}>Continuar <span aria-hidden="true">→</span></button>
-    </> : <p>{detail} {skipped ? 'La omitiste. Puedes hacerla ahora.' : `${questions.length} ejercicios · Opcional`}</p>}
-    {actions}
-  </section>
-
-  const question = questions[draft.index]
-  const answer = draft.answers[draft.index]
-  const correct = answered && isCourseAnswerCorrect(question, answer)
-
-  function advance() {
-    if (!draft || !answered) return
-    if (draft.index + 1 < questions.length) {
-      updatePractice((current) => ({ ...current, draft: { ...draft, index: draft.index + 1 } }))
-      return
-    }
-    const result = {
-      id: globalThis.crypto?.randomUUID?.() ?? `${id}-${Date.now()}`,
-      at: new Date().toISOString(),
-      correct: questions.filter((item, offset) => isCourseAnswerCorrect(item, draft.answers[offset])).length,
-    }
-    updatePractice((current) => ({ ...current, draft: undefined, last: result, best: !current.best || result.correct > current.best.correct ? result : current.best }))
-  }
-
-  return <section className="course-panel course-practice">
-    <p className="course-kicker">{kind} · {draft.index + 1} de {questions.length}</p>
-    <h1>{title}</h1>
-    <h2 ref={headingRef} tabIndex={-1} lang={question.kind === 'choice' ? 'en' : 'es'}>{question.prompt}</h2>
-    <Exercise key={question.id} question={question} answer={answer} submit={(response) => {
-      if (answered) return
-      playCourseSound(isCourseAnswerCorrect(question, response) ? 'correct' : 'wrong', sound)
-      updatePractice((current) => {
-        if (!current.draft || current.draft.index !== draft.index || current.draft.answers.length > draft.index) return current
-        return { ...current, draft: { ...current.draft, answers: [...current.draft.answers, response] } }
-      })
-    }} />
-    {answered && <div className="course-feedback" data-correct={correct} role="status">
-      <strong>{correct ? 'Correcto' : 'Revisa la respuesta'}</strong>
-      <p>{question.explanation}</p>
-      {!correct && <p>Respuesta <strong lang="en">{question.answers[0]}</strong></p>}
-    </div>}
-    <div className="course-actions">
-      {answered && <button ref={advanceButton} className="course-primary" onClick={advance}>{draft.index + 1 === questions.length ? 'Ver resultado' : 'Siguiente ejercicio'}</button>}
-      {!last && <button className="course-secondary" onClick={skip}>Saltar práctica</button>}
-    </div>
-  </section>
-}
-
-type CourseScene = 'avatars' | 'city' | 'atlas'
-
-type CoursePilotProps = Omit<CourseActions, 'sound'> & {
-  stop?: CourseStop
-  scene?: CourseScene
   storageWarning?: string
   exportProgress: () => void
 }
 
+const stageRoute = (stageId: StageId) => `#/course/stage/${stageId}`
+const stopRoute = (stop: CourseStop) => `#/course/${stop}`
+const cityMapRoute = (cityId?: CityId) => (cityId ? `#/course/city-map/${cityId}` : '#/course/atlas')
+const worldMapRoute = '#/course/world'
+const avatarRoute = '#/course/avatars'
 const soundStorageKey = 'gramlab-course-sound'
 
 function readSoundPreference() {
   try { return window.localStorage.getItem(soundStorageKey) !== 'off' } catch { return true }
 }
 
-export function CoursePilot({ stop, scene, progress, updateCourse, go, storageWarning, exportProgress }: CoursePilotProps) {
+function Welcome({ go, started, activeStageId, onQuickStart }: {
+  go: (route: string) => void
+  started: boolean
+  activeStageId: StageId
+  onQuickStart: () => void
+}) {
+  return (
+    <section className="course-stage course-welcome" aria-labelledby="course-welcome-title">
+      <h1 id="course-welcome-title">Nueva York</h1>
+      <div className="course-dialogue">
+        <img className="course-portrait" src={miguelSprite} alt="Miguel, tu guía" referrerPolicy="no-referrer" />
+        <div>
+          <p className="course-kicker">Miguel · Tu guía · Modo Historia</p>
+          <h2>¡Bienvenido a GramLab!</h2>
+          <p>
+            Soy Miguel. Recorre 12 ciudades de habla inglesa viendo las 75 clases del curso básico aquí mismo, entra a edificios, conversa en tiendas y entrena tu oído con audiolibros.
+          </p>
+          <div className="course-actions">
+            <button
+              type="button"
+              className="course-primary"
+              data-start="true"
+              onClick={() => started ? go(stageRoute(activeStageId)) : go(avatarRoute)}
+            >
+              {started ? 'Continuar recorrido' : 'Empezar aventura'} <span aria-hidden="true">→</span>
+            </button>
+            <button
+              type="button"
+              className="course-secondary"
+              onClick={() => {
+                onQuickStart()
+                go(cityMapRoute('nyc'))
+              }}
+            >
+              Ver mapa de Nueva York
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function AvatarSelection({
+  progress,
+  updateCourse,
+  go,
+  activeStageId,
+}: {
+  progress: CourseProgress
+  updateCourse: (update: (current: CourseProgress) => CourseProgress) => void
+  go: (route: string) => void
+  activeStageId: StageId
+}) {
+  const [selected, setSelected] = useState(progress.avatar)
+
+  function handleConfirm() {
+    updateCourse((current) => ({ ...current, avatar: selected, started: true }))
+    go(stageRoute(activeStageId))
+  }
+
+  return (
+    <section className="course-stage course-profile" aria-labelledby="course-profile-title">
+      <h1 id="course-profile-title">Elige tu personaje</h1>
+      <div className="course-avatars">
+        {avatarIds.map((id) => {
+          const sprite = avatarSprites[id]
+          return (
+            <button
+              key={id}
+              type="button"
+              className="course-avatar"
+              aria-pressed={id === selected}
+              onClick={() => setSelected(id)}
+            >
+              <img className="course-avatar-art" src={sprite.src} alt={`Personaje ${sprite.name}`} referrerPolicy="no-referrer" />
+              <strong>{sprite.name}</strong>
+              {id === selected && <span className="course-avatar-selected" aria-hidden="true">✓</span>}
+            </button>
+          )
+        })}
+      </div>
+      <div className="course-actions">
+        <button type="button" className="course-primary" data-start="true" onClick={handleConfirm}>
+          {progress.started ? 'Confirmar personaje' : 'Entrar a Nueva York'} <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="course-secondary" onClick={() => go(progress.started ? stageRoute(activeStageId) : '#/')}>
+          Volver
+        </button>
+      </div>
+    </section>
+  )
+}
+
+export function CoursePilot({
+  stop,
+  stageId,
+  cityMapId,
+  scene,
+  progress,
+  updateCourse,
+  go,
+  storageWarning,
+  exportProgress,
+}: CoursePilotProps) {
   const [sound, setSound] = useState(readSoundPreference)
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDialogElement>(null)
-  const screen = stop ? (isPracticeId(stop) ? 'practice' : 'lesson') : scene === 'avatars' || scene === 'atlas' ? scene : progress.started ? 'city' : 'welcome'
+
+  const latestStageId = highestUnlockedStage(progress)
+  const requestedStageId: StageId =
+    stageId ??
+    (stop ? findStop(stop).stageId : undefined) ??
+    progress.currentStage ??
+    'nyc-street'
+
+  // Never allow entering a locked stage directly via URL; clamp to latest unlocked stage
+  const resolvedStageId: StageId = isStageUnlocked(progress, requestedStageId)
+    ? requestedStageId
+    : latestStageId
+
+  const activeStage = findStage(resolvedStageId)
+  const activeCityId: CityId = cityMapId ?? activeStage.cityId
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('autostart') === '1' && !progress.started) {
+      updateCourse((current) => ({ ...current, started: true }))
+    }
+  }, [progress.started, updateCourse])
+
+  const screen = stop
+    ? isPracticeId(stop)
+      ? 'practice'
+      : 'lesson'
+    : scene === 'avatars' || scene === 'atlas' || scene === 'world' || cityMapId
+      ? (cityMapId ? 'atlas' : scene!)
+      : stageId || scene === 'city' || progress.started
+        ? 'city'
+        : 'welcome'
+
   const available = stop !== undefined && isCourseStopAvailable(progress, stop)
-  const actions = { progress, updateCourse, go, sound }
   const ambientScreen = screen !== 'lesson'
+
+  useEffect(() => {
+    document.body.dataset.state = screen === 'welcome' ? 'title' : 'playing'
+    return () => { delete document.body.dataset.state }
+  }, [screen])
 
   useEffect(() => {
     setCourseAmbience(sound && ambientScreen)
@@ -367,20 +201,48 @@ export function CoursePilot({ stop, scene, progress, updateCourse, go, storageWa
   }, [sound, ambientScreen])
 
   useEffect(() => {
-    if (stop && available) updateCourse((current) => current.lastStop === stop ? current : { ...current, lastStop: stop })
+    if (stop && available) {
+      const stopStage = findStop(stop).stageId
+      updateCourse((current) => {
+        const nextVisited = markStageVisited(current, stopStage)
+        if (current.started && current.lastStop === stop && current.currentStage === stopStage) return current
+        return { ...nextVisited, started: true, lastStop: stop }
+      })
+    }
   }, [available, stop, updateCourse])
+
+  useEffect(() => {
+    if (screen === 'city') {
+      updateCourse((current) => {
+        if (current.started && current.currentStage === resolvedStageId && current.visitedStages?.includes(resolvedStageId)) {
+          return current
+        }
+        return { ...markStageVisited(current, resolvedStageId), started: true }
+      })
+    }
+  }, [resolvedStageId, screen, updateCourse])
+
   useEffect(() => {
     const heading = root.current?.querySelector('h1')
     if (!heading || (screen === 'practice' && root.current?.contains(document.activeElement))) return
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
-  }, [screen, stop])
+  }, [screen, stop, resolvedStageId, activeCityId])
 
   function toggleSound() {
     const next = !sound
     setSound(next)
-    try { window.localStorage.setItem(soundStorageKey, next ? 'on' : 'off') } catch { /* Preference lives for this session. */ }
+    try { window.localStorage.setItem(soundStorageKey, next ? 'on' : 'off') } catch { /* Session preference only */ }
     if (next) playCourseSound('tap', true)
+  }
+
+  function travelToStage(nextStageId: StageId) {
+    if (!isStageUnlocked(progress, nextStageId)) {
+      go(cityMapRoute(findStage(nextStageId).cityId))
+      return
+    }
+    updateCourse((current) => ({ ...markStageVisited(current, nextStageId), started: true }))
+    go(stageRoute(nextStageId))
   }
 
   function navigate(route: string) {
@@ -388,37 +250,193 @@ export function CoursePilot({ stop, scene, progress, updateCourse, go, storageWa
     go(route)
   }
 
-  let content
-  if (stop && !available) content = <section className="course-panel"><h1>Parada bloqueada</h1><p>Sigue la ruta de Nueva York para llegar aquí.</p><button className="course-primary" onClick={() => go(progress.started ? cityRoute : '#/')}>Volver</button></section>
-  else if (stop && isPracticeId(stop)) content = <Practice key={stop} id={stop} {...actions} />
-  else if (stop) content = <Lesson key={stop} id={stop} {...actions} />
-  else if (screen === 'atlas') content = <Atlas go={go} started={progress.started} />
-  else if (screen === 'avatars') content = <AvatarSelection {...actions} />
-  else if (screen === 'city' && progress.started) content = <CityMap {...actions} />
-  else content = <Welcome go={go} />
+  const encounterProps = {
+    progress,
+    updateCourse,
+    go,
+    onTravelStage: travelToStage,
+    sound,
+  }
 
-  return <main ref={root} className="course-pilot course-v2" data-screen={screen} lang="es" onClickCapture={(event) => {
-    const button = (event.target as Element).closest('button, a')
-    if (button && !button.matches('.course-option, [data-sound-toggle]')) playCourseSound('tap', sound)
-    if (button && sound && ambientScreen && !button.hasAttribute('data-sound-toggle')) setCourseAmbience(true)
-  }}>
-    {screen !== 'city' && <Backdrop study={screen === 'lesson' || screen === 'practice'} />}
-    <header className="course-hud">
-      <button type="button" className="course-hud-brand" onClick={() => go(progress.started ? cityRoute : '#/')}>GramLab</button>
-      <div className="course-hud-actions">
-        {stop && <button type="button" className="course-back" onClick={() => go(progress.started ? cityRoute : '#/')}>← <span>Nueva York</span></button>}
-        {(progress.started || screen === 'atlas') && <button type="button" className="course-hud-atlas" aria-current={screen === 'atlas' ? 'page' : undefined} onClick={() => go(screen === 'atlas' ? (progress.started ? cityRoute : '#/') : atlasRoute)}>{screen === 'atlas' ? 'Volver' : 'Mapa'}</button>}
-        <button type="button" className="course-menu-trigger" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><span aria-hidden="true">☰</span> Menú</button>
-      </div>
-    </header>
-    {content}
-    <dialog className="course-menu" ref={menu} aria-labelledby="course-menu-title">
-      <div className="course-menu-heading"><h2 id="course-menu-title">Menú</h2><form method="dialog"><button type="submit" aria-label="Cerrar menú">×</button></form></div>
-      <button type="button" onClick={() => navigate(progress.started ? cityRoute : '#/')}>{progress.started ? 'Volver a Nueva York' : 'Volver al inicio'}</button>
-      <button type="button" onClick={() => navigate(atlasRoute)}>Mapa de ciudades</button>
-      <button type="button" onClick={() => navigate(avatarRoute)}>{progress.started ? 'Cambiar personaje' : 'Elegir personaje'}</button>
-      <button type="button" data-sound-toggle aria-pressed={sound} onClick={toggleSound}>Sonido {sound ? 'activado' : 'desactivado'}</button>
-      {storageWarning && <p className="course-storage-warning" role="status">{storageWarning} <button onClick={exportProgress}>Exportar respaldo</button></p>}
-    </dialog>
-  </main>
+  let content
+  if (stop && isPracticeId(stop)) {
+    content = <PracticeEncounter key={stop} id={stop} {...encounterProps} />
+  } else if (stop && isLessonStopId(stop)) {
+    content = <LessonEncounter key={stop} id={stop} {...encounterProps} />
+  } else if (screen === 'atlas') {
+    content = (
+      <CityOverworldMap
+        cityId={activeCityId}
+        progress={progress}
+        currentStageId={resolvedStageId}
+        onSelectStage={travelToStage}
+        onSelectCity={(nextCityId) => go(cityMapRoute(nextCityId))}
+      />
+    )
+  } else if (screen === 'world') {
+    content = (
+      <WorldTravelMap
+        progress={progress}
+        currentStageId={resolvedStageId}
+        onOpenCityMap={(nextCityId) => go(cityMapRoute(nextCityId))}
+        onEnterStage={travelToStage}
+      />
+    )
+  } else if (screen === 'avatars') {
+    content = (
+      <AvatarSelection
+        progress={progress}
+        updateCourse={updateCourse}
+        go={go}
+        activeStageId={resolvedStageId}
+      />
+    )
+  } else if (screen === 'city') {
+    content = (
+      <StoryStageMap
+        key={resolvedStageId}
+        stageId={resolvedStageId}
+        progress={progress}
+        sound={sound}
+        onEnterStop={(stopId) => go(stopRoute(stopId))}
+        onTravelStage={travelToStage}
+        onOpenWorldMap={() => go(worldMapRoute)}
+      />
+    )
+  } else {
+    content = (
+      <Welcome
+        go={go}
+        started={progress.started}
+        activeStageId={resolvedStageId}
+        onQuickStart={() => updateCourse((current) => ({ ...current, started: true }))}
+      />
+    )
+  }
+
+  const showStudyBackdrop = screen === 'lesson' || screen === 'practice'
+
+  return (
+    <main
+      ref={root}
+      className="course-pilot course-v2"
+      data-screen={screen}
+      data-stage={resolvedStageId}
+      lang="es"
+      onClickCapture={(event) => {
+        const button = (event.target as Element).closest('button, a')
+        if (button && !button.matches('.course-option, [data-sound-toggle]')) playCourseSound('tap', sound)
+        if (button && sound && ambientScreen && !button.hasAttribute('data-sound-toggle')) setCourseAmbience(true)
+      }}
+    >
+      {screen !== 'city' && screen !== 'atlas' && screen !== 'world' && (
+        <SceneBackdrop
+          stageId={resolvedStageId}
+          study={showStudyBackdrop}
+        />
+      )}
+
+      <header className="course-hud">
+        <button
+          type="button"
+          className="course-hud-brand"
+          onClick={() => go(progress.started ? stageRoute(resolvedStageId) : '#/')}
+        >
+          GramLab
+        </button>
+
+        <div className="course-hud-actions">
+          {stop && (
+            <button
+              type="button"
+              className="course-back"
+              onClick={() => go(stageRoute(activeStage.id))}
+            >
+              ← <span>{activeStage.shortLabel}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="course-hud-atlas"
+            aria-current={screen === 'atlas' ? 'page' : undefined}
+            onClick={() => go(screen === 'atlas' ? (progress.started ? stageRoute(resolvedStageId) : '#/') : cityMapRoute(activeStage.cityId))}
+          >
+            {screen === 'atlas' ? 'Volver al escenario' : `Mapa de ${findCity(activeStage.cityId).name}`}
+          </button>
+          <button
+            type="button"
+            className="course-hud-atlas"
+            aria-current={screen === 'world' ? 'page' : undefined}
+            onClick={() => go(screen === 'world' ? (progress.started ? stageRoute(resolvedStageId) : '#/') : worldMapRoute)}
+          >
+            {screen === 'world' ? 'Volver al escenario' : 'Mapa mundial'}
+          </button>
+          <button
+            type="button"
+            className="course-menu-trigger"
+            aria-haspopup="dialog"
+            onClick={() => menu.current?.showModal()}
+          >
+            <span aria-hidden="true">☰</span> Menú
+          </button>
+        </div>
+      </header>
+
+      {content}
+
+      <dialog className="course-menu" ref={menu} aria-labelledby="course-menu-title">
+        <div className="course-menu-heading">
+          <h2 id="course-menu-title">Menú</h2>
+          <form method="dialog">
+            <button type="submit" aria-label="Cerrar menú">×</button>
+          </form>
+        </div>
+        <div className="course-menu-grid">
+          <button type="button" onClick={() => navigate(progress.started ? stageRoute(resolvedStageId) : '#/')}>
+            {progress.started ? `Escenario actual · ${activeStage.name}` : 'Volver al inicio'}
+          </button>
+          <button type="button" onClick={() => navigate(cityMapRoute(activeStage.cityId))}>
+            Mapa de ciudad ({findCity(activeStage.cityId).name})
+          </button>
+          <button type="button" onClick={() => navigate(worldMapRoute)}>
+            Mapa mundial (ciudades y países)
+          </button>
+          <button type="button" onClick={() => navigate(avatarRoute)}>
+            {progress.started ? 'Cambiar personaje' : 'Elegir personaje'}
+          </button>
+          <button type="button" onClick={() => navigate('#/library')}>
+            Biblioteca de gramática
+          </button>
+          <button type="button" onClick={() => navigate('#/verbs')}>
+            100 verbos irregulares
+          </button>
+          <button type="button" onClick={() => navigate('#/data')}>
+            Respaldos y progreso local
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              updateCourse((current) => ({
+                ...current,
+                freeExplore: !isFreeExploreEnabled(current),
+              }))
+            }}
+          >
+            {isFreeExploreEnabled(progress)
+              ? 'Modo prueba libre: activado'
+              : 'Orden estricto por clase: activado'}
+          </button>
+          <button type="button" data-sound-toggle aria-pressed={sound} onClick={toggleSound}>
+            Sonido {sound ? 'activado' : 'desactivado'}
+          </button>
+        </div>
+        {storageWarning && (
+          <p className="course-storage-warning" role="status">
+            {storageWarning}{' '}
+            <button type="button" onClick={exportProgress}>Exportar respaldo</button>
+          </p>
+        )}
+      </dialog>
+    </main>
+  )
 }

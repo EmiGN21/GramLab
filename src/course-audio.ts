@@ -1,8 +1,9 @@
-type CourseCue = 'tap' | 'travel' | 'correct' | 'wrong'
+type CourseCue = 'tap' | 'travel' | 'portal' | 'correct' | 'wrong'
 
 const melodies: Record<CourseCue, number[]> = {
   tap: [660],
   travel: [392, 587, 784],
+  portal: [440, 554, 659, 880],
   correct: [523, 659, 880],
   wrong: [330, 247],
 }

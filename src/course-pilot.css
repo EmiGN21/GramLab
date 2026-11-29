@@ -1,4 +1,4 @@
-﻿.course-v2 {
+.course-v2 {
   --night: #100b30;
   --ink: #17123d;
   --paper: #fff5df;
@@ -24,13 +24,15 @@
 
 html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavior: none; }
 .course-v2 :is(h1, h2, h3) { color: var(--paper); margin: 0; }
+.course-v2 :is(h1, h2):focus { outline: none; }
 .course-v2 p { color: var(--muted); margin: 0; }
 .course-v2 :is(button, a) { -webkit-tap-highlight-color: transparent; }
 .course-v2 :is(button, a, input):focus-visible { outline: 3px solid var(--aqua); outline-offset: 4px; }
 .course-v2 button:disabled { cursor: default; }
 .course-v2 a { color: var(--aqua); }
+
 .course-hud {
-  z-index: 5;
+  z-index: 6;
   min-height: 54px;
   display: flex;
   align-items: center;
@@ -56,14 +58,24 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   background: transparent;
   border: 1px solid transparent;
   font: 650 15px/1 var(--pixel);
+  white-space: nowrap;
 }
-.course-hud-actions button:hover, .course-hud-actions button[aria-expanded='true'] {
+.course-hud-actions button:hover,
+.course-hud-actions button[aria-current='page'],
+.course-hud-actions button[aria-expanded='true'] {
   border-color: #8f75c0;
   background: #282050;
   color: var(--gold);
 }
+
 .course-stage, .course-map { position: relative; min-height: 0; overflow: hidden; }
-.course-map { height: 100%; }
+.course-map {
+  height: 100%;
+  --px: 0;
+  --py: 0;
+}
+
+/* Living World Backdrop + 2.5D Parallax + Doorway Zoom Transition */
 .course-backdrop {
   pointer-events: none;
   position: absolute;
@@ -71,40 +83,82 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   overflow: hidden;
   inset: 0;
   background: linear-gradient(#190b48, #53359a 66%, #1c1746);
+  transform-origin: var(--zoom-x, 50%) 66%;
+  transition: transform .38s cubic-bezier(.22, 1, .36, 1), filter .38s ease;
+}
+.course-backdrop.is-zooming {
+  transform: scale(1.22);
+  filter: brightness(1.18) saturate(1.15);
 }
 .course-v2 > .course-backdrop { position: absolute; }
 .course-stage { isolation: isolate; }
+
+.course-parallax-layer {
+  position: absolute;
+  inset: -1.4%;
+  transition: transform .22s ease-out;
+  will-change: transform;
+}
+.course-parallax-bg {
+  transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -4px), 0) scale(1.025);
+}
+.course-parallax-fx {
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -7px), 0);
+}
+
 .course-sky, .course-skyline, .course-scene {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
+  object-position: center bottom;
   image-rendering: pixelated;
 }
 .course-backdrop::after {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(#0b06294a, transparent 34%, transparent 62%, #0c072ae0 100%);
+  background: linear-gradient(#0b062952, transparent 28%, transparent 66%, #0c072ae8 100%);
 }
-.course-v2:is([data-screen='welcome'],[data-screen='avatars'],[data-screen='atlas']) .course-backdrop::after {
-  background: linear-gradient(#0b062938, #0d082d48 42%, #100b30d9);
+.course-v2:is([data-screen='welcome'], [data-screen='avatars'], [data-screen='atlas']) .course-backdrop::after {
+  background: linear-gradient(#0b06294a, #0d082d68 42%, #100b30eb);
 }
+.course-backdrop[data-study]::after {
+  background: linear-gradient(#1008249c, #11092cd8 58%, #170f39e8);
+}
+
+.course-portal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at var(--zoom-x, 50%) 64%, #fff2c6cc 0%, #ffd47c55 34%, #100b3000 72%);
+  animation: portal-bloom .38s ease-out forwards;
+}
+@keyframes portal-bloom {
+  0% { opacity: 0; transform: scale(.7); }
+  55% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: .95; transform: scale(1.35); }
+}
+
+/* Bespoke Living Atmosphere Effects */
 .course-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.course-effects i { position: absolute; display: block; }
-.course-cloud, .course-enter-cloud { position: absolute; z-index: 1; pointer-events: none; }
+.course-effects i, .course-effects span { position: absolute; display: block; }
+
 .course-cloud {
+  z-index: 1;
   width: clamp(100px, 18vw, 260px);
   height: clamp(16px, 4vw, 48px);
   background: #b085e5;
-  opacity: .23;
+  opacity: .22;
   clip-path: polygon(0 62%, 12% 62%, 12% 39%, 29% 39%, 29% 17%, 47% 17%, 47% 0, 64% 0, 64% 29%, 82% 29%, 82% 54%, 100% 54%, 100% 100%, 0 100%);
   animation: night-cloud 38s linear infinite;
 }
-.course-cloud:nth-of-type(2) { top: 20%; animation-duration: 55s; animation-delay: -31s; opacity: .15; }
-.course-cloud:nth-of-type(1) { top: 11%; animation-delay: -12s; }
-@keyframes night-cloud { from { left: -25%; } to { left: 110%; } }
+.course-backdrop[data-stage='sf-bay'] .course-cloud { background: #ff9d90; opacity: .24; }
+.course-cloud:nth-of-type(1) { top: 10%; animation-delay: -12s; }
+.course-cloud:nth-of-type(2) { top: 19%; animation-duration: 55s; animation-delay: -31s; opacity: .15; }
+@keyframes night-cloud { from { transform: translateX(-28vw); } to { transform: translateX(118vw); } }
+
 .course-spark {
   z-index: 1;
   width: 4px;
@@ -113,7 +167,11 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   box-shadow: 0 0 9px #fff0be;
   animation: night-spark 3.2s ease-in-out infinite alternate;
 }
-@keyframes night-spark { 0%, 48% { opacity: .06; transform: scale(.6); } 68%, 100% { opacity: 1; transform: scale(1.45); } }
+@keyframes night-spark {
+  0%, 48% { opacity: .08; transform: scale(.6); }
+  70%, 100% { opacity: 1; transform: scale(1.45); }
+}
+
 .course-window {
   width: clamp(4px, .65vw, 11px);
   height: clamp(5px, 1.3vh, 15px);
@@ -123,31 +181,207 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   animation: night-window 8s steps(1, end) infinite;
 }
 .course-window:nth-child(3n) { background: #ff99d4; box-shadow: 0 0 14px #ff70c9; }
-@keyframes night-window { 0%, 40%, 82% { opacity: 0; } 43%, 81% { opacity: .8; } }
-.course-backdrop[data-study]::after {
-  background: linear-gradient(#1008248a, #11092cd1 60%, #170f39a0);
-}
+@keyframes night-window { 0%, 40%, 82% { opacity: 0; } 43%, 81% { opacity: .78; } }
+
 .course-neon {
   z-index: 1;
   width: 13vw;
   height: 10vh;
-  background: radial-gradient(ellipse, #ff69d452, #ff69d400 68%);
+  background: radial-gradient(ellipse, #ff69d44d, #ff69d400 68%);
   mix-blend-mode: screen;
   animation: night-neon 6s ease-in-out infinite alternate;
 }
-@keyframes night-neon { 0%, 18% { opacity: .35; } 21%, 100% { opacity: .85; } }
+@keyframes night-neon { 0%, 18% { opacity: .35; } 22%, 100% { opacity: .88; } }
+
 .course-headlight {
   z-index: 1;
-  left: -12vw;
-  bottom: 8%;
-  width: 14vw;
-  height: 8px;
-  background: radial-gradient(ellipse, #ffd68b80, #ffd68b00 72%);
-  animation: night-traffic 16s linear infinite;
+  left: -14vw;
+  bottom: 7%;
+  width: 15vw;
+  height: 9px;
+  background: radial-gradient(ellipse, #ffd68b8c, #ffd68b00 72%);
+  animation: night-traffic 15s linear infinite;
 }
-@keyframes night-traffic { 0%, 25% { translate: 0; opacity: 0; } 34%, 85% { opacity: .85; } 100% { translate: 124vw; opacity: 0; } }
+@keyframes night-traffic {
+  0%, 22% { transform: translateX(0); opacity: 0; }
+  32%, 84% { opacity: .85; }
+  100% { transform: translateX(126vw); opacity: 0; }
+}
 
-.course-welcome, .course-profile, .course-atlas {
+/* Rising coffee / pretzel / tea steam wisps */
+.course-steam {
+  width: 14px;
+  height: 28px;
+  background: radial-gradient(ellipse, #fff4df8c, #fff4df00 70%);
+  filter: blur(1px);
+  animation: rise-steam 3.6s ease-in-out infinite;
+}
+@keyframes rise-steam {
+  0% { transform: translate(0, 12px) scale(.6); opacity: 0; }
+  35% { transform: translate(-4px, -6px) scale(1); opacity: .72; }
+  70% { transform: translate(5px, -24px) scale(1.25); opacity: .4; }
+  100% { transform: translate(-2px, -42px) scale(1.45); opacity: 0; }
+}
+
+/* Warm pendant bulb, clock, and doorway breathing halos */
+.course-warm-glow {
+  width: 11vw;
+  height: 11vw;
+  min-width: 72px;
+  min-height: 72px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #ffcf7a52 0%, #ffaa4c20 45%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: warm-pulse 4.4s ease-in-out infinite alternate;
+}
+@keyframes warm-pulse {
+  0% { opacity: .45; transform: translate(-50%, -50%) scale(.92); }
+  100% { opacity: .95; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* Grand Terminal golden departure arch beacon */
+.course-portal-beacon {
+  width: 14vw;
+  height: 24vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #ffe08a66 0%, #ffb74d26 52%, transparent 74%);
+  mix-blend-mode: screen;
+  animation: warm-pulse 3s ease-in-out infinite alternate;
+}
+
+/* Midtown emerald subway globe halos */
+.course-emerald-glow {
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #5cffad70 0%, #27c87e22 50%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: warm-pulse 2.8s ease-in-out infinite alternate;
+}
+
+/* London red telephone box warm glow */
+.course-ruby-glow {
+  width: 9vw;
+  height: 16vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #ff636350 0%, #ff996620 55%, transparent 75%);
+  mix-blend-mode: screen;
+  animation: warm-pulse 3.8s ease-in-out infinite alternate;
+}
+
+/* Indoor floating golden dust motes */
+.course-mote {
+  width: 3px;
+  height: 3px;
+  background: #ffe8b0;
+  box-shadow: 0 0 6px #ffd47c;
+  border-radius: 50%;
+  animation: float-mote 7s ease-in-out infinite;
+}
+@keyframes float-mote {
+  0%, 100% { transform: translate(0, 0); opacity: .15; }
+  50% { transform: translate(12px, -18px); opacity: .75; }
+}
+
+/* Central Park fireflies */
+.course-firefly {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e6ff8a;
+  box-shadow: 0 0 11px #d7ff62;
+  animation: drift-firefly 5.2s ease-in-out infinite;
+}
+@keyframes drift-firefly {
+  0%, 100% { transform: translate(0, 0) scale(.65); opacity: .1; }
+  35% { transform: translate(18px, -16px) scale(1.2); opacity: .95; }
+  70% { transform: translate(-12px, -26px) scale(.9); opacity: .55; }
+}
+
+/* Central Park fountain cyan water sparkle */
+.course-fountain-drop {
+  width: 5px;
+  height: 8px;
+  background: #8ff8ff;
+  box-shadow: 0 0 8px #70f0ff;
+  animation: fountain-spray 1.5s ease-in-out infinite;
+}
+@keyframes fountain-spray {
+  0% { transform: translateY(8px) scale(.5); opacity: 0; }
+  45% { transform: translateY(-10px) scale(1.1); opacity: .9; }
+  100% { transform: translateY(10px) scale(.4); opacity: 0; }
+}
+
+/* Floating pixel musical notes over Central Park guitarist */
+.course-music-note {
+  color: #ffe28c;
+  font: 700 18px/1 var(--pixel);
+  text-shadow: 0 0 8px #ffb95c, 2px 2px #1a0f3b;
+  animation: float-note 4.2s ease-out infinite;
+}
+@keyframes float-note {
+  0% { transform: translate(0, 10px) scale(.7); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(16px, -44px) scale(1.15); opacity: 0; }
+}
+
+/* Falling cherry blossom petals */
+.course-petal {
+  width: 6px;
+  height: 4px;
+  background: #ff9ec9;
+  box-shadow: 0 0 5px #ff7cb7;
+  animation: drift-petal 6.8s linear infinite;
+}
+@keyframes drift-petal {
+  0% { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+  15% { opacity: .9; }
+  85% { opacity: .75; }
+  100% { transform: translate(-44px, 110px) rotate(180deg); opacity: 0; }
+}
+
+/* Grand Terminal angled light shafts */
+.course-sunbeam {
+  top: 6%;
+  width: 11vw;
+  height: 76%;
+  background: linear-gradient(180deg, #ffe2a028 0%, #ffe2a00c 62%, transparent 100%);
+  transform: skewX(-16deg);
+  mix-blend-mode: screen;
+  animation: beam-sway 9s ease-in-out infinite alternate;
+}
+@keyframes beam-sway {
+  0% { opacity: .35; transform: skewX(-16deg) translateX(-6px); }
+  100% { opacity: .78; transform: skewX(-14deg) translateX(8px); }
+}
+
+/* San Francisco bay water reflection glints */
+.course-water-shimmer {
+  width: clamp(18px, 3vw, 44px);
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ffd3a8cc, transparent);
+  animation: water-glint 3.4s ease-in-out infinite alternate;
+}
+@keyframes water-glint {
+  0% { transform: translateX(-8px) scaleX(.7); opacity: .2; }
+  100% { transform: translateX(10px) scaleX(1.25); opacity: .88; }
+}
+
+/* London gentle twilight mist drizzle streaks */
+.course-drizzle {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(180deg, transparent, #b8d8ff66);
+  animation: london-rain 1.7s linear infinite;
+}
+@keyframes london-rain {
+  0% { transform: translate(0, -10vh); opacity: 0; }
+  20% { opacity: .65; }
+  100% { transform: translate(-18px, 68vh); opacity: 0; }
+}
+
+/* Welcome, Profile & Dialogue */
+.course-welcome, .course-profile {
   position: relative;
   z-index: 2;
   width: min(1060px, calc(100% - 36px));
@@ -157,51 +391,75 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   align-content: center;
   gap: clamp(10px, 3vh, 28px);
 }
-.course-welcome { align-content: end; padding-bottom: clamp(18px, 6vh, 76px); }
-.course-welcome > h1, .course-profile h1, .course-atlas h1, .course-city-header h1 {
-  font: 700 clamp(46px, 9vw, 144px)/.83 var(--pixel);
+.course-welcome { align-content: end; padding-bottom: clamp(18px, 6vh, 72px); }
+.course-welcome > h1,
+.course-profile h1,
+.course-atlas-v2 h1,
+.course-city-header h1 {
+  font: 700 clamp(40px, 7.5vw, 118px)/.86 var(--pixel);
   text-shadow: 4px 4px #281754, 0 0 26px #4a228c;
-  letter-spacing: -.04em;
+  letter-spacing: -.03em;
 }
 .course-dialogue {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(12px, 3vw, 36px);
-  padding: clamp(14px, 2vw, 28px);
-  max-width: 800px;
-  background: #160e36e8;
-  border-left: 4px solid var(--pink);
-  box-shadow: 0 9px 0 #0d072760;
+  gap: clamp(12px, 3vw, 32px);
+  padding: clamp(14px, 2vw, 26px);
+  max-width: 860px;
+  background: #160e36eb;
+  border: 1px solid #7f5eb8;
+  box-shadow: 0 10px 0 #0d072770;
 }
-.course-dialogue h2 { font: 700 clamp(23px, 4vw, 44px)/1 var(--pixel); margin-bottom: 8px; }
-.course-dialogue .course-primary { margin-top: 12px; }
-.course-sprite { display: block; background: no-repeat center bottom / contain; image-rendering: pixelated; }
-.course-portrait { width: clamp(64px, 13vw, 146px); max-height: 24vh; object-fit: contain; image-rendering: pixelated; }
-.course-portrait { height: clamp(95px, 22vh, 190px); }
-.course-kicker { color: var(--gold) !important; font: 650 15px/1.3 var(--pixel); letter-spacing: .1em; text-transform: uppercase; }
+.course-dialogue h2 { font: 700 clamp(22px, 3.6vw, 40px)/1 var(--pixel); margin-bottom: 8px; }
+.course-dialogue .course-actions { margin-top: 14px; }
+.course-portrait {
+  width: clamp(64px, 12vw, 138px);
+  height: clamp(92px, 21vh, 180px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: avatar-idle 2.8s ease-in-out infinite;
+}
+.course-kicker {
+  color: var(--gold) !important;
+  font: 650 14px/1.3 var(--pixel);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
 .course-actions, .course-lesson-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .course-primary, .course-secondary, .course-back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 15px;
   min-height: 42px;
   width: fit-content;
-  border: 1px solid transparent;
+  border: 1px solid #7e5fb6;
   background: #251846;
   color: var(--paper) !important;
-  font: 600 17px/1.14 var(--pixel);
+  font: 600 16px/1.14 var(--pixel);
   text-decoration: none;
-  transition: transform .17s ease, background .17s ease;
+  white-space: nowrap;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
 }
-.course-primary { background: var(--gold); color: #251332 !important; box-shadow: 0 3px #bd627c; }
+.course-primary {
+  background: var(--gold);
+  border-color: #fff2ca;
+  color: #251332 !important;
+  box-shadow: 0 3px #bd627c;
+}
 .course-primary:disabled { opacity: .55; }
-.course-v2 :is(.course-primary, .course-secondary, .course-back):not(:disabled):hover { transform: translateY(-2px); background: var(--aqua); color: #11142e !important; }
+.course-v2 :is(.course-primary, .course-secondary, .course-back):not(:disabled):hover {
+  transform: translateY(-2px);
+  background: var(--aqua);
+  border-color: var(--aqua);
+  color: #11142e !important;
+}
+
 .course-profile { justify-items: center; text-align: center; }
-.course-profile h1, .course-atlas h1 { font-size: clamp(40px, 7vw, 82px); }
-.course-avatars { display: grid; width: min(100%, 900px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.course-profile h1 { font-size: clamp(38px, 6.5vw, 76px); }
+.course-avatars { display: grid; width: min(100%, 880px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .course-avatar {
   min-width: 0;
   color: var(--paper);
@@ -211,136 +469,502 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   align-content: end;
   justify-items: center;
   background: transparent;
-  font: 700 clamp(13px, 2vw, 22px)/1.1 var(--pixel);
+  font: 700 clamp(14px, 2vw, 22px)/1.1 var(--pixel);
   text-shadow: 2px 2px #171132;
 }
 .course-avatar-art {
-  width: min(100%, 165px);
-  height: min(25vh, 200px);
+  width: min(100%, 160px);
+  height: min(25vh, 195px);
   object-fit: contain;
   object-position: center bottom;
   image-rendering: pixelated;
   filter: drop-shadow(0 8px 0 #160d35a0);
-  transition: transform .17s ease, filter .17s ease;
+  transition: transform .18s ease, filter .18s ease;
 }
 .course-avatar[aria-pressed='true'] { color: var(--gold); }
-.course-avatar:is(:hover, [aria-pressed='true']) .course-avatar-art { transform: translateY(-4px); filter: drop-shadow(0 0 9px #ffd7818c); }
+.course-avatar:is(:hover, [aria-pressed='true']) .course-avatar-art {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 0 12px #ffd781a0);
+}
 
-.course-city-header { position: absolute; z-index: 2; top: clamp(14px, 5vh, 70px); left: clamp(14px, 5vw, 72px); pointer-events: none; }
-.course-city-header h1 { font-size: clamp(45px, 8vw, 120px); }
-.course-city-header p { color: var(--gold); text-shadow: 1px 2px #1e1248; }
-.course-map [data-stop='class-1'] { --stop-x: 18.7%; }
-.course-map [data-stop='practice-a'] { --stop-x: 38.7%; }
-.course-map [data-stop='practice-b'] { --stop-x: 60.4%; }
-.course-map [data-stop='class-2'] { --stop-x: 82.2%; }
-.course-pin, .course-map-avatar { position: absolute; z-index: 3; left: var(--stop-x, 16%); translate: -50% 0; }
-.course-pin {
-  bottom: 29%;
+/* Stage Header & Compact Story Trail Navigator */
+.course-city-header {
+  position: absolute;
+  z-index: 3;
+  top: clamp(10px, 2.4vh, 28px);
+  left: clamp(14px, 4vw, 56px);
+  max-width: min(560px, 60vw);
+  padding: 8px 14px 10px 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 20% 40%, #10092dcc 0%, #10092d80 54%, transparent 78%);
+}
+.course-city-header h1 { font-size: clamp(30px, 4.6vw, 64px); line-height: .94; }
+.course-city-header p { color: var(--gold); text-shadow: 1px 2px #1e1248, 0 0 12px #100b30; margin-top: 4px; }
+
+.course-stage-trail {
+  position: absolute;
+  z-index: 4;
+  top: clamp(12px, 3vh, 36px);
+  right: clamp(14px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  background: #140c34d8;
+  border: 1px solid #7f5eb8;
+  box-shadow: 0 4px 16px #09051f80;
+}
+.course-trail-dot,
+.course-trail-step {
+  min-width: 30px;
+  min-height: 30px;
   display: grid;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 5px;
+  padding: 0 6px;
+  background: #23164a;
+  color: var(--muted);
+  border: 1px solid #5e4494;
+  font: 700 13px/1 var(--pixel);
+  transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+.course-trail-dot[data-interior] {
+  border-style: dashed;
+  border-color: #ffad7c;
+}
+.course-trail-dot[data-active] {
+  background: var(--gold);
+  border-color: #fff2ca;
+  color: #1f1136;
+  transform: scale(1.08);
+}
+.course-trail-dot:hover:not([data-active]),
+.course-trail-step:hover {
+  background: #37236b;
   color: var(--paper);
-  background: #251849;
+  border-color: var(--aqua);
+}
+
+/* Atmospheric Arrival Banner */
+.course-arrival-banner {
+  position: absolute;
+  z-index: 5;
+  top: clamp(78px, 16vh, 146px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 24px;
+  background: #140c34e8;
+  border: 1px solid var(--gold);
+  box-shadow: 0 10px 30px #070319aa;
+  pointer-events: none;
+  animation: arrival-toast 2.4s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.course-arrival-banner span {
+  color: var(--aqua);
+  font: 650 12px/1 var(--pixel);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.course-arrival-banner strong {
+  color: var(--paper);
+  font: 700 clamp(20px, 3vw, 30px)/1.05 var(--pixel);
+  white-space: nowrap;
+}
+@keyframes arrival-toast {
+  0% { opacity: 0; transform: translate(-50%, -14px) scale(.95); }
+  14%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(.98); }
+}
+
+/* Interactive Landmark, NPC Speech & Portal Pins */
+.course-pin {
+  position: absolute;
+  z-index: 3;
+  left: var(--stop-x, 18%);
+  bottom: var(--pin-bottom, 30%);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 6px;
+  color: var(--paper);
+  background: #251849eb;
   border: 2px solid #bda9ed;
   border-radius: 50%;
-  box-shadow: 0 3px #1c1038, 0 0 10px #1c1038a0;
-  font: 750 16px/1 'Cascadia Mono', monospace;
+  box-shadow: 0 4px #160c30, 0 0 14px #160c30b0;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
 }
-.course-pin[data-state='current'] { background: var(--gold); border-color: #fff2ca; color: #26133a; }
-.course-pin[data-state='current']::before {
+.course-pin[data-interaction='talk'] {
+  border-radius: 14px 14px 14px 4px;
+  animation: talk-bob 2.2s ease-in-out infinite;
+}
+@keyframes talk-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -5px); }
+}
+.course-pin[data-interaction='portal'] {
+  background: #2d1b54f2;
+  border-color: var(--gold);
+  box-shadow: 0 4px #160c30, 0 0 18px #ffd47c66;
+}
+.course-pin[data-state='current'] {
+  background: var(--gold);
+  border-color: #fff2ca;
+  color: #26133a;
+}
+.course-pin[data-state='current']::before,
+.course-pin[data-interaction='portal']::before {
   position: absolute;
-  inset: -6px;
+  inset: -7px;
   border: 2px solid var(--gold);
-  border-radius: 50%;
+  border-radius: inherit;
   content: '';
   animation: night-pin 2s ease-out infinite;
 }
 @keyframes night-pin { 76%, 100% { transform: scale(1.44); opacity: 0; } }
-.course-pin[data-state='locked'] { opacity: .8; }
 .course-pin[data-state='done'] { border-color: var(--aqua); }
-.course-pin[aria-pressed='true'] { outline: 2px solid #fff3d8; outline-offset: 3px; }
-.course-pin:not(:disabled):hover { translate: -50% -5px; }
-.course-stop-icon { display: block; width: 18px; height: 15px; position: relative; color: inherit; }
-.course-stop-icon[data-icon='video'], .course-stop-icon[data-icon='next'] { border: 2px solid currentColor; }
-.course-stop-icon[data-icon='video']::after, .course-stop-icon[data-icon='next']::after {
+.course-pin[aria-pressed='true'] { outline: 2px solid #fff3d8; outline-offset: 4px; }
+.course-pin:not(:disabled):hover {
+  transform: translate(-50%, -6px) scale(1.06);
+  z-index: 5;
+}
+
+/* Floating World Nameplate on Hover/Selection */
+.course-pin-tag {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  background: #140c34f0;
+  border: 1px solid #9e82d8;
+  color: var(--paper);
+  font: 650 13px/1.1 var(--pixel);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+  box-shadow: 0 4px 12px #09051f90;
+}
+.course-pin:is(:hover, :focus-visible, [aria-pressed='true']) .course-pin-tag {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Pixel-Art Pin Icons */
+.course-stop-icon { display: block; width: 20px; height: 16px; position: relative; color: inherit; }
+.course-stop-icon[data-icon='building'] {
+  border: 2px solid currentColor;
+}
+.course-stop-icon[data-icon='building']::after {
   content: '';
   position: absolute;
-  inset: 2px 2px 2px 4px;
+  inset: 2px 3px 2px 5px;
   background: currentColor;
   clip-path: polygon(0 0, 86% 50%, 0 100%);
 }
-.course-stop-icon[data-icon='next']::after { clip-path: polygon(0 0, 55% 39%, 55% 0, 100% 50%, 55% 100%, 55% 61%, 0 100%); }
-.course-stop-icon[data-icon='coin'] {
+.course-stop-icon[data-icon='talk']::before {
+  content: '•••';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 13px/1 var(--pixel);
+  letter-spacing: 1px;
+}
+.course-stop-icon[data-icon='shop'] {
   background: linear-gradient(90deg, #cf774d 25%, #ffdf8d 25% 72%, #e59856 72%);
   clip-path: polygon(22% 0, 78% 0, 78% 13%, 91% 13%, 91% 87%, 78% 87%, 78% 100%, 22% 100%, 22% 87%, 9% 87%, 9% 13%, 22% 13%);
 }
-.course-stop-icon[data-icon='coin']::after { content: ''; position: absolute; inset: 3px 7px; border: 1px solid #95613f; }
-.course-stop-icon[data-icon='book'] { background: linear-gradient(90deg, #8df5ea 45%, #30777b 45% 55%, #aafde5 55%); clip-path: polygon(0 0, 41% 0, 50% 13%, 58% 0, 100% 0, 100% 88%, 59% 88%, 50% 100%, 41% 88%, 0 88%); }
-.course-pin-check { position: absolute; top: -5px; right: -6px; background: #133e39; color: var(--aqua); padding: 2px; font-size: 11px; }
-.course-map-avatar {
-  bottom: 17%;
-  width: clamp(43px, 7vw, 94px);
-  height: clamp(54px, 12vh, 125px);
-  background-position: bottom center;
-  background-size: contain;
-  background-repeat: no-repeat;
-  object-fit: contain;
-  object-position: bottom;
-  image-rendering: pixelated;
-  pointer-events: none;
-  transition: left .48s ease;
-  filter: drop-shadow(0 4px 0 #160d3580);
-}
-.course-map-avatar.is-walking { animation: night-walk .18s steps(2) infinite; }
-@keyframes night-walk { 50% { transform: translateY(-4px) rotate(-4deg); } }
-.course-city-footer, .course-map-info {
-  z-index: 3;
+.course-stop-icon[data-icon='shop']::after {
+  content: '';
   position: absolute;
-  inset: auto clamp(12px, 4vw, 60px) clamp(8px, 2vh, 24px);
+  inset: 3px 7px;
+  border: 1px solid #95613f;
+}
+.course-stop-icon[data-icon='portal']::after {
+  content: '';
+  position: absolute;
+  inset: 1px 1px;
+  background: currentColor;
+  clip-path: polygon(0 30%, 54% 30%, 54% 0, 100% 50%, 54% 100%, 54% 70%, 0 70%);
+}
+
+.course-pin-check {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #133e39;
+  color: var(--aqua);
+  border: 1px solid var(--aqua);
+  padding: 1px 4px;
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+/* Animated Player Avatar with Breathing, Facing Direction, Walk Bounce & Dust */
+.course-map-avatar-wrap {
+  position: absolute;
+  z-index: 4;
+  left: var(--stop-x, 18%);
+  bottom: var(--avatar-bottom, 16%);
+  transform: translateX(-50%);
+  width: clamp(46px, 6.8vw, 94px);
+  height: clamp(58px, 12.5vh, 126px);
+  pointer-events: none;
+  transition: left .52s cubic-bezier(.34, .06, .32, 1), transform .34s ease, opacity .34s ease;
+}
+.course-map-avatar-wrap.is-entering-door {
+  transform: translateX(-50%) translateY(-16px) scale(.76);
+  opacity: 0;
+}
+.course-map-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 0 #160d3599);
+  animation: avatar-idle 2.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.course-map-avatar-wrap[data-facing='left'] .course-map-avatar-img {
+  scale: -1 1;
+}
+.course-map-avatar-wrap.is-walking .course-map-avatar-img {
+  animation: avatar-walk .22s steps(2) infinite;
+}
+@keyframes avatar-idle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.025); }
+}
+@keyframes avatar-walk {
+  0% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+.course-avatar-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 62%;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #0c0626a6;
+}
+.course-avatar-dust {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 18px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd47c78;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.course-map-avatar-wrap.is-walking .course-avatar-dust {
+  animation: walk-dust .26s ease-out infinite;
+}
+@keyframes walk-dust {
+  0% { opacity: .85; transform: translateX(-50%) scale(.5); }
+  100% { opacity: 0; transform: translateX(-110%) translateY(-6px) scale(1.6); }
+}
+
+/* Bottom Stage Interaction Dock */
+.course-map-info {
+  z-index: 4;
+  position: absolute;
+  inset: auto clamp(12px, 4vw, 56px) clamp(8px, 1.5vh, 16px);
   display: flex;
   justify-content: space-between;
-  align-items: end;
-  gap: 8px;
-  text-shadow: 2px 2px #110923, 0 0 13px #100b30;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #120a30d6, #10082af0);
+  border: 1px solid #6b4b9a99;
+  text-shadow: 2px 2px #110923;
 }
-.course-map-info h2 { font: 700 clamp(19px, 4vw, 36px)/1 var(--pixel); }
-.course-map-actions { display: flex; gap: 8px; align-items: center; }
-.course-step-arrow { padding-inline: 9px; font: 600 17px/1 'Cascadia Mono', monospace; }
+.course-map-copy { min-width: 0; }
+.course-map-info h2 { font: 700 clamp(18px, 2.6vw, 28px)/1.05 var(--pixel); margin: 2px 0 3px; }
+.course-map-info p { max-width: 68ch; font-size: .92rem; }
+.course-map-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.course-step-arrow { padding-inline: 10px; font: 600 17px/1 'Cascadia Mono', monospace; }
 .course-step-arrow:disabled { opacity: .42; }
-.course-atlas { max-width: 850px; }
-.course-city-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.course-city-card {
+
+/* Story Atlas · Visual 7-Scenario Multi-City Explorer */
+.course-atlas-v2 {
+  position: relative;
+  z-index: 2;
+  width: min(1320px, calc(100% - 36px));
+  height: 100%;
+  margin-inline: auto;
+  padding: clamp(10px, 2vh, 22px) 0;
   display: grid;
-  text-align: left;
-  min-height: 72px;
-  padding: 8px 14px;
-  color: var(--paper);
-  background: #200f47ec;
-  border: 1px solid #9877ca;
-  font: inherit;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  overflow: hidden;
 }
-.course-city-card strong { font: 700 clamp(19px, 4vw, 32px)/1 var(--pixel); }
-.course-city-card small { color: var(--muted); }
-.course-city-card[data-state='current'] { border-color: var(--gold); }
-.course-city-card:hover { background: #392360; }
-.course-destination { grid-template-columns: 1fr; }
+.course-atlas-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+}
+.course-atlas-v2 h1 { font-size: clamp(30px, 4.4vw, 54px); }
+.course-atlas-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.course-filter-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #1e1344d8;
+  border: 1px solid #7558b0;
+  color: var(--muted);
+  font: 650 14px/1 var(--pixel);
+  white-space: nowrap;
+}
+.course-filter-tab[aria-selected='true'] {
+  background: var(--gold);
+  border-color: #fff2ca;
+  color: #21123a;
+}
+.course-filter-tab:hover:not([aria-selected='true']) {
+  background: #2f1f60;
+  color: var(--paper);
+}
+.course-atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding: 2px 4px 6px 2px;
+  align-content: start;
+  align-items: stretch;
+}
+.course-scenario-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: left;
+  background: #170e39eb;
+  border: 1px solid #795ab4;
+  color: var(--paper);
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.course-scenario-card[data-current] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.course-scenario-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--aqua);
+}
+.course-scenario-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+  flex-shrink: 0;
+  background: #1b1140;
+  overflow: hidden;
+}
+.course-scenario-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: transform .35s ease;
+}
+.course-scenario-card:hover .course-scenario-thumb img {
+  transform: scale(1.06);
+}
+.course-scenario-index {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  background: #120a30e0;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 700 13px/1 var(--pixel);
+}
+.course-scenario-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 13px 11px;
+}
+.course-scenario-meta {
+  color: var(--aqua) !important;
+  font: 600 12px/1.2 var(--pixel);
+  letter-spacing: .04em;
+}
+.course-scenario-body h2 {
+  font: 700 19px/1.1 var(--pixel);
+}
+.course-scenario-desc {
+  font-size: .83rem;
+  line-height: 1.38;
+}
+.course-scenario-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #3f2b74;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.course-scenario-foot strong {
+  color: var(--gold);
+  font: 700 14px/1 var(--pixel);
+}
+.course-atlas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #49337d;
+}
+
+/* Menu Dialog */
 .course-menu {
   z-index: 8;
   color: var(--paper);
   background: #1a103e;
   border: 1px solid #c0a4ed;
-  width: min(390px, calc(100vw - 28px));
+  width: min(420px, calc(100vw - 28px));
   padding: 22px;
 }
 .course-menu::backdrop { background: #0b062cc7; }
-.course-menu h2 { font: 700 32px/1 var(--pixel); margin-bottom: 15px; }
-.course-menu :is(button, a) { margin: 3px; }
-.course-menu button { background: #32205a; color: var(--paper); border: 1px solid #9670c8; min-height: 39px; font: 600 17px/1 var(--pixel); padding: 6px 10px; }
-.course-menu button:hover { color: var(--gold); }
-.course-menu-heading { display: flex; justify-content: space-between; }
+.course-menu h2 { font: 700 32px/1 var(--pixel); margin-bottom: 14px; }
+.course-menu-grid { display: grid; gap: 8px; }
+.course-menu button {
+  background: #32205a;
+  color: var(--paper);
+  border: 1px solid #9670c8;
+  min-height: 42px;
+  font: 600 16px/1.1 var(--pixel);
+  padding: 8px 12px;
+  text-align: left;
+}
+.course-menu button:hover { color: var(--gold); border-color: var(--gold); }
+.course-menu-heading { display: flex; justify-content: space-between; align-items: start; }
+.course-menu-heading button { text-align: center; min-width: 40px; }
 
+/* Lesson & Practice Panels */
 .course-panel {
   z-index: 2;
   align-self: stretch;
@@ -350,31 +974,56 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   width: min(100%, 1250px);
   margin-inline: auto;
   padding: clamp(12px, 2vw, 30px) clamp(12px, 3vw, 48px);
+  overflow-y: auto;
 }
-.course-panel h1 { font: 700 clamp(28px, 5.5vw, 67px)/.93 var(--pixel); margin: 4px 0 12px; }
-.course-panel h2 { font: 700 clamp(19px, 3vw, 32px)/1.08 var(--pixel); }
-.course-lesson { width: min(100%, 1540px); grid-template-rows: auto minmax(0, 1fr); row-gap: 12px; align-content: stretch; }
-.course-lesson-grid { display: grid; grid-template-columns: minmax(0, 3.3fr) minmax(200px, 1fr); gap: 18px; align-items: center; min-height: 0; }
-.course-video-column { display: grid; align-content: center; gap: 6px; min-height: 0; }
+.course-panel h1 { font: 700 clamp(26px, 5vw, 60px)/.95 var(--pixel); margin: 4px 0 10px; }
+.course-panel h2 { font: 700 clamp(19px, 2.8vw, 30px)/1.12 var(--pixel); }
+.course-lesson { width: min(100%, 1440px); grid-template-rows: auto minmax(0, 1fr); row-gap: 12px; align-content: stretch; }
+.course-lesson-grid { display: grid; grid-template-columns: minmax(0, 2.8fr) minmax(240px, 1fr); gap: 18px; align-items: center; min-height: 0; }
+.course-video-column { display: grid; align-content: center; gap: 10px; min-height: 0; }
 .course-video {
   display: block;
   width: 100%;
-  height: min(61vh, 59vw, 660px);
+  height: min(58vh, 56vw, 620px);
   border: 1px solid #8664af;
   background: #100b30;
 }
-.course-topics { padding: 12px 16px; border-left: 2px solid var(--pink); background: #20123fd1; }
-.course-topic-list { padding-left: 16px; margin: 8px 0 3px; }
-.course-topic-list li { margin-bottom: 6px; }
-.course-topic-list li span { display: block; color: var(--muted); }
-.course-lesson-art { width: min(100%, 190px); margin-top: 6px; image-rendering: pixelated; }
+.course-briefing-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: clamp(18px, 3vw, 34px);
+  background: #170e39e8;
+  border: 1px solid #8c6bc4;
+}
+.course-briefing-card h2 { margin: 4px 0 8px; }
+.course-briefing-note { margin-top: 10px !important; font-size: .92rem; }
+.course-topics { padding: 14px 18px; border: 1px solid #7f5eb8; background: #1c103be0; }
+.course-topic-list { padding-left: 18px; margin: 10px 0 4px; }
+.course-topic-list li { margin-bottom: 8px; }
+.course-topic-list li span { display: block; color: var(--muted); font-size: .92rem; }
+.course-lesson-art { width: min(100%, 190px); margin-top: 8px; image-rendering: pixelated; }
 .course-lesson-actions { min-height: 42px; }
-.course-practice { width: min(100%, 800px); align-content: center; gap: 8px; background: radial-gradient(ellipse, #160e31e0, #160e3100 78%); }
-.course-practice form { display: grid; gap: 6px; }
+
+.course-practice {
+  width: min(100%, 840px);
+  align-content: center;
+  gap: 10px;
+  background: radial-gradient(ellipse, #160e31e8, #160e3100 80%);
+}
+.course-npc-banner {
+  padding: 10px 14px;
+  background: #1f1347e0;
+  border: 1px solid #7d5fb5;
+  color: var(--paper) !important;
+}
+.course-npc-banner strong { color: var(--gold); }
+.course-practice form { display: grid; gap: 8px; }
 .course-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .course-option {
-  min-height: 40px;
-  padding: 6px 15px;
+  min-height: 42px;
+  padding: 8px 16px;
   color: var(--paper);
   background: #291951;
   border: 1px solid #8d6fc1;
@@ -382,44 +1031,986 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
 .course-option[data-answer='correct'] { border-color: var(--aqua); background: #17484d; }
 .course-option[data-answer='wrong'] { border-color: var(--pink); background: #58254f; }
 .course-option:not(:disabled):hover { border-color: var(--gold); }
-.course-answer-input { display: grid; gap: 5px; }
-.course-panel input { width: min(100%, 540px); min-height: 44px; padding: 6px 12px; color: var(--paper); background: #110a2a; border: 1px solid #a98add; }
-.course-feedback { padding: 6px 12px; background: #251847; border-left: 3px solid var(--aqua); }
+.course-answer-input { display: grid; gap: 6px; }
+.course-panel input {
+  width: min(100%, 540px);
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--paper);
+  background: #110a2a;
+  border: 1px solid #a98add;
+}
+.course-feedback { padding: 10px 14px; background: #251847; border: 1px solid var(--aqua); }
 .course-feedback[data-correct='false'] { border-color: var(--pink); }
 .course-result { display: grid; gap: 10px; }
+.course-topic-intro { font-size: .9rem; color: var(--paper) !important; margin: 4px 0 8px; opacity: .92; }
 
-@media (max-width: 690px) {
-  .course-scene {
-    inset: auto 0 7%;
-    height: 66%;
-    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 90%, transparent);
-  }
-  .course-hud { min-height: 47px; }
-  .course-hud-actions button { padding: 7px 8px; }
-  .course-dialogue { padding: 12px; }
-  .course-profile h1 { font-size: clamp(34px, 10vw, 60px); }
-  .course-city-header h1 { font-size: clamp(49px, 14vw, 84px); }
-  .course-map-info { align-items: end; }
-  .course-pin { bottom: 32%; min-width: 39px; min-height: 39px; }
-  .course-map-avatar { bottom: 18%; }
-  .course-lesson-grid { grid-template-columns: 1fr; gap: 8px; align-content: start; }
-  .course-video { height: min(36vh, 55vw); }
-  .course-topics { padding: 6px 10px; font-size: .86rem; }
-  .course-lesson { row-gap: 6px; }
-  .course-panel h1 { margin-bottom: 5px; }
-  .course-topic-list { margin-block: 4px; }
-  .course-lesson-art { display: none; }
-  .course-map-actions { gap: 2px; }
-  .course-step-arrow { padding-inline: 5px; }
-  .course-v2 > .course-backdrop[data-study] .course-scene { inset: 0; height: 100%; mask-image: none; object-fit: cover; }
+/* Locked Pins, Trail Dots & Buttons */
+.course-pin[data-state='locked'] {
+  background: #171033d8;
+  border-color: #6a568f;
+  color: #9e8ec2;
+  opacity: .84;
+  animation: none;
+  box-shadow: 0 3px #0d0721;
 }
+.course-pin[data-state='locked']::before { display: none; }
+.course-pin-lock {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #140b2e;
+  border: 1.5px solid var(--gold);
+  font-size: 10px;
+  line-height: 1;
+}
+.course-stop-icon[data-icon='locked']::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 10px;
+  height: 8px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+.course-stop-icon[data-icon='locked']::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.course-trail-dot[data-locked] {
+  opacity: .56;
+  background: #170f34c8;
+  border-color: #5b4880;
+  font-size: 11px;
+  cursor: not-allowed;
+}
+.course-trail-dot[data-done]:not([data-active]) {
+  background: #134a46;
+  border-color: var(--aqua);
+  color: #dffff8;
+}
+.ow-btn-locked {
+  opacity: .72;
+  cursor: not-allowed;
+  border-color: #7c67a3 !important;
+  color: #cbbfe6 !important;
+}
+
+/* Subway Ceiling Fluorescent Flicker */
+.course-subway-flicker {
+  position: absolute;
+  width: 140px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #fff4c988, #7fe8da26 52%, transparent 76%);
+  animation: subway-flicker 5.6s steps(1, end) infinite;
+}
+@keyframes subway-flicker {
+  0%, 42%, 46%, 81%, 84%, 100% { opacity: .65; }
+  44%, 82% { opacity: .2; }
+}
+
+/* =====================================================================
+   FULL-BLEED MAPS (City Overworld + World Travel Map with 2.5D Parallax)
+   ===================================================================== */
+.course-overworld,
+.course-worldmap {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0a0620;
+}
+
+/* Floating Minimal Titles & City Chips Directly Over Map Art */
+.map-float-header {
+  position: absolute;
+  top: clamp(12px, 1.8vw, 20px);
+  left: clamp(14px, 2.2vw, 28px);
+  z-index: 12;
+  pointer-events: none;
+  max-width: min(400px, 56vw);
+}
+.map-float-header h1 {
+  margin: 0;
+  font: 700 clamp(22px, 2.8vw, 34px)/1.02 var(--pixel);
+  color: #fff8ea;
+  text-shadow:
+    0 3px 0 #120928,
+    0 0 18px #08041ae6;
+}
+.map-float-header--world h1 {
+  font-size: clamp(20px, 2.2vw, 28px);
+  letter-spacing: .02em;
+}
+.map-float-header p {
+  margin: 4px 0 0;
+  font: 650 13px/1.15 var(--pixel);
+  color: var(--aqua);
+  text-shadow:
+    0 2px 0 #0c0720,
+    0 0 12px #08041ae0;
+}
+
+.map-float-cities {
+  position: absolute;
+  top: clamp(12px, 1.8vw, 20px);
+  right: clamp(14px, 2.2vw, 28px);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-city-arrow {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  background: #140b30c8;
+  backdrop-filter: blur(6px);
+  border: 1px solid #8a6cc799;
+  color: var(--paper);
+  font: 700 15px/1 var(--pixel);
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.map-city-arrow:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #271856dc;
+}
+.map-city-arrow:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.map-city-select-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.map-city-select {
+  min-height: 34px;
+  padding: 5px 28px 5px 11px;
+  background: #140b30cc;
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 650 13px/1.15 var(--pixel);
+  cursor: pointer;
+  box-shadow: 0 0 12px #ffd47c2e;
+}
+.map-city-select option {
+  background: #140b30;
+  color: var(--paper);
+}
+.map-city-select:focus-visible,
+.map-city-arrow:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 100% Full-Bleed Viewport & Smooth Pointer Parallax Layers */
+.ow-viewport,
+.wm-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --px: 0;
+  --py: 0;
+}
+.map-parallax-bg {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.045) translate3d(calc(var(--px) * -14px), calc(var(--py) * -9px), 0);
+  transition: transform .18s ease-out;
+  will-change: transform;
+  pointer-events: none;
+}
+.map-parallax-fg {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
+  transition: transform .18s ease-out;
+  will-change: transform;
+}
+.ow-bg-art,
+.wm-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.ow-sky-fx {
+  position: absolute;
+  inset: 0 0 65% 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Sleek Semi-Translucent City Route Curve (Keeps Buildings Clearly Visible) */
+.ow-road-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.ow-road-border {
+  fill: none;
+  stroke: #09051888;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ow-road-fill {
+  fill: none;
+  stroke: #493b7866;
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ow-road-dashes {
+  fill: none;
+  stroke: #a899d6a6;
+  stroke-width: 2px;
+  stroke-dasharray: 6 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ow-road-unlocked {
+  fill: none;
+  stroke: #ffd47ce8;
+  stroke-width: 2.8px;
+  stroke-dasharray: 7 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: road-march-px 1.6s linear infinite;
+}
+@keyframes road-march-px {
+  to { stroke-dashoffset: -15; }
+}
+
+/* Shared Node / Pin Wrappers with Automatic Popover Elevation */
+.ow-node-wrap,
+.wm-pin-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+}
+.ow-node-wrap:hover,
+.wm-pin-wrap:hover {
+  z-index: 16;
+}
+.ow-node-wrap[data-open],
+.wm-pin-wrap[data-open] {
+  z-index: 28;
+}
+
+/* Circular Landmark Stage Pins (Clean by Default, Hover Micro-Pill, Click Popover) */
+.ow-node {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  color: var(--paper);
+  cursor: pointer;
+}
+.ow-node:focus-visible,
+.wm-city-pin:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.ow-node-anchor {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.ow-node-circle {
+  position: relative;
+  width: clamp(34px, 3.2vw, 44px);
+  height: clamp(34px, 3.2vw, 44px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #4e599ee8, #242b5ee6 74%);
+  border: 3px solid #120c26;
+  box-shadow:
+    0 0 0 2px #919ce0,
+    0 0 14px #2a1d68aa,
+    0 4px 0 #090518cc;
+  font: 700 clamp(14px, 1.45vw, 19px)/1 var(--pixel);
+  color: #f6f3ff;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.ow-node:hover .ow-node-circle {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 2.5px var(--gold),
+    0 0 18px #ffd47c88,
+    0 4px 0 #090518cc;
+}
+.ow-node[data-state='locked'] .ow-node-circle {
+  background: radial-gradient(circle at 35% 30%, #373c66d8, #1d2040dc 75%);
+  color: #9ba2cb;
+  box-shadow:
+    0 0 0 2px #565d8a,
+    0 3px 0 #090518cc;
+}
+.ow-node[data-state='done'] .ow-node-circle {
+  background: radial-gradient(circle at 35% 30%, #2d8d84eb, #174f54eb 75%);
+  box-shadow:
+    0 0 0 2px var(--aqua),
+    0 0 14px #8de0d388,
+    0 4px 0 #090518cc;
+}
+.ow-node[data-selected] .ow-node-circle {
+  transform: scale(1.14);
+  box-shadow:
+    0 0 0 2.5px var(--gold),
+    0 0 0 5px #120c26,
+    0 0 20px #ffd47cb8,
+    0 5px 0 #090518cc;
+}
+.ow-node[data-boss] .ow-node-circle {
+  width: clamp(40px, 3.8vw, 50px);
+  height: clamp(40px, 3.8vw, 50px);
+}
+.ow-castle-svg {
+  width: 56%;
+  height: 56%;
+  image-rendering: pixelated;
+}
+.ow-node-avatar {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: clamp(42px, 4.4vw, 54px);
+  width: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px #060312d4);
+  animation: ow-avatar-hop 1.9s ease-in-out infinite;
+  z-index: 6;
+}
+@keyframes ow-avatar-hop {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+.ow-node-flag {
+  position: absolute;
+  top: -16px;
+  left: -9px;
+  width: 20px;
+  height: 24px;
+  z-index: 6;
+  filter: drop-shadow(0 2px 2px #000000aa);
+}
+.ow-flag-svg { width: 100%; height: 100%; }
+.ow-node-lock {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 18px;
+  z-index: 7;
+  filter: drop-shadow(0 2px 2px #000000cc);
+}
+.ow-lock-svg { width: 100%; height: 100%; }
+
+/* Translucent Hover-Only Micro-Pills (Hidden by Default so Map Art Shines) */
+.ow-hover-pill,
+.wm-hover-pill {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translate(-50%, 3px);
+  padding: 3px 8px;
+  background: #10082acc;
+  backdrop-filter: blur(5px);
+  border: 1px solid #9c82d888;
+  color: #f6f1ff;
+  font: 650 12px/1.1 var(--pixel);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s ease, transform .15s ease;
+  box-shadow: 0 4px 12px #050212b0;
+}
+.ow-node:hover .ow-hover-pill,
+.ow-node:focus-visible .ow-hover-pill,
+.wm-city-pin:hover .wm-hover-pill,
+.wm-city-pin:focus-visible .wm-hover-pill {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.ow-node-wrap[data-open] .ow-hover-pill,
+.wm-pin-wrap[data-open] .wm-hover-pill {
+  opacity: 0;
+}
+
+/* =====================================================================
+   WORLD TRAVEL MAP (Full-Bleed Glowing City Circles)
+   ===================================================================== */
+.wm-routes-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.wm-route-line {
+  fill: none;
+  stroke: #9482c48c;
+  stroke-width: 2.2px;
+  stroke-dasharray: 6 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.wm-route-line.is-unlocked {
+  stroke: #ffd47ce0;
+  stroke-width: 2.8px;
+  animation: road-march-px 1.8s linear infinite;
+}
+.wm-route-line.is-future {
+  stroke: #65598c70;
+  stroke-width: 1.6px;
+  stroke-dasharray: 3 8;
+  vector-effect: non-scaling-stroke;
+}
+.wm-city-pin {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  cursor: pointer;
+}
+.wm-pin-anchor {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.wm-pin-dot {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 3px solid #140c30;
+  box-shadow:
+    0 0 0 2px #fff2c6,
+    0 0 16px #ffd47ccc;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.wm-city-pin[data-state='unlocked'] .wm-pin-dot::after,
+.wm-city-pin[data-state='done'] .wm-pin-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd47c88;
+  animation: wm-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.wm-city-pin[data-state='done'] .wm-pin-dot::after {
+  border-color: #8de0d399;
+}
+@keyframes wm-pulse {
+  0% { transform: scale(.85); opacity: .9; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.wm-city-pin[data-state='locked'] .wm-pin-dot {
+  background: #4e4a76;
+  box-shadow: 0 0 0 2px #827cad;
+}
+.wm-city-pin[data-state='done'] .wm-pin-dot {
+  background: var(--aqua);
+  box-shadow: 0 0 0 2px #d8fff7, 0 0 16px #8de0d3bb;
+}
+.wm-pin-future .wm-pin-dot {
+  width: 14px;
+  height: 14px;
+  background: #3d3861d8;
+  border-width: 2px;
+  box-shadow: 0 0 0 1.5px #7f76ad;
+}
+.wm-city-pin:hover .wm-pin-dot,
+.wm-city-pin[data-selected] .wm-pin-dot {
+  transform: scale(1.26);
+}
+.wm-pin-avatar {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 44px;
+  width: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px #070415d0);
+  animation: ow-avatar-hop 1.9s ease-in-out infinite;
+}
+.wm-pin-lock {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 15px;
+  height: 17px;
+  z-index: 6;
+}
+
+/* =====================================================================
+   COMPACT TRANSLUCENT GLASS-PIXEL POPOVER (Opens on Circle Click)
+   ===================================================================== */
+.map-popover {
+  position: absolute;
+  z-index: 30;
+  width: min(268px, 74vw);
+  padding: 12px 14px;
+  background: #120a2ac4;
+  backdrop-filter: blur(7px);
+  border: 1.5px solid var(--gold);
+  box-shadow:
+    0 12px 26px #050212c8,
+    0 0 0 1px #ffd47c38;
+  color: var(--paper);
+  text-align: left;
+  animation: map-pop-in .15s ease-out;
+}
+.map-popover[data-align-y='bottom'] {
+  top: calc(100% + 12px);
+}
+.map-popover[data-align-y='top'] {
+  bottom: calc(100% + 12px);
+}
+.map-popover[data-align-x='center'] {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.map-popover[data-align-x='right'] {
+  left: -12px;
+}
+.map-popover[data-align-x='left'] {
+  right: -12px;
+  left: auto;
+}
+@keyframes map-pop-in {
+  from { opacity: 0; margin-top: 4px; }
+  to { opacity: 1; margin-top: 0; }
+}
+.map-popover-kicker {
+  margin: 0 0 3px;
+  font: 650 11px/1.2 var(--pixel);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--aqua);
+}
+.map-popover strong {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 18px/1.1 var(--pixel);
+  color: #fff7e6;
+}
+.map-popover-desc {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.38;
+  color: #ddd6f3;
+}
+.map-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.map-popover-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+/* Audiobook Listening Session Accent */
+.course-audiobook .course-kicker {
+  color: var(--aqua);
+}
+.course-audiobook .course-topics {
+  border-color: #6fdccdcc;
+  background: linear-gradient(180deg, #161038eb, #101d3be6);
+}
+
+/* =====================================================================
+   LIVING NYC URBAN MAP ANIMATIONS (Cabs, Tower Beacons, Lights & River)
+   ===================================================================== */
+.ow-living-layer,
+.ow-traffic-layer,
+.wm-living-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Slow Drifting Night Clouds */
+.ow-drift-cloud {
+  position: absolute;
+  height: 12px;
+  background: #6c72c72e;
+  box-shadow:
+    16px -6px 0 2px #6c72c726,
+    -14px -4px 0 1px #6c72c720;
+  animation: ow-cloud-drift 48s linear infinite;
+}
+.ow-drift-cloud--a { top: 8%; left: -12%; width: 78px; animation-delay: -12s; }
+.ow-drift-cloud--b { top: 14%; left: -18%; width: 62px; animation-duration: 62s; animation-delay: -34s; }
+@keyframes ow-cloud-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(124vw, 0, 0); }
+}
+
+/* Skyscraper Aviation Spire Beacons */
+.ow-spire-beacon {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: ow-beacon-blink 2.2s ease-in-out infinite;
+}
+.ow-spire-beacon--red {
+  background: #ff6b7a;
+  box-shadow: 0 0 10px 3px #ff4f64bb;
+}
+.ow-spire-beacon--cyan {
+  background: #8ff7ff;
+  box-shadow: 0 0 10px 3px #5ae8ffaa;
+}
+.ow-spire-beacon--gold {
+  background: #ffe182;
+  box-shadow: 0 0 9px 3px #ffd15caa;
+}
+@keyframes ow-beacon-blink {
+  0%, 100% { opacity: .25; transform: translate(-50%, -50%) scale(.75); }
+  45%, 55% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+/* Twinkling Building Windows */
+.ow-window-glow {
+  position: absolute;
+  width: 5px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  animation: ow-win-twinkle 4.4s ease-in-out infinite;
+}
+.ow-window-glow--warm {
+  background: #ffe394d0;
+  box-shadow: 0 0 7px 2px #ffcc5c88;
+}
+.ow-window-glow--aqua {
+  background: #9ef7e6cc;
+  box-shadow: 0 0 7px 2px #6be8d488;
+}
+@keyframes ow-win-twinkle {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .95; }
+}
+
+/* Subway Green Globe Halo & Central Park Fountain Sparkle */
+.ow-subway-halo {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #6bffb880, #42e89918 65%, transparent 75%);
+  animation: ow-halo-breathe 2.8s ease-in-out infinite;
+}
+.ow-fountain-shimmer {
+  position: absolute;
+  width: 22px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #9cf4ffaa, #59c8ff22 68%, transparent 78%);
+  animation: ow-halo-breathe 2s ease-in-out infinite;
+}
+@keyframes ow-halo-breathe {
+  0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.88); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+}
+
+/* Shimmering Water Ripples (East River / SF Bay / Thames) */
+.ow-water-glint {
+  position: absolute;
+  width: 18px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c7f0ffdd, transparent);
+  transform: translate(-50%, -50%);
+  animation: ow-water-pulse 3.2s ease-in-out infinite;
+}
+@keyframes ow-water-pulse {
+  0%, 100% { opacity: .15; transform: translate(-50%, -50%) scaleX(.6); }
+  50% { opacity: .88; transform: translate(-50%, -50%) scaleX(1.25); }
+}
+
+/* Moving 16-Bit Pixel Yellow Cabs & Sedans on Manhattan Streets */
+.ow-pixel-car {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+  will-change: transform;
+}
+.ow-pixel-car--cab {
+  background: #ffd23f;
+  border: 1px solid #160d2a;
+}
+.ow-pixel-car--sedan {
+  background: #6c88ff;
+  border: 1px solid #160d2a;
+}
+.ow-pixel-car--teal {
+  background: #4cd9c5;
+  border: 1px solid #160d2a;
+}
+
+/* Horizontal Manhattan Avenues */
+.ow-car-h-right,
+.ow-car-h-left {
+  left: 0;
+  width: 15px;
+  height: 8px;
+  transform: translate3d(-4vw, -50%, 0);
+}
+.ow-car-h-right {
+  box-shadow:
+    10px 0 7px 1px #fff1a8aa,
+    -5px 0 4px #ff4f5eaa;
+  animation: ow-drive-right 18s linear infinite;
+}
+.ow-car-h-left {
+  box-shadow:
+    -10px 0 7px 1px #fff1a8aa,
+    5px 0 4px #ff4f5eaa;
+  animation: ow-drive-left 20s linear infinite;
+}
+@keyframes ow-drive-right {
+  from { transform: translate3d(-4vw, -50%, 0); }
+  to { transform: translate3d(96vw, -50%, 0); }
+}
+@keyframes ow-drive-left {
+  from { transform: translate3d(96vw, -50%, 0); }
+  to { transform: translate3d(-4vw, -50%, 0); }
+}
+
+/* Vertical Manhattan Streets */
+.ow-car-v-down,
+.ow-car-v-up {
+  top: 0;
+  width: 8px;
+  height: 14px;
+  transform: translate3d(-50%, 34vh, 0);
+}
+.ow-car-v-down {
+  box-shadow:
+    0 9px 7px 1px #fff1a8aa,
+    0 -5px 4px #ff4f5eaa;
+  animation: ow-drive-down 15s linear infinite;
+}
+.ow-car-v-up {
+  box-shadow:
+    0 -9px 7px 1px #fff1a8aa,
+    0 5px 4px #ff4f5eaa;
+  animation: ow-drive-up 16s linear infinite;
+}
+@keyframes ow-drive-down {
+  from { transform: translate3d(-50%, 34vh, 0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translate3d(-50%, 98vh, 0); opacity: 0; }
+}
+@keyframes ow-drive-up {
+  from { transform: translate3d(-50%, 98vh, 0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translate3d(-50%, 34vh, 0); opacity: 0; }
+}
+
+/* =====================================================================
+   LIVING WORLD TRAVEL MAP ANIMATIONS (Twinkling Cities, Ships, Plane)
+   ===================================================================== */
+.wm-city-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: wm-spark-twinkle 3.8s ease-in-out infinite;
+}
+.wm-city-spark--gold {
+  background: #ffe08a;
+  box-shadow: 0 0 8px 2px #ffca5599;
+}
+.wm-city-spark--aqua {
+  background: #9ef7e6;
+  box-shadow: 0 0 8px 2px #67e5d288;
+}
+@keyframes wm-spark-twinkle {
+  0%, 100% { opacity: .2; transform: translate(-50%, -50%) scale(.75); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
+}
+
+.wm-ocean-glint {
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #8de0d380, transparent);
+  transform: translate(-50%, -50%);
+  animation: ow-water-pulse 4.2s ease-in-out infinite;
+}
+
+/* Tiny Pixel Ships Sailing Across Oceans with Subtle Wake */
+.wm-pixel-ship {
+  position: absolute;
+  width: 11px;
+  height: 5px;
+  background: #ffe6a8;
+  border-bottom: 2px solid #7fe8da;
+  border-radius: 1px 4px 2px 2px;
+  box-shadow: -8px 1px 0 -1px #8de0d366, -15px 1px 0 -2px #8de0d333;
+  will-change: transform;
+}
+.wm-ship--atlantic {
+  left: 30%;
+  top: 44%;
+  animation: wm-sail-atlantic 26s ease-in-out infinite;
+}
+.wm-ship--pacific {
+  left: 4%;
+  top: 66%;
+  animation: wm-sail-pacific 32s ease-in-out infinite;
+}
+.wm-ship--indian {
+  left: 63%;
+  top: 69%;
+  animation: wm-sail-indian 28s ease-in-out infinite;
+}
+@keyframes wm-sail-atlantic {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%, 90% { opacity: .9; }
+  100% { transform: translate3d(13vw, -6vh, 0); opacity: 0; }
+}
+@keyframes wm-sail-pacific {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%, 90% { opacity: .82; }
+  100% { transform: translate3d(14vw, 6vh, 0); opacity: 0; }
+}
+@keyframes wm-sail-indian {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%, 90% { opacity: .86; }
+  100% { transform: translate3d(16vw, 4vh, 0); opacity: 0; }
+}
+
+/* Transatlantic Pixel Plane Gliding Along NYC -> London Arc */
+.wm-pixel-plane {
+  position: absolute;
+  left: 24.5%;
+  top: 36%;
+  width: 8px;
+  height: 8px;
+  background: #fff7dc;
+  clip-path: polygon(0 45%, 55% 45%, 42% 0, 62% 0, 78% 45%, 100% 50%, 78% 55%, 62% 100%, 42% 100%, 55% 55%, 0 55%);
+  box-shadow: 0 0 8px #ffd47ccc;
+  animation: wm-plane-nyc-ldn 14s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes wm-plane-nyc-ldn {
+  0% { transform: translate3d(0, 0, 0) rotate(-26deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate3d(11.5vw, -10vh, 0) rotate(-5deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate3d(22.5vw, -8.8vh, 0) rotate(14deg); opacity: 0; }
+}
+
+/* Nautical Pixel Compass Rose */
+.wm-compass {
+  position: absolute;
+  left: clamp(16px, 3vw, 40px);
+  bottom: clamp(16px, 3vw, 36px);
+  width: clamp(46px, 5vw, 64px);
+  height: clamp(46px, 5vw, 64px);
+  opacity: .72;
+}
+.wm-compass-needle {
+  transform-origin: 24px 24px;
+  animation: wm-needle-sway 7s ease-in-out infinite;
+}
+@keyframes wm-needle-sway {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@media (max-width: 760px) {
+  .course-hud { min-height: 48px; }
+  .course-hud-actions button { padding: 6px 8px; font-size: 13px; }
+  .course-dialogue { grid-template-columns: 1fr; padding: 14px; }
+  .course-portrait { height: 104px; width: auto; }
+  .course-city-header { top: 10px; left: 12px; max-width: calc(100% - 24px); }
+  .course-city-header h1 { font-size: clamp(28px, 9vw, 46px); }
+  .course-stage-trail { top: auto; bottom: 138px; right: 12px; left: 12px; justify-content: center; overflow-x: auto; }
+  .course-map-info { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+  .course-map-info p:last-child { font-size: .84rem; }
+  .course-map-actions { justify-content: space-between; }
+  .course-pin { min-width: 40px; min-height: 40px; }
+  .course-pin-tag { display: none; }
+  .course-lesson-grid { grid-template-columns: 1fr; gap: 10px; align-content: start; }
+  .course-video { height: min(34vh, 56vw); }
+  .course-briefing-card { grid-template-columns: 1fr; padding: 14px; }
+  .course-topics { padding: 10px 12px; font-size: .88rem; }
+  .course-lesson-art { display: none; }
+  .course-atlas-grid { grid-template-columns: 1fr; }
+  .map-float-header { top: 10px; left: 12px; max-width: 52vw; }
+  .map-float-header h1 { font-size: clamp(18px, 5.2vw, 24px); }
+  .map-float-cities { top: 10px; right: 10px; gap: 4px; max-width: 46vw; }
+  .map-city-chip { padding: 4px 7px; font-size: 11px; }
+  .map-popover { width: min(236px, 82vw); padding: 10px 12px; }
+}
+
 @media (max-height: 580px) {
-  .course-panel { padding-block: 6px; }
-  .course-panel h1 { font-size: clamp(24px, 4vw, 43px); }
-  .course-video { height: min(42vh, 320px); }
-  .course-practice { align-content: start; gap: 5px; font-size: .93rem; }
+  .course-panel { padding-block: 8px; }
+  .course-panel h1 { font-size: clamp(24px, 4vw, 42px); }
+  .course-video { height: min(42vh, 300px); }
   .course-avatar-art { height: min(23vh, 140px); }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .course-v2 *, .course-v2 *::before, .course-v2 *::after { animation: none !important; transition: none !important; }
+  .course-v2 *, .course-v2 *::before, .course-v2 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
