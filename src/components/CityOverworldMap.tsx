@@ -73,6 +73,12 @@ function PixelFlagIcon() {
 const skyStars = [
   [7, 6], [19, 10], [34, 5], [49, 8], [66, 6], [79, 9], [92, 6],
 ]
+const citySkyDestellos: ReadonlyArray<readonly [number, number, number, 'gold' | 'aqua']> = [
+  [14, 16, -0.3, 'gold'],
+  [38, 12, -1.9, 'aqua'],
+  [64, 15, -1.1, 'gold'],
+  [86, 19, -2.6, 'aqua'],
+]
 
 // Calibrated to the real Manhattan skyline, buildings, avenues & East River in map_nyc_city_district
 const nycSkylineBeacons = [
@@ -233,7 +239,7 @@ export function CityOverworldMap({
         </button>
       </nav>
 
-      {/* 100% Full-Bleed Interactive Urban Map with 2.5D Pointer Parallax */}
+      {/* 100% Full-Bleed Interactive Urban Map with 2.5D Pointer Parallax & Mobile Horizontal Pan */}
       <div
         ref={viewportRef}
         className="ow-viewport"
@@ -244,26 +250,35 @@ export function CityOverworldMap({
           setOpenStageId(null)
         }}
       >
-        <div className="map-parallax-bg">
-          <img
-            className="ow-bg-art"
-            src={cityOverworldImages[cityId]}
-            alt={`Mapa urbano en pixel art de ${city.name}`}
-            referrerPolicy="no-referrer"
-          />
+        <div className="ow-map-canvas">
+          <div className="map-parallax-bg">
+            <img
+              className="ow-bg-art"
+              src={cityOverworldImages[cityId]}
+              alt={`Mapa urbano en pixel art de ${city.name}`}
+              referrerPolicy="no-referrer"
+            />
 
-          {/* Living Sky Stars & Slow Drifting Night Clouds */}
-          <div className="ow-sky-fx" aria-hidden="true">
-            {skyStars.map(([left, top], idx) => (
-              <i
-                key={`ow-star-${left}`}
-                className="course-spark"
-                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${idx * -0.65}s` }}
-              />
-            ))}
-            <span className="ow-drift-cloud ow-drift-cloud--a" />
-            <span className="ow-drift-cloud ow-drift-cloud--b" />
-          </div>
+            {/* Living Sky Stars, Twinkling Destellos, Shooting Star & Slow Drifting Night Clouds */}
+            <div className="ow-sky-fx" aria-hidden="true">
+              {skyStars.map(([left, top], idx) => (
+                <i
+                  key={`ow-star-${left}`}
+                  className="course-spark"
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${idx * -0.65}s` }}
+                />
+              ))}
+              {citySkyDestellos.map(([left, top, delay, tone]) => (
+                <i
+                  key={`ow-destello-${left}`}
+                  className={`ow-destello-cross ow-destello-cross--${tone}`}
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+                />
+              ))}
+              <i className="ow-shooting-star" />
+              <span className="ow-drift-cloud ow-drift-cloud--a" />
+              <span className="ow-drift-cloud ow-drift-cloud--b" />
+            </div>
 
           {/* Living Urban World Layer: Moving Traffic, Blinking Towers, Windows & Water Shimmer */}
           {cityId === 'nyc' ? (
@@ -474,8 +489,62 @@ export function CityOverworldMap({
               </div>
             )
           })}
+          </div>
         </div>
       </div>
+
+      {/* Subtle swipe hint on narrow vertical phones */}
+      {!openStageId && (
+        <p className="map-mobile-hint" aria-hidden="true">
+          Desliza el mapa ↔ · Toca una etapa
+        </p>
+      )}
+
+      {/* Mobile-Only Thumb-Zone Bottom Sheet (avoids popover clipping on vertical phones) */}
+      {openStageId && (() => {
+        const mobileStage = findStage(openStageId)
+        const mobileUnlocked = isStageUnlocked(progress, mobileStage.id)
+        const mobileComp = stageCompletion(progress, mobileStage.id)
+        const mobileLockReason = getStageLockReason(progress, mobileStage.id)
+        return (
+          <div className="map-mobile-sheet" role="dialog" aria-label={mobileStage.name}>
+            <div className="map-mobile-sheet-head">
+              <div>
+                <p className="map-popover-kicker">
+                  {mobileStage.kicker.split(' · ').slice(-1)[0]} · {mobileStage.environment === 'interior' ? 'Interior' : 'Exterior'} · {mobileComp.done}/{mobileComp.total}
+                </p>
+                <strong>{mobileStage.name}</strong>
+              </div>
+              <button
+                type="button"
+                className="map-mobile-sheet-close"
+                aria-label="Cerrar tarjeta"
+                onClick={() => setOpenStageId(null)}
+              >
+                ×
+              </button>
+            </div>
+            <p className="map-popover-desc">
+              {mobileUnlocked ? mobileStage.subtitle : mobileLockReason}
+            </p>
+            <div className="map-popover-actions">
+              {mobileUnlocked ? (
+                <button
+                  type="button"
+                  className="course-primary map-popover-btn"
+                  onClick={() => onSelectStage(mobileStage.id)}
+                >
+                  Entrar a la etapa <span aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <button type="button" className="course-secondary map-popover-btn ow-btn-locked" disabled>
+                  🔒 Bloqueada
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      })()}
     </section>
   )
 }

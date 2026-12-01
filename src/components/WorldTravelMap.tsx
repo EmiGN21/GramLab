@@ -57,6 +57,13 @@ const oceanGlints: ReadonlyArray<readonly [number, number, number]> = [
   [8, 56, -0.9], [16, 71, -2.2], [7, 81, -3.1],
   [66, 66, -1.1], [74, 73, -2.8], [94, 58, -0.5],
 ]
+const worldDestellos: ReadonlyArray<readonly [number, number, number, 'gold' | 'aqua']> = [
+  [21, 34, -0.4, 'gold'],
+  [48, 25, -1.6, 'aqua'],
+  [54, 72, -2.3, 'gold'],
+  [87, 74, -0.9, 'aqua'],
+  [79, 58, -2.8, 'gold'],
+]
 
 export function WorldTravelMap({
   progress,
@@ -121,7 +128,7 @@ export function WorldTravelMap({
         <h1 id="world-map-title">Mapa mundial</h1>
       </header>
 
-      {/* 100% Full-Bleed World Canvas with 2.5D Pointer Parallax */}
+      {/* 100% Full-Bleed World Canvas with 2.5D Pointer Parallax & Mobile Pan */}
       <div
         ref={viewportRef}
         className="wm-viewport"
@@ -132,33 +139,44 @@ export function WorldTravelMap({
           setSelection(null)
         }}
       >
-        <div className="map-parallax-bg">
-          <img
-            className="wm-bg-art"
-            src={worldTravelMapImage}
-            alt="Mapa mundial nocturno en pixel art"
-            referrerPolicy="no-referrer"
-          />
+        <div className="wm-map-canvas">
+          <div className="map-parallax-bg">
+            <img
+              className="wm-bg-art"
+              src={worldTravelMapImage}
+              alt="Mapa mundial nocturno en pixel art"
+              referrerPolicy="no-referrer"
+            />
 
-          {/* Living Nocturnal World Layer: Twinkling Cities, Ocean Glints, Sailing Pixel Ships & Compass */}
-          <div className="wm-living-layer" aria-hidden="true">
-            {/* Twinkling City Lights Across Continents */}
-            {globalCitySparks.map(([left, top, delay, tone]) => (
-              <span
-                key={`wspark-${left}-${top}`}
-                className={`wm-city-spark wm-city-spark--${tone}`}
-                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
-              />
-            ))}
+            {/* Living Nocturnal World Layer: Twinkling Cities, Destellos, Ocean Glints, Sailing Pixel Ships & Compass */}
+            <div className="wm-living-layer" aria-hidden="true">
+              {/* Twinkling City Lights Across Continents */}
+              {globalCitySparks.map(([left, top, delay, tone]) => (
+                <span
+                  key={`wspark-${left}-${top}`}
+                  className={`wm-city-spark wm-city-spark--${tone}`}
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+                />
+              ))}
 
-            {/* Shimmering Ocean Wave Glints */}
-            {oceanGlints.map(([left, top, delay]) => (
-              <span
-                key={`wglint-${left}-${top}`}
-                className="wm-ocean-glint"
-                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
-              />
-            ))}
+              {/* 4-Point Sparkling Destellos & Nocturnal Shooting Star */}
+              {worldDestellos.map(([left, top, delay, tone]) => (
+                <i
+                  key={`wdestello-${left}`}
+                  className={`ow-destello-cross ow-destello-cross--${tone}`}
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+                />
+              ))}
+              <i className="ow-shooting-star" />
+
+              {/* Shimmering Ocean Wave Glints */}
+              {oceanGlints.map(([left, top, delay]) => (
+                <span
+                  key={`wglint-${left}-${top}`}
+                  className="wm-ocean-glint"
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+                />
+              ))}
 
             {/* Animated Pixel Ships Sailing Across Atlantic, South Pacific & Indian Oceans */}
             <span className="wm-pixel-ship wm-ship--atlantic" />
@@ -341,8 +359,72 @@ export function WorldTravelMap({
               </div>
             )
           })}
+          </div>
         </div>
       </div>
+
+      {/* Subtle swipe hint on narrow vertical phones */}
+      {!selection && (
+        <p className="map-mobile-hint" aria-hidden="true">
+          Desliza el mapa mundial ↔ · Toca una ciudad
+        </p>
+      )}
+
+      {/* Mobile-Only Thumb-Zone Bottom Sheet */}
+      {selection && selection.kind === 'playable' && (() => {
+        const city = findCity(selection.cityId)
+        const unlocked = isCityUnlocked(progress, city.id)
+        const comp = cityCompletion(progress, city.id)
+        return (
+          <div className="map-mobile-sheet" role="dialog" aria-label={city.name}>
+            <div className="map-mobile-sheet-head">
+              <div>
+                <p className="map-popover-kicker">
+                  {city.country} · {comp.done}/{comp.total} etapas
+                </p>
+                <strong>{city.name}</strong>
+              </div>
+              <button
+                type="button"
+                className="map-mobile-sheet-close"
+                aria-label="Cerrar tarjeta"
+                onClick={() => setSelection(null)}
+              >
+                ×
+              </button>
+            </div>
+            <p className="map-popover-desc">
+              {unlocked
+                ? city.tagline
+                : getCityLockReason(progress, city.id) ?? 'Completa la ciudad anterior para desbloquearla.'}
+            </p>
+            <div className="map-popover-actions">
+              {unlocked ? (
+                <>
+                  <button
+                    type="button"
+                    className="course-primary map-popover-btn"
+                    onClick={() => onOpenCityMap(city.id)}
+                  >
+                    Ver ciudad <span aria-hidden="true">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="course-secondary map-popover-btn"
+                    onClick={() => onEnterStage(resolveEntryStage(city.id))}
+                  >
+                    Entrar
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="course-secondary map-popover-btn ow-btn-locked" disabled>
+                  🔒 Bloqueada
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      })()}
     </section>
   )
 }

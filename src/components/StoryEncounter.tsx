@@ -9,9 +9,12 @@ import {
   highestUnlockedStage,
   isCourseAnswerCorrect,
   isLessonWatched,
+  isStageCompleted,
   isStopUnlocked,
   markLessonWatched,
   nextStopInStage,
+  recordMistake,
+  resolveMistake,
   storyLessons,
 } from '../data/story-logic'
 import type {
@@ -24,6 +27,7 @@ import type {
   StoryStopId,
 } from '../data/story-logic'
 import { playCourseSound } from '../course-audio'
+import { PixelNpcPortrait, resolveNpcProfile } from './PixelNpcPortrait'
 
 type EncounterBaseProps = {
   progress: CourseProgress
@@ -31,6 +35,9 @@ type EncounterBaseProps = {
   go: (route: string) => void
   onTravelStage: (stageId: StageId) => void
   sound: boolean
+  videoMuted: boolean
+  onToggleVideoMuted: () => void
+  onCelebrateGraduation?: (title: string) => void
 }
 
 const stopRoute = (stop: StoryStopId) => `#/course/${stop}`
@@ -70,7 +77,15 @@ function LockedEncounter({
   )
 }
 
-export function LessonEncounter({ id, progress, updateCourse, go, onTravelStage }: EncounterBaseProps & { id: LessonStopId }) {
+export function LessonEncounter({
+  id,
+  progress,
+  updateCourse,
+  go,
+  onTravelStage,
+  videoMuted,
+  onToggleVideoMuted,
+}: EncounterBaseProps & { id: LessonStopId }) {
   const lesson = storyLessons[id]
   const stop = findStop(id)
   const unlocked = isStopUnlocked(progress, id)
@@ -113,9 +128,10 @@ export function LessonEncounter({ id, progress, updateCourse, go, onTravelStage 
       <div className="course-lesson-grid">
         <div className="course-video-column">
           <iframe
+            key={`${lesson.videoId}-${videoMuted ? 'muted' : 'sound'}`}
             className="course-video"
             title={`${lesson.badgeLabel} · ${lesson.title} · Soy Miguel Idiomas`}
-            src={`https://www.youtube-nocookie.com/embed/${lesson.videoId}?cc_load_policy=1&cc_lang_pref=es&hl=es`}
+            src={`https://www.youtube-nocookie.com/embed/${lesson.videoId}?cc_load_policy=1&cc_lang_pref=es&hl=es&mute=${videoMuted ? 1 : 0}`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
           />
@@ -128,6 +144,15 @@ export function LessonEncounter({ id, progress, updateCourse, go, onTravelStage 
                   ? 'Marcar audiolibro escuchado'
                   : 'Marcar como vista y continuar'}{' '}
               <span aria-hidden="true">→</span>
+            </button>
+            <button
+              type="button"
+              className="course-secondary"
+              data-sound-toggle
+              aria-pressed={videoMuted}
+              onClick={onToggleVideoMuted}
+            >
+              {videoMuted ? '🔇 Video silenciado' : '🔊 Silenciar video'}
             </button>
             <a className="course-secondary" href={youtubeUrl} target="_blank" rel="noreferrer">
               Abrir en YouTube ↗
@@ -276,10 +301,18 @@ export function PracticeEncounter({
   go,
   onTravelStage,
   sound,
+  onCelebrateGraduation,
 }: EncounterBaseProps & { id: PracticeStopId }) {
   const stop = findStop(id)
   const stage = findStage(stop.stageId)
   const unlocked = isStopUnlocked(progress, id)
+  const npcProfile = resolveNpcProfile({
+    cityId: stage.cityId,
+    placeName: stop.name,
+    npcName: stop.npcName,
+    npcRole: stop.npcRole,
+    npcGreeting: stop.npcGreeting,
+  })
 
   const practice = progress.practices[id] ?? {}
   const questions = courseQuestions[id]
@@ -364,11 +397,24 @@ export function PracticeEncounter({
           {stage.name} · {stop.kind} · {stop.name}
         </p>
         <h1 ref={resultTitleRef} tabIndex={-1}>{stop.title}</h1>
-        {stop.npcName && (
-          <p className="course-npc-banner">
-            <strong>{stop.npcName}</strong> · {stop.npcRole}: «{stop.npcGreeting}»
-          </p>
-        )}
+        <div className="course-npc-card">
+          <PixelNpcPortrait
+            profile={npcProfile}
+            mood={last ? (last.correct === questions.length ? 'happy' : 'hint') : 'neutral'}
+          />
+          <div className="course-npc-bubble">
+            <p className="course-npc-meta">
+              <strong>{npcProfile.name}</strong> · {npcProfile.role}
+            </p>
+            <p className="course-npc-speech">
+              «{last
+                ? last.correct === questions.length
+                  ? 'Awesome job! Tu respuesta sonó muy natural.'
+                  : 'Buen intento. Guardé cualquier fallo en tu Cuaderno de Repaso para practicarlo luego.'
+                : npcProfile.greeting}»
+            </p>
+          </div>
+        </div>
         {last ? (
           <>
             <p className="course-status" role="status">
@@ -427,12 +473,35 @@ export function PracticeEncounter({
       at: new Date().toISOString(),
       correct: questions.filter((item, offset) => isCourseAnswerCorrect(item, draft.answers[offset])).length,
     }
+    const nextProgress: CourseProgress = {
+      ...progress,
+      practices: {
+        ...progress.practices,
+        [id]: {
+          ...practice,
+          draft: undefined,
+          last: result,
+          best: !practice.best || result.correct > practice.best.correct ? result : practice.best,
+        },
+      },
+    }
     updatePractice((current) => ({
       ...current,
       draft: undefined,
       last: result,
       best: !current.best || result.correct > current.best.correct ? result : current.best,
     }))
+    if (
+      onCelebrateGraduation &&
+      (stop.stageId === 'sydney-opera' || stop.stageId === 'singapore-gardens') &&
+      isStageCompleted(nextProgress, stop.stageId)
+    ) {
+      onCelebrateGraduation(
+        stop.stageId === 'singapore-gardens'
+          ? '¡Graduación Maestra · Singapur Completado!'
+          : '¡Graduación del Curso Básico · Ópera de Sídney!',
+      )
+    }
   }
 
   const refUrl = `${question.reference.route}${question.reference.route.includes('?') ? '&' : '?'}course=${id}`
@@ -444,6 +513,24 @@ export function PracticeEncounter({
         {question.speaker ? ` · ${question.speaker}` : ''}
         {question.contextLine ? ` (${question.contextLine})` : ''}
       </p>
+      <div className="course-npc-card course-npc-card--compact">
+        <PixelNpcPortrait
+          profile={npcProfile}
+          mood={answered ? (correct ? 'happy' : 'hint') : 'neutral'}
+        />
+        <div className="course-npc-bubble">
+          <p className="course-npc-meta">
+            <strong>{question.speaker ?? npcProfile.name}</strong> · {npcProfile.role}
+          </p>
+          <p className="course-npc-speech">
+            {answered
+              ? correct
+                ? '«Spot on! Excelente respuesta en inglés.»'
+                : '«No te preocupes, lo guardé en tu Cuaderno de Repaso en la Mochila.»'
+              : `«${question.contextLine ? `${question.contextLine} — ` : ''}${stop.title}»`}
+          </p>
+        </div>
+      </div>
       <h1>{stop.title}</h1>
       <h2 ref={headingRef} tabIndex={-1} lang={question.kind === 'choice' ? 'en' : 'es'}>
         {question.prompt}
@@ -455,12 +542,24 @@ export function PracticeEncounter({
         answer={answer}
         submit={(response) => {
           if (answered) return
-          playCourseSound(isCourseAnswerCorrect(question, response) ? 'correct' : 'wrong', sound)
-          updatePractice((current) => {
-            if (!current.draft || current.draft.index !== draft.index || current.draft.answers.length > draft.index) {
+          const isRight = isCourseAnswerCorrect(question, response)
+          playCourseSound(isRight ? 'correct' : 'wrong', sound)
+          updateCourse((current) => {
+            const entry = current.practices[id]
+            if (!entry?.draft || entry.draft.index !== draft.index || entry.draft.answers.length > draft.index) {
               return current
             }
-            return { ...current, draft: { ...current.draft, answers: [...current.draft.answers, response] } }
+            const withAnswer: CourseProgress = {
+              ...current,
+              practices: {
+                ...current.practices,
+                [id]: {
+                  ...entry,
+                  draft: { ...entry.draft, answers: [...entry.draft.answers, response] },
+                },
+              },
+            }
+            return isRight ? resolveMistake(withAnswer, question.id) : recordMistake(withAnswer, question.id)
           })
         }}
       />

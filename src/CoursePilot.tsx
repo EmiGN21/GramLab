@@ -5,6 +5,7 @@ import {
   findCity,
   findStage,
   findStop,
+  getPendingMistakes,
   highestUnlockedStage,
   isCourseStopAvailable,
   isFreeExploreEnabled,
@@ -12,6 +13,7 @@ import {
   isPracticeId,
   isStageUnlocked,
   markStageVisited,
+  resolveMistake,
 } from './data/course-pilot'
 import type { CityId, CourseProgress, CourseStop, StageId } from './data/course-pilot'
 import { playCourseSound, setCourseAmbience } from './course-audio'
@@ -20,6 +22,8 @@ import { StoryStageMap } from './components/StoryStageMap'
 import { CityOverworldMap } from './components/CityOverworldMap'
 import { WorldTravelMap } from './components/WorldTravelMap'
 import { LessonEncounter, PracticeEncounter } from './components/StoryEncounter'
+import { TravelerPackModal } from './components/TravelerPackModal'
+import { GraduationModal } from './components/GraduationModal'
 
 type CourseScene = 'avatars' | 'city' | 'atlas' | 'world'
 
@@ -41,9 +45,14 @@ const cityMapRoute = (cityId?: CityId) => (cityId ? `#/course/city-map/${cityId}
 const worldMapRoute = '#/course/world'
 const avatarRoute = '#/course/avatars'
 const soundStorageKey = 'gramlab-course-sound'
+const videoMuteStorageKey = 'gramlab-video-muted'
 
 function readSoundPreference() {
   try { return window.localStorage.getItem(soundStorageKey) !== 'off' } catch { return true }
+}
+
+function readVideoMutedPreference() {
+  try { return window.localStorage.getItem(videoMuteStorageKey) === 'on' } catch { return false }
 }
 
 function Welcome({ go, started, activeStageId, onQuickStart }: {
@@ -61,7 +70,7 @@ function Welcome({ go, started, activeStageId, onQuickStart }: {
           <p className="course-kicker">Miguel · Tu guía · Modo Historia</p>
           <h2>¡Bienvenido a GramLab!</h2>
           <p>
-            Soy Miguel. Recorre 12 ciudades de habla inglesa viendo las 75 clases del curso básico aquí mismo, entra a edificios, conversa en tiendas y entrena tu oído con audiolibros.
+            Soy Miguel. Recorre 14 ciudades de habla inglesa con el curso básico y avanzado completos, audiolibros de Harry Potter y tu mochila de viaje que se llena de cuadernos y tablas al avanzar.
           </p>
           <div className="course-actions">
             <button
@@ -152,8 +161,13 @@ export function CoursePilot({
   exportProgress,
 }: CoursePilotProps) {
   const [sound, setSound] = useState(readSoundPreference)
+  const [videoMuted, setVideoMuted] = useState(readVideoMutedPreference)
+  const [packOpen, setPackOpen] = useState(false)
+  const [diplomaOpen, setDiplomaOpen] = useState(false)
+  const [diplomaCelebration, setDiplomaCelebration] = useState<string | undefined>(undefined)
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDialogElement>(null)
+  const pendingMistakeCount = getPendingMistakes(progress).length
 
   const latestStageId = highestUnlockedStage(progress)
   const requestedStageId: StageId =
@@ -223,6 +237,8 @@ export function CoursePilot({
   }, [resolvedStageId, screen, updateCourse])
 
   useEffect(() => {
+    setPackOpen(false)
+    setDiplomaOpen(false)
     const heading = root.current?.querySelector('h1')
     if (!heading || (screen === 'practice' && root.current?.contains(document.activeElement))) return
     heading.tabIndex = -1
@@ -234,6 +250,12 @@ export function CoursePilot({
     setSound(next)
     try { window.localStorage.setItem(soundStorageKey, next ? 'on' : 'off') } catch { /* Session preference only */ }
     if (next) playCourseSound('tap', true)
+  }
+
+  function toggleVideoMuted() {
+    const next = !videoMuted
+    setVideoMuted(next)
+    try { window.localStorage.setItem(videoMuteStorageKey, next ? 'on' : 'off') } catch { /* Session preference only */ }
   }
 
   function travelToStage(nextStageId: StageId) {
@@ -256,6 +278,12 @@ export function CoursePilot({
     go,
     onTravelStage: travelToStage,
     sound,
+    videoMuted,
+    onToggleVideoMuted: toggleVideoMuted,
+    onCelebrateGraduation: (title: string) => {
+      setDiplomaCelebration(title)
+      setDiplomaOpen(true)
+    },
   }
 
   let content
@@ -359,30 +387,101 @@ export function CoursePilot({
             type="button"
             className="course-hud-atlas"
             aria-current={screen === 'atlas' ? 'page' : undefined}
+            aria-label={screen === 'atlas' ? 'Volver al escenario' : `Mapa de ${findCity(activeStage.cityId).name}`}
             onClick={() => go(screen === 'atlas' ? (progress.started ? stageRoute(resolvedStageId) : '#/') : cityMapRoute(activeStage.cityId))}
           >
-            {screen === 'atlas' ? 'Volver al escenario' : `Mapa de ${findCity(activeStage.cityId).name}`}
+            <span className="hud-label-desktop">
+              {screen === 'atlas' ? 'Volver al escenario' : `Mapa de ${findCity(activeStage.cityId).name}`}
+            </span>
+            <span className="hud-label-mobile">
+              {screen === 'atlas' ? 'Escenario' : 'Ciudad'}
+            </span>
           </button>
           <button
             type="button"
             className="course-hud-atlas"
             aria-current={screen === 'world' ? 'page' : undefined}
+            aria-label={screen === 'world' ? 'Volver al escenario' : 'Mapa mundial'}
             onClick={() => go(screen === 'world' ? (progress.started ? stageRoute(resolvedStageId) : '#/') : worldMapRoute)}
           >
-            {screen === 'world' ? 'Volver al escenario' : 'Mapa mundial'}
+            <span className="hud-label-desktop">
+              {screen === 'world' ? 'Volver al escenario' : 'Mapa mundial'}
+            </span>
+            <span className="hud-label-mobile">
+              {screen === 'world' ? 'Escenario' : 'Mundo'}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="course-hud-pack"
+            aria-haspopup="dialog"
+            aria-expanded={packOpen}
+            aria-label="Mochila"
+            onClick={() => setPackOpen(true)}
+          >
+            <span aria-hidden="true">🎒</span> <span className="hud-label-desktop">Mochila</span>
+            {pendingMistakeCount > 0 && (
+              <span className="course-hud-alert" aria-label={`${pendingMistakeCount} errores para repasar`}>
+                {pendingMistakeCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            className="course-hud-sound"
+            data-sound-toggle
+            aria-pressed={!sound}
+            aria-label={sound ? 'Apagar sonidos de videojuego' : 'Activar sonidos de videojuego'}
+            title={sound ? 'Sonidos de videojuego: ON' : 'Sonidos de videojuego: OFF'}
+            onClick={toggleSound}
+          >
+            <span aria-hidden="true">{sound ? '🔊' : '🔇'}</span>
           </button>
           <button
             type="button"
             className="course-menu-trigger"
             aria-haspopup="dialog"
+            aria-label="Menú"
             onClick={() => menu.current?.showModal()}
           >
-            <span aria-hidden="true">☰</span> Menú
+            <span aria-hidden="true">☰</span> <span className="hud-label-desktop">Menú</span>
           </button>
         </div>
       </header>
 
       {content}
+
+      <TravelerPackModal
+        open={packOpen}
+        progress={progress}
+        sound={sound}
+        onClose={() => setPackOpen(false)}
+        onOpenAudioLesson={(audioStopId) => {
+          updateCourse((current) => ({ ...current, started: true }))
+          go(stopRoute(audioStopId))
+        }}
+        onOpenTopicRoute={(route) => go(route)}
+        onResolveMistake={(questionId) =>
+          updateCourse((current) => resolveMistake(current, questionId))
+        }
+        onOpenDiploma={() => {
+          setDiplomaCelebration(undefined)
+          setDiplomaOpen(true)
+        }}
+      />
+
+      <GraduationModal
+        open={diplomaOpen}
+        progress={progress}
+        celebrationTitle={diplomaCelebration}
+        onClose={() => {
+          setDiplomaOpen(false)
+          setDiplomaCelebration(undefined)
+        }}
+        onUpdateStudentName={(name) =>
+          updateCourse((current) => ({ ...current, studentName: name }))
+        }
+      />
 
       <dialog className="course-menu" ref={menu} aria-labelledby="course-menu-title">
         <div className="course-menu-heading">
@@ -395,20 +494,18 @@ export function CoursePilot({
           <button type="button" onClick={() => navigate(progress.started ? stageRoute(resolvedStageId) : '#/')}>
             {progress.started ? `Escenario actual · ${activeStage.name}` : 'Volver al inicio'}
           </button>
-          <button type="button" onClick={() => navigate(cityMapRoute(activeStage.cityId))}>
-            Mapa de ciudad ({findCity(activeStage.cityId).name})
-          </button>
-          <button type="button" onClick={() => navigate(worldMapRoute)}>
-            Mapa mundial (ciudades y países)
-          </button>
           <button type="button" onClick={() => navigate(avatarRoute)}>
             {progress.started ? 'Cambiar personaje' : 'Elegir personaje'}
           </button>
-          <button type="button" onClick={() => navigate('#/library')}>
-            Biblioteca de gramática
-          </button>
-          <button type="button" onClick={() => navigate('#/verbs')}>
-            100 verbos irregulares
+          <button
+            type="button"
+            onClick={() => {
+              menu.current?.close()
+              setDiplomaCelebration(undefined)
+              setDiplomaOpen(true)
+            }}
+          >
+            Certificado y logros del curso
           </button>
           <button type="button" onClick={() => navigate('#/data')}>
             Respaldos y progreso local
@@ -427,7 +524,10 @@ export function CoursePilot({
               : 'Orden estricto por clase: activado'}
           </button>
           <button type="button" data-sound-toggle aria-pressed={sound} onClick={toggleSound}>
-            Sonido {sound ? 'activado' : 'desactivado'}
+            Sonidos de videojuego: {sound ? 'activados' : 'apagados'}
+          </button>
+          <button type="button" data-sound-toggle aria-pressed={!videoMuted} onClick={toggleVideoMuted}>
+            Audio de videos: {videoMuted ? 'silenciado' : 'activado'}
           </button>
         </div>
         {storageWarning && (

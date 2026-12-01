@@ -5,6 +5,13 @@ import {
   expansionStages,
   expansionStops,
 } from './basic-course-expansion'
+import {
+  advancedCities,
+  advancedLessons,
+  advancedQuestions,
+  advancedStages,
+  advancedStops,
+} from './advanced-course-expansion'
 
 export type CityId =
   | 'nyc'
@@ -19,6 +26,8 @@ export type CityId =
   | 'edinburgh'
   | 'capetown'
   | 'sydney'
+  | 'auckland'
+  | 'singapore'
 
 export type StageId = string
 
@@ -155,6 +164,8 @@ export type CourseProgress = {
   currentStage?: StageId
   lastStop: StoryStopId
   practices: Partial<Record<PracticeStopId, PracticeProgress>>
+  mistakes?: string[]
+  studentName?: string
 }
 
 const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PL46G4t0fsnaJXK_SfaWdxHThKuvgCOnAZ'
@@ -172,28 +183,10 @@ export const storyCities: StoryCity[] = [
     stages: ['nyc-street', 'nyc-cafe', 'nyc-park', 'nyc-midtown', 'nyc-subway', 'nyc-soho', 'nyc-grand-hall', 'nyc-rooftop'],
   },
   ...expansionCities,
+  ...advancedCities,
 ]
 
-export const upcomingWorldCities: UpcomingWorldCity[] = [
-  {
-    id: 'auckland',
-    name: 'Auckland',
-    country: 'Nueva Zelanda',
-    blockLabel: 'Próximamente · Curso Avanzado 1–18',
-    tagline: 'Bahía volcánica, conectores avanzados, condicionales mixtos y listening C1.',
-    worldX: 95.6,
-    worldY: 85.4,
-  },
-  {
-    id: 'singapore',
-    name: 'Singapur',
-    country: 'Singapur',
-    blockLabel: 'Próximamente · Curso Avanzado 19–35',
-    tagline: 'Jardines futuristas nocturnos, inglés profesional y gran cierre del Curso Avanzado.',
-    worldX: 78.6,
-    worldY: 60.5,
-  },
-]
+export const upcomingWorldCities: UpcomingWorldCity[] = []
 
 export const storyStages: StoryStage[] = [
   // ===================== CIUDAD 01 · NUEVA YORK (8 ETAPAS SECUENCIALES) =====================
@@ -345,6 +338,7 @@ export const storyStages: StoryStage[] = [
 
   // ===================== CIUDADES 02 A 12 · CURSO BÁSICO COMPLETO (CLASES 9–75) =====================
   ...expansionStages,
+  ...advancedStages,
 ]
 
 export const storyStops: StoryStop[] = [
@@ -594,6 +588,7 @@ export const storyStops: StoryStop[] = [
   },
 
   ...expansionStops,
+  ...advancedStops,
 ]
 
 const pronounsRef = { route: '#/topic/pronouns', label: 'Consultar pronombres y posesivos' }
@@ -758,6 +753,7 @@ export const storyLessons: Record<LessonStopId, LessonMeta> = {
     nextStopId: 'nyc-final-exam',
   },
   ...expansionLessons,
+  ...advancedLessons,
 }
 
 export const courseQuestions: Record<PracticeStopId, StoryQuestion[]> = {
@@ -855,6 +851,7 @@ export const courseQuestions: Record<PracticeStopId, StoryQuestion[]> = {
   ],
 
   ...expansionQuestions,
+  ...advancedQuestions,
 }
 
 export const emptyCourse = (): CourseProgress => ({
@@ -868,6 +865,8 @@ export const emptyCourse = (): CourseProgress => ({
   currentStage: 'nyc-street',
   lastStop: 'class-1',
   practices: {},
+  mistakes: [],
+  studentName: '',
 })
 
 export const isFreeExploreEnabled = (progress: CourseProgress): boolean =>
@@ -1095,6 +1094,15 @@ export function isCourseProgress(value: unknown): value is CourseProgress {
   ) {
     return false
   }
+  if (
+    value.mistakes !== undefined &&
+    (!Array.isArray(value.mistakes) || !value.mistakes.every((item) => typeof item === 'string'))
+  ) {
+    return false
+  }
+  if (value.studentName !== undefined && typeof value.studentName !== 'string') {
+    return false
+  }
   return Object.entries(value.practices).every(([id, progress]) => {
     if (!isPracticeStopId(id) || !isObject(progress)) return false
     const total = courseQuestions[id].length
@@ -1143,7 +1151,7 @@ export function nextCourseStop(progress: CourseProgress): StoryStopId {
       }
     }
   }
-  return 'sydney-finale'
+  return 'singapore-finale'
 }
 
 export function stopStateInStage(progress: CourseProgress, stopId: StoryStopId): StopVisualState {
@@ -1187,3 +1195,146 @@ export const normalizeCourseAnswer = (answer: string): string =>
 
 export const isCourseAnswerCorrect = (question: StoryQuestion, answer: string): boolean =>
   question.answers.some((accepted) => normalizeCourseAnswer(accepted) === normalizeCourseAnswer(answer))
+
+export type MistakeEntry = {
+  questionId: string
+  practiceId: PracticeStopId
+  question: StoryQuestion
+  stop: StoryStop
+  stage: StoryStage
+  city: StoryCity
+}
+
+const questionIndexCache = new Map<string, { practiceId: PracticeStopId; question: StoryQuestion }>()
+for (const [practiceId, list] of Object.entries(courseQuestions)) {
+  for (const question of list) {
+    questionIndexCache.set(question.id, { practiceId, question })
+  }
+}
+
+export function findQuestionById(questionId: string): MistakeEntry | undefined {
+  const hit = questionIndexCache.get(questionId)
+  if (!hit) return undefined
+  const stop = findStop(hit.practiceId)
+  const stage = findStage(stop.stageId)
+  const city = findCity(stage.cityId)
+  return {
+    questionId,
+    practiceId: hit.practiceId,
+    question: hit.question,
+    stop,
+    stage,
+    city,
+  }
+}
+
+export function recordMistake(progress: CourseProgress, questionId: string): CourseProgress {
+  if (!questionIndexCache.has(questionId)) return progress
+  const current = progress.mistakes ?? []
+  if (current.includes(questionId)) return progress
+  return {
+    ...progress,
+    mistakes: [questionId, ...current].slice(0, 60),
+  }
+}
+
+export function resolveMistake(progress: CourseProgress, questionId: string): CourseProgress {
+  const current = progress.mistakes ?? []
+  if (!current.includes(questionId)) return progress
+  return {
+    ...progress,
+    mistakes: current.filter((id) => id !== questionId),
+  }
+}
+
+export function getPendingMistakes(progress: CourseProgress): MistakeEntry[] {
+  const ids = progress.mistakes ?? []
+  const entries: MistakeEntry[] = []
+  for (const id of ids) {
+    const entry = findQuestionById(id)
+    if (entry) entries.push(entry)
+  }
+  return entries
+}
+
+export type GraduationTier = 'traveler' | 'basic-grad' | 'master-grad'
+
+export type GraduationStatus = {
+  tier: GraduationTier
+  basicGraduated: boolean
+  masterGraduated: boolean
+  citiesCompleted: number
+  totalCities: number
+  stagesCompleted: number
+  totalStages: number
+  lessonsWatched: number
+  totalLessons: number
+  practicesCompleted: number
+  totalPractices: number
+  audiobooksWatched: number
+  totalAudiobooks: number
+  pendingMistakes: number
+  overallPercent: number
+}
+
+const BASIC_CITY_IDS = new Set<CityId>([
+  'nyc',
+  'miami',
+  'toronto',
+  'chicago',
+  'la',
+  'sf',
+  'vancouver',
+  'dublin',
+  'london',
+  'edinburgh',
+  'capetown',
+  'sydney',
+])
+
+export function getGraduationStatus(progress: CourseProgress): GraduationStatus {
+  const allLessonIds = Object.keys(storyLessons)
+  const audiobookIds = allLessonIds.filter((id) => storyLessons[id].format === 'audiobook')
+  const allPracticeIds = Object.keys(courseQuestions)
+
+  const citiesCompleted = storyCities.filter((c) => isCityCompleted(progress, c.id)).length
+  const stagesCompleted = storyStages.filter((s) => isStageCompleted(progress, s.id)).length
+  const lessonsWatched = allLessonIds.filter((id) => isLessonWatched(progress, id)).length
+  const audiobooksWatched = audiobookIds.filter((id) => isLessonWatched(progress, id)).length
+  const practicesCompleted = allPracticeIds.filter((id) => Boolean(progress.practices[id]?.last)).length
+
+  const basicCitiesDone = storyCities
+    .filter((c) => BASIC_CITY_IDS.has(c.id))
+    .every((c) => isCityCompleted(progress, c.id))
+  const sydneyStages = findCity('sydney').stages
+  const sydneyFinalStage = sydneyStages[sydneyStages.length - 1]
+  const basicGraduated = basicCitiesDone || (sydneyFinalStage ? isStageCompleted(progress, sydneyFinalStage) : false)
+
+  const allCitiesDone = citiesCompleted === storyCities.length
+  const singaporeStages = findCity('singapore').stages
+  const singaporeFinalStage = singaporeStages[singaporeStages.length - 1]
+  const masterGraduated =
+    allCitiesDone || (singaporeFinalStage ? isStageCompleted(progress, singaporeFinalStage) : false)
+
+  const tier: GraduationTier = masterGraduated ? 'master-grad' : basicGraduated ? 'basic-grad' : 'traveler'
+  const overallPercent = Math.round((stagesCompleted / Math.max(1, storyStages.length)) * 100)
+
+  return {
+    tier,
+    basicGraduated,
+    masterGraduated,
+    citiesCompleted,
+    totalCities: storyCities.length,
+    stagesCompleted,
+    totalStages: storyStages.length,
+    lessonsWatched,
+    totalLessons: allLessonIds.length,
+    practicesCompleted,
+    totalPractices: allPracticeIds.length,
+    audiobooksWatched,
+    totalAudiobooks: audiobookIds.length,
+    pendingMistakes: getPendingMistakes(progress).length,
+    overallPercent,
+  }
+}
+

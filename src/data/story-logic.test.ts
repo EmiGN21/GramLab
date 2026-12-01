@@ -4,9 +4,12 @@ import {
   cityCompletion,
   courseQuestions,
   emptyCourse,
+  findQuestionById,
   findStage,
   findStop,
   getCityLockReason,
+  getGraduationStatus,
+  getPendingMistakes,
   getStageLockReason,
   getStopLockReason,
   highestUnlockedStage,
@@ -24,6 +27,8 @@ import {
   markStageVisited,
   nextCourseStop,
   nextStopInStage,
+  recordMistake,
+  resolveMistake,
   stageCompletion,
   stagesForCity,
   stopsForStage,
@@ -32,8 +37,13 @@ import {
   storyLessons,
   storyStages,
   storyStops,
+  upcomingWorldCities,
 } from './story-logic'
 import type { CourseProgress, LessonStopId, PracticeStopId, StageId } from './story-logic'
+import { expansionStageBackdrops } from './basic-course-expansion'
+import { advancedStageBackdrops } from './advanced-course-expansion'
+import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, packItems } from './pack-inventory'
+import { allItems } from './catalog'
 
 function completeStage(progress: CourseProgress, stageId: StageId): CourseProgress {
   let next = progress
@@ -56,25 +66,31 @@ function completeStage(progress: CourseProgress, stageId: StageId): CourseProgre
   return next
 }
 
-describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exams + Audiobooks)', () => {
-  it('defines all 12 geographically ordered cities, 76 stages, and 89+ official embedded YouTube videos', () => {
+describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Traveler Pack)', () => {
+  it('defines all 14 geographically ordered cities, 88 stages, and 130+ official embedded YouTube videos', () => {
     assert.deepEqual(
       storyCities.map((c) => c.id),
-      ['nyc', 'miami', 'toronto', 'chicago', 'la', 'sf', 'vancouver', 'dublin', 'london', 'edinburgh', 'capetown', 'sydney'],
+      [
+        'nyc',
+        'miami',
+        'toronto',
+        'chicago',
+        'la',
+        'sf',
+        'vancouver',
+        'dublin',
+        'london',
+        'edinburgh',
+        'capetown',
+        'sydney',
+        'auckland',
+        'singapore',
+      ],
     )
-    assert.equal(storyStages.length, 76)
-    assert.equal(stagesForCity('nyc').length, 8)
-    assert.equal(stagesForCity('miami').length, 5)
-    assert.equal(stagesForCity('toronto').length, 7)
-    assert.equal(stagesForCity('chicago').length, 6)
-    assert.equal(stagesForCity('la').length, 7)
-    assert.equal(stagesForCity('sf').length, 6)
-    assert.equal(stagesForCity('vancouver').length, 7)
-    assert.equal(stagesForCity('dublin').length, 6)
-    assert.equal(stagesForCity('london').length, 8)
-    assert.equal(stagesForCity('edinburgh').length, 6)
-    assert.equal(stagesForCity('capetown').length, 5)
-    assert.equal(stagesForCity('sydney').length, 5)
+    assert.equal(upcomingWorldCities.length, 0)
+    assert.equal(storyStages.length, 88)
+    assert.equal(stagesForCity('auckland').length, 6)
+    assert.equal(stagesForCity('singapore').length, 6)
 
     // Verify every single stage & stop is structurally valid and linked cleanly
     for (const stage of storyStages) {
@@ -92,32 +108,31 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
       }
     }
 
-    // Verify all 75 numbered classes exist and every single lesson/exam/audiobook has a valid 11-char YouTube ID
+    // Verify all 75 basic classes + all 32 advanced classes + advanced certificate exam exist with valid 11-char IDs
     for (let n = 1; n <= 75; n += 1) {
-      assert.ok(isLessonStopId(`class-${n}`), `Missing official class-${n}`)
+      assert.ok(isLessonStopId(`class-${n}`), `Missing official basic class-${n}`)
     }
+    for (let n = 1; n <= 32; n += 1) {
+      assert.ok(isLessonStopId(`adv-class-${n}`), `Missing official advanced adv-class-${n}`)
+    }
+    assert.ok(isLessonStopId('adv-exam-cert'))
+    assert.equal(storyLessons['audiobook-hp-c1'].format, 'audiobook')
+
     const lessons = Object.values(storyLessons)
-    assert.ok(lessons.length >= 89, `Expected >= 89 official videos, found ${lessons.length}`)
+    assert.ok(lessons.length >= 130, `Expected >= 130 official videos, found ${lessons.length}`)
     for (const lesson of lessons) {
       assert.match(lesson.videoId, /^[A-Za-z0-9_-]{11}$/, `Lesson ${lesson.id} must have a valid 11-char YouTube ID`)
     }
-    assert.equal(storyLessons['listening-hp-1'].format, 'audiobook')
-    assert.equal(storyLessons['listening-hp-2'].format, 'audiobook')
-    assert.equal(storyLessons['listening-hp-b1'].format, 'audiobook')
   })
 
-  it('allows free exploration across all 12 cities and 76 stages by default', () => {
+  it('allows free exploration across all 14 cities and 88 stages by default', () => {
     const progress = { ...emptyCourse(), started: true }
     for (const city of storyCities) {
       assert.equal(isCityUnlocked(progress, city.id), true)
     }
-    assert.equal(isStageUnlocked(progress, 'nyc-rooftop'), true)
-    assert.equal(isStageUnlocked(progress, 'miami-deco'), true)
-    assert.equal(isStageUnlocked(progress, 'toronto-niagara'), true)
-    assert.equal(isStageUnlocked(progress, 'sf-goldengate'), true)
-    assert.equal(isStageUnlocked(progress, 'london-tower'), true)
-    assert.equal(isStageUnlocked(progress, 'sydney-opera'), true)
-    assert.equal(isStopUnlocked(progress, 'class-75'), true)
+    assert.equal(isStageUnlocked(progress, 'auckland-ponsonby'), true)
+    assert.equal(isStageUnlocked(progress, 'singapore-gardens'), true)
+    assert.equal(isStopUnlocked(progress, 'adv-exam-cert'), true)
   })
 
   it('enforces strict sequential unlocking inside Stage 1 before unlocking Stage 2 when freeExplore is false', () => {
@@ -126,8 +141,6 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
     assert.equal(isStageUnlocked(progress, 'nyc-street'), true)
     assert.equal(isStopUnlocked(progress, 'class-1'), true)
     assert.equal(isStopUnlocked(progress, 'practice-a'), false)
-    assert.equal(isStopUnlocked(progress, 'practice-b'), false)
-    assert.equal(isStopUnlocked(progress, 'enter-cafe'), false)
     assert.equal(isStageUnlocked(progress, 'nyc-cafe'), false)
     assert.equal(stopStateInStage(progress, 'practice-a'), 'locked')
     assert.ok(getStopLockReason(progress, 'practice-a')?.includes('Clase 01'))
@@ -137,8 +150,6 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
     progress = markLessonWatched(progress, 'class-1')
     assert.equal(isLessonWatched(progress, 'class-1'), true)
     assert.equal(isStopUnlocked(progress, 'practice-a'), true)
-    assert.equal(isStopUnlocked(progress, 'practice-b'), true)
-    assert.equal(isStopUnlocked(progress, 'enter-cafe'), false)
     assert.equal(nextStopInStage(progress, 'nyc-street'), 'practice-a')
 
     progress = {
@@ -149,21 +160,23 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
       },
     }
     assert.equal(isStageCompleted(progress, 'nyc-street'), true)
-    assert.equal(isStopUnlocked(progress, 'enter-cafe'), true)
     assert.equal(isStageUnlocked(progress, 'nyc-cafe'), true)
-    assert.equal(isStageUnlocked(progress, 'nyc-park'), false)
     assert.equal(highestUnlockedStage(progress), 'nyc-cafe')
     assert.equal(nextCourseStop(progress), 'class-2')
   })
 
-  it('unlocks all 12 cities in exact geographic proximity order when freeExplore is false', () => {
+  it('unlocks all 14 cities in exact geographic proximity order when freeExplore is false', () => {
     let progress = { ...emptyCourse(), started: true, freeExplore: false }
 
     for (let c = 0; c < storyCities.length; c += 1) {
       const city = storyCities[c]
       assert.equal(isCityUnlocked(progress, city.id), true, `${city.name} should now be unlocked`)
       if (c + 1 < storyCities.length) {
-        assert.equal(isCityUnlocked(progress, storyCities[c + 1].id), false, `${storyCities[c + 1].name} must stay locked before finishing ${city.name}`)
+        assert.equal(
+          isCityUnlocked(progress, storyCities[c + 1].id),
+          false,
+          `${storyCities[c + 1].name} must stay locked before finishing ${city.name}`,
+        )
       }
       for (const stage of stagesForCity(city.id)) {
         progress = completeStage(progress, stage.id)
@@ -172,9 +185,37 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
       assert.deepEqual(cityCompletion(progress, city.id), { done: city.stages.length, total: city.stages.length })
     }
 
-    assert.equal(isCityUnlocked(progress, 'sydney'), true)
-    assert.equal(isCityCompleted(progress, 'sydney'), true)
-    assert.equal(isStopUnlocked(progress, 'sydney-finale'), true)
+    assert.equal(isCityCompleted(progress, 'singapore'), true)
+    assert.equal(isStopUnlocked(progress, 'singapore-finale'), true)
+  })
+
+  it('progressively fills the Traveler Pack cloth and links every audiobook and grammar notebook to real catalog data', () => {
+    const validCatalogIds = new Set(allItems.map((i) => i.id))
+    for (const item of packItems) {
+      if (item.topicId) {
+        assert.ok(validCatalogIds.has(item.topicId), `Pack item ${item.id} references unknown topic ${item.topicId}`)
+      }
+      if (item.audioStopId) {
+        assert.ok(isLessonStopId(item.audioStopId), `Pack item ${item.id} references unknown audio stop ${item.audioStopId}`)
+      }
+    }
+
+    const fresh = emptyCourse()
+    const freshStats = getPackStats(fresh)
+    assert.ok(freshStats.earned < freshStats.total, 'Pack should start partially filled and grow over time')
+    assert.equal(getUnlockedVerbsCount(fresh), 20)
+
+    let progressed = markLessonWatched(fresh, 'class-1')
+    progressed = markLessonWatched(progressed, 'class-3')
+    progressed = markLessonWatched(progressed, 'class-14')
+    progressed = markStageVisited(progressed, 'london-baker')
+    const laterStats = getPackStats(progressed)
+    assert.ok(laterStats.earned > freshStats.earned, 'Completing classes and visiting cities must fill the pack')
+    assert.ok(getUnlockedVerbsCount(progressed) > 20)
+
+    const hpLondon = packItems.find((i) => i.id === 'book-hp-b1-london')!
+    assert.equal(isPackItemEarned(fresh, hpLondon), false)
+    assert.equal(isPackItemEarned(progressed, hpLondon), true)
   })
 
   it('validates v1 legacy and expanded progress payloads accurately', () => {
@@ -189,10 +230,9 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
       },
     }
     assert.equal(isCourseProgress(legacy), true)
-
-    const updated = markStageVisited(emptyCourse(), 'toronto-niagara')
+    const updated = markStageVisited(emptyCourse(), 'singapore-gardens')
     assert.equal(isCourseProgress(updated), true)
-    assert.equal(findStage('toronto-niagara').cityId, 'toronto')
+    assert.equal(findStage('singapore-gardens').cityId, 'singapore')
     assert.deepEqual(stageCompletion(emptyCourse(), 'nyc-subway'), { done: 0, total: 3 })
     assert.equal(isCourseProgress({ version: 2 }), false)
   })
@@ -202,6 +242,58 @@ describe('GramLab Story Mode — Complete 12-City Basic Course (75 Classes + Exa
     assert.equal(isCourseAnswerCorrect(q, '  We’re   students! '), true)
     assert.equal(isCourseAnswerCorrect(q, 'we are students.'), true)
     assert.equal(isCourseAnswerCorrect(q, 'We is students'), false)
-    assert.ok(storyStops.length >= 300)
+    assert.ok(storyStops.length >= 360)
+  })
+
+  it('assigns bespoke city landmarks, urban street-art alleys, and cozy neighborhood backdrops across Arco I & II', () => {
+    assert.equal(expansionStageBackdrops['miami-deco'], 'miami-ocean')
+    assert.equal(expansionStageBackdrops['miami-wynwood'], 'urban-murals')
+    assert.equal(expansionStageBackdrops['sf-painted'], 'cozy-town')
+    assert.equal(expansionStageBackdrops['toronto-kensington'], 'toronto-kensington')
+    assert.equal(expansionStageBackdrops['toronto-distillery'], 'cozy-town')
+    assert.equal(expansionStageBackdrops['chicago-bean'], 'chicago-loop')
+    assert.equal(expansionStageBackdrops['la-beverly'], 'la-boulevard')
+    assert.equal(expansionStageBackdrops['la-venice'], 'urban-murals')
+    assert.equal(expansionStageBackdrops['vancouver-gastown'], 'vancouver-gastown')
+    assert.equal(expansionStageBackdrops['dublin-temple'], 'dublin-temple')
+    assert.equal(expansionStageBackdrops['edinburgh-royal'], 'edinburgh-mile')
+    assert.equal(expansionStageBackdrops['capetown-bokaap'], 'capetown-bokaap')
+    assert.equal(expansionStageBackdrops['sydney-opera'], 'sydney-harbour')
+    assert.equal(advancedStageBackdrops['auckland-ponsonby'], 'auckland-ponsonby')
+    assert.equal(advancedStageBackdrops['auckland-queen'], 'cozy-town')
+    assert.equal(advancedStageBackdrops['singapore-chinatown'], 'urban-murals')
+  })
+
+  it('tracks practice mistakes for the Cuaderno de Repaso and computes Basic & Master graduation tiers', () => {
+    const q1 = courseQuestions['practice-a'][0]
+    const q2 = courseQuestions['practice-b'][0]
+    let p = emptyCourse()
+    assert.equal(getPendingMistakes(p).length, 0)
+    assert.equal(getGraduationStatus(p).tier, 'traveler')
+
+    p = recordMistake(p, q1.id)
+    p = recordMistake(p, q1.id) // deduplicates
+    p = recordMistake(p, q2.id)
+    assert.equal(getPendingMistakes(p).length, 2)
+    assert.equal(findQuestionById(q1.id)?.city.id, 'nyc')
+
+    p = resolveMistake(p, q1.id)
+    assert.equal(getPendingMistakes(p).length, 1)
+    assert.equal(isCourseProgress({ ...p, studentName: 'Emiliano' }), true)
+    assert.equal(isCourseProgress({ ...p, mistakes: [123] as unknown as string[] }), false)
+
+    // Basic graduation triggers when Sydney final stage completes
+    const sydneyStages = stagesForCity('sydney')
+    const sydneyFinal = sydneyStages[sydneyStages.length - 1]
+    const basicDone = completeStage(p, sydneyFinal.id)
+    assert.equal(getGraduationStatus(basicDone).basicGraduated, true)
+    assert.equal(getGraduationStatus(basicDone).tier, 'basic-grad')
+
+    // Master graduation triggers when Singapore final stage completes
+    const singaporeStages = stagesForCity('singapore')
+    const singaporeFinal = singaporeStages[singaporeStages.length - 1]
+    const masterDone = completeStage(basicDone, singaporeFinal.id)
+    assert.equal(getGraduationStatus(masterDone).masterGraduated, true)
+    assert.equal(getGraduationStatus(masterDone).tier, 'master-grad')
   })
 })

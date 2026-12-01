@@ -50,6 +50,20 @@ const bayShimmers = [
 const londonDrizzle = [
   [10, 18], [22, 12], [35, 22], [48, 15], [61, 20], [74, 14], [88, 19],
 ]
+const universalGlints: ReadonlyArray<readonly [number, number, number, 'gold' | 'aqua']> = [
+  [12, 18, -0.4, 'gold'],
+  [28, 28, -1.7, 'aqua'],
+  [44, 15, -2.9, 'gold'],
+  [63, 24, -1.1, 'aqua'],
+  [78, 16, -2.3, 'gold'],
+  [89, 31, -0.8, 'gold'],
+]
+const ambientDestellos: ReadonlyArray<readonly [number, number, number]> = [
+  [16, 49, -0.5],
+  [37, 54, -2.1],
+  [58, 48, -1.3],
+  [81, 52, -2.8],
+]
 
 export function SceneBackdrop({ stageId = 'nyc-street', study = false, zoomOriginX = 50, zooming = false }: SceneBackdropProps) {
   const stage = findStage(stageId)
@@ -75,16 +89,37 @@ export function SceneBackdrop({ stageId = 'nyc-street', study = false, zoomOrigi
       </div>
 
       <div className="course-effects course-parallax-layer course-parallax-fx">
-        {/* Sky clouds & twinkling stars for outdoor scenes & study skyline */}
+        {/* Sky clouds, twinkling stars & shooting star for outdoor scenes & study skyline */}
         {(study || isOutdoor) && (
           <>
             <i className="course-cloud" />
             <i className="course-cloud" />
+            <i className="course-shooting-star" />
             {skyStars.map(([left, top], index) => (
               <i
                 key={`star-${left}-${top}`}
                 className="course-spark"
                 style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * -0.71}s` }}
+              />
+            ))}
+          </>
+        )}
+
+        {/* Universal 4-point twinkling pixel destellos & storefront/lamp shimmer across ALL scenes */}
+        {!study && (
+          <>
+            {universalGlints.map(([left, top, delay, tone]) => (
+              <i
+                key={`glint-${left}-${top}`}
+                className={`course-glint-cross course-glint-cross--${tone}`}
+                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+              />
+            ))}
+            {ambientDestellos.map(([left, top, delay]) => (
+              <i
+                key={`destello-${left}-${top}`}
+                className="course-destello"
+                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
               />
             ))}
           </>

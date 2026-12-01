@@ -31,9 +31,9 @@ La ruta avanza por **cercanía geográfica real** desde la costa este de Norteam
 | 11 | **Ciudad del Cabo** | Sudáfrica | 5 | Clases 67–71 + Taylor Swift | ⛰️ V&A Waterfront, Bo-Kaap, Table Mountain y Camps Bay |
 | 12 | **Sídney** | Australia | 5 | Clases 72–75 + Speaking + Errores + Everyday + Telenovelas + Inglés Real | 🎭 The Rocks, Bondi Beach, Harbour Bridge y **Gran Final en la Ópera de Sídney** |
 
-## 3. Arco II planificado · Inglés Avanzado (próximas paradas en el Mapa Mundial)
+## 3. Arco II implementado · Inglés Avanzado + Mochila de Viaje (Ciudades 13 y 14)
 
-| # | Ciudad | País | Formato previsto | Contenido previsto |
-|---:|---|---|---|---|
-| 13 | **Auckland** | Nueva Zelanda | 6 entornos | Inglés Avanzado 1–18 + Listening B2 |
-| 14 | **Singapur** | Singapur | 6 entornos | Inglés Avanzado 19–35 + Audiolibro Harry Potter C1–C2 + Gran Examen Avanzado |
+| # | Ciudad | País | Entornos | Contenido cubierto | Parada o actividad insignia |
+|---:|---|---|---:|---|---|
+| 13 | **Auckland** | Nueva Zelanda | 6 | Inglés Avanzado 1–16 + 10,000 Palabras 1–2 + Listening C1 | 🎧 **Audiolibros Harry Potter B1–B2** en Ponsonby, Domain y Viaduct Harbour |
+| 14 | **Singapur** | Singapur | 6 | Inglés Avanzado 17–32 + 10,000 Palabras 3–4 + Examen Certificado | 🎧 **Harry Potter C1–C2**, Marina Bay Sands y **Gran Final en Gardens by the Bay** |

@@ -21,6 +21,22 @@ export type BackdropKey =
   | 'sf-bay'
   | 'sf-bakery'
   | 'london-lane'
+  | 'tropical-waterfront'
+  | 'northern-skyline'
+  | 'celtic-oldtown'
+  | 'singapore-gardens'
+  | 'miami-ocean'
+  | 'chicago-loop'
+  | 'la-boulevard'
+  | 'edinburgh-mile'
+  | 'sydney-harbour'
+  | 'capetown-bokaap'
+  | 'toronto-kensington'
+  | 'vancouver-gastown'
+  | 'dublin-temple'
+  | 'auckland-ponsonby'
+  | 'urban-murals'
+  | 'cozy-town'
 
 const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PL46G4t0fsnaJXK_SfaWdxHThKuvgCOnAZ'
 const LISTENING_PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PL46G4t0fsnaKg8FXKsuij7TSiq8rQV-xt'
@@ -2360,8 +2376,8 @@ const stageSpecs: StageSpec[] = [
       { kind: 'order', prompt: 'Ordena «Ahora puedo hablar inglés con confianza».', options: ['with confidence', 'speak English', 'Now', 'I can'], answers: ['Now I can speak English with confidence'], explanation: 'Modal can + verbo base speak.' },
       { kind: 'input', prompt: 'Completa la frase final: I am proud of ___ (mí mismo/a)!', placeholder: 'myself', answers: ['myself'], explanation: 'Pronombre reflexivo de I → myself.' },
     ],
-    portalId: 'sydney-finale', portalKind: 'Mapa Mundial', portalName: 'Volver al Mapa Mundial', portalAction: 'Ver Mapa Mundial',
-    portalTitle: '¡Curso Básico Completado!', portalDetail: 'Contempla tus 12 ciudades conquistadas en el Mapa Mundial.', nextStageId: 'nyc-street',
+    portalId: 'sydney-finale', portalKind: 'Vuelo Pacífico', portalName: 'Vuelo a Auckland (Avanzado)', portalAction: 'Volar a Auckland',
+    portalTitle: '¡Curso Básico Completado · Rumbo a Auckland!', portalDetail: 'Conquistaste las 12 ciudades del Curso Básico. Despega hacia Nueva Zelanda para iniciar el Curso de Inglés Avanzado.', nextStageId: 'auckland-ponsonby',
   },
 ]
 
@@ -2411,7 +2427,53 @@ for (const spec of stageSpecs) {
     stops: stageStopIds,
   })
 
-  expansionStageBackdrops[spec.id] = spec.backdrop
+  const regionalExteriorBackdrop: Partial<Record<CityId, BackdropKey>> = {
+    miami: 'miami-ocean',
+    la: 'la-boulevard',
+    capetown: 'capetown-bokaap',
+    sydney: 'sydney-harbour',
+    toronto: 'toronto-kensington',
+    chicago: 'chicago-loop',
+    vancouver: 'vancouver-gastown',
+    dublin: 'dublin-temple',
+    edinburgh: 'edinburgh-mile',
+  }
+
+  // Stage-specific architectural overrides so cities mix iconic landmarks,
+  // urban street-art alleys, cozy neighborhood squares, and waterfronts
+  const stageSpecificBackdrop: Partial<Record<string, BackdropKey>> = {
+    'miami-wynwood': 'urban-murals',
+    'miami-bayside': 'tropical-waterfront',
+    'toronto-distillery': 'cozy-town',
+    'toronto-downtown': 'northern-skyline',
+    'toronto-niagara': 'northern-skyline',
+    'chicago-riverwalk': 'northern-skyline',
+    'la-venice': 'urban-murals',
+    'la-melrose': 'urban-murals',
+    'sf-painted': 'cozy-town',
+    'sf-chinatown': 'urban-murals',
+    'vancouver-granville': 'cozy-town',
+    'vancouver-waterfront': 'northern-skyline',
+    'vancouver-lodge': 'northern-skyline',
+    'dublin-grafton': 'cozy-town',
+    'dublin-liffey': 'celtic-oldtown',
+    'dublin-castle': 'celtic-oldtown',
+    'london-baker': 'cozy-town',
+    'london-soho': 'urban-murals',
+    'edinburgh-victoria': 'cozy-town',
+    'edinburgh-castle': 'celtic-oldtown',
+    'capetown-waterfront': 'tropical-waterfront',
+    'sydney-rocks': 'cozy-town',
+    'sydney-bondi': 'tropical-waterfront',
+  }
+
+  const resolvedBackdrop =
+    stageSpecificBackdrop[spec.id] ??
+    (spec.environment === 'exterior' && regionalExteriorBackdrop[spec.cityId]
+      ? regionalExteriorBackdrop[spec.cityId]!
+      : spec.backdrop)
+
+  expansionStageBackdrops[spec.id] = resolvedBackdrop
 
   const pinY = spec.environment === 'interior' ? 37 : 31
   const has5 = stageStopIds.length === 5

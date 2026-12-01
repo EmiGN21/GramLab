@@ -11,7 +11,25 @@ import sfBayScene from '../assets/images/scene_sf_bay_street_1795975133597.jpg'
 import sfBakeryScene from '../assets/images/scene_sf_bakery_interior_1795978897705.jpg'
 import londonLaneScene from '../assets/images/scene_london_lane_1795975134067.jpg'
 
-// 12 Expansive Wide-Angle 16-bit Nocturnal Urban District Maps
+// 4 Regional + 12 City, Street-Art & Neighborhood Nocturnal Pixel-Art Stage Backdrops
+import tropicalWaterfrontScene from '../assets/images/scene_tropical_waterfront_1795997206837.jpg'
+import northernSkylineScene from '../assets/images/scene_northern_skyline_1795997209317.jpg'
+import celticOldtownScene from '../assets/images/scene_celtic_oldtown_1795997211008.jpg'
+import singaporeGardensScene from '../assets/images/scene_singapore_gardens_1795997211314.jpg'
+import miamiOceanScene from '../assets/images/scene_miami_ocean_drive_1796006653182.jpg'
+import chicagoLoopScene from '../assets/images/scene_chicago_loop_jazz_1796006654819.jpg'
+import laBoulevardScene from '../assets/images/scene_la_hollywood_pier_1796006656964.jpg'
+import edinburghMileScene from '../assets/images/scene_edinburgh_royal_mile_1796006658795.jpg'
+import sydneyHarbourScene from '../assets/images/scene_sydney_opera_harbour_1796006659083.jpg'
+import capetownBoKaapScene from '../assets/images/scene_capetown_bo_kaap_1796006660323.jpg'
+import torontoKensingtonScene from '../assets/images/scene_toronto_kensington_1796026601089.jpg'
+import vancouverGastownScene from '../assets/images/scene_vancouver_gastown_1796026602539.jpg'
+import dublinTempleScene from '../assets/images/scene_dublin_temple_bar_1796026603851.jpg'
+import aucklandPonsonbyScene from '../assets/images/scene_auckland_ponsonby_1796026605029.jpg'
+import urbanMuralsScene from '../assets/images/scene_urban_murals_alley_1796026607859.jpg'
+import cozyTownScene from '../assets/images/scene_cozy_town_square_1796026608351.jpg'
+
+// 14 Expansive Wide-Angle 16-bit Nocturnal Urban District Maps
 import nycCityDistrictMap from '../assets/images/map_nyc_city_district_1795985044678.jpg'
 import miamiCityDistrictMap from '../assets/images/map_miami_district_1795990629093.jpg'
 import torontoCityDistrictMap from '../assets/images/map_toronto_district_1795990630872.jpg'
@@ -24,6 +42,8 @@ import londonExpandedDistrictMap from '../assets/images/map_london_expanded_dist
 import edinburghCityDistrictMap from '../assets/images/map_edinburgh_district_1795990726047.jpg'
 import capetownCityDistrictMap from '../assets/images/map_capetown_district_1795990727031.jpg'
 import sydneyCityDistrictMap from '../assets/images/map_sydney_district_1795990727784.jpg'
+import aucklandCityDistrictMap from '../assets/images/map_auckland_district_1795997202917.jpg'
+import singaporeCityDistrictMap from '../assets/images/map_singapore_district_1795997205539.jpg'
 
 import worldTravelMap from '../assets/images/map_world_travel_1795978901058.jpg'
 import avatar1 from '../assets/course-night/avatar-1.png'
@@ -34,6 +54,7 @@ import miguelPortrait from '../assets/course-night/miguel.png'
 import lesson1Art from '../assets/course-pilot/lesson-1.png'
 import { expansionStageBackdrops } from './basic-course-expansion'
 import type { BackdropKey } from './basic-course-expansion'
+import { advancedStageBackdrops } from './advanced-course-expansion'
 import type { AvatarId, CityId, StageId } from './story-logic'
 
 const backdropImages: Record<BackdropKey, string> = {
@@ -48,12 +69,31 @@ const backdropImages: Record<BackdropKey, string> = {
   'sf-bay': sfBayScene,
   'sf-bakery': sfBakeryScene,
   'london-lane': londonLaneScene,
+  'tropical-waterfront': tropicalWaterfrontScene,
+  'northern-skyline': northernSkylineScene,
+  'celtic-oldtown': celticOldtownScene,
+  'singapore-gardens': singaporeGardensScene,
+  'miami-ocean': miamiOceanScene,
+  'chicago-loop': chicagoLoopScene,
+  'la-boulevard': laBoulevardScene,
+  'edinburgh-mile': edinburghMileScene,
+  'sydney-harbour': sydneyHarbourScene,
+  'capetown-bokaap': capetownBoKaapScene,
+  'toronto-kensington': torontoKensingtonScene,
+  'vancouver-gastown': vancouverGastownScene,
+  'dublin-temple': dublinTempleScene,
+  'auckland-ponsonby': aucklandPonsonbyScene,
+  'urban-murals': urbanMuralsScene,
+  'cozy-town': cozyTownScene,
 }
 
 export const stageSceneImages: Record<StageId, string> = {
   ...backdropImages,
   ...Object.fromEntries(
     Object.entries(expansionStageBackdrops).map(([stageId, key]) => [stageId, backdropImages[key]]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(advancedStageBackdrops).map(([stageId, key]) => [stageId, backdropImages[key]]),
   ),
 }
 
@@ -70,6 +110,8 @@ export const cityOverworldImages: Record<CityId, string> = {
   edinburgh: edinburghCityDistrictMap,
   capetown: capetownCityDistrictMap,
   sydney: sydneyCityDistrictMap,
+  auckland: aucklandCityDistrictMap,
+  singapore: singaporeCityDistrictMap,
 }
 
 export const worldTravelMapImage = worldTravelMap

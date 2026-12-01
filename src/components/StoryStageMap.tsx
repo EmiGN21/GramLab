@@ -106,7 +106,7 @@ export function StoryStageMap({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       if (stop.activity === 'portal' && stop.targetStageId) {
-        if (stop.id === 'sydney-finale') onOpenWorldMap()
+        if (stop.id === 'singapore-finale') onOpenWorldMap()
         else onTravelStage(stop.targetStageId)
       } else {
         onEnterStop(stop.id)
@@ -118,7 +118,7 @@ export function StoryStageMap({
     enterTimerRef.current = window.setTimeout(() => {
       setEntering(false)
       if (stop.activity === 'portal' && stop.targetStageId) {
-        if (stop.id === 'sydney-finale') onOpenWorldMap()
+        if (stop.id === 'singapore-finale') onOpenWorldMap()
         else onTravelStage(stop.targetStageId)
       } else {
         onEnterStop(stop.id)
