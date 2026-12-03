@@ -153,6 +153,13 @@ export type PracticeProgress = {
   draft?: { index: number; answers: string[] }
 }
 
+export type LessonHomeworkRecord = {
+  answers: string[]
+  correct: number
+  total: number
+  submittedAt: string
+}
+
 export type CourseProgress = {
   version: 1
   avatar: AvatarId
@@ -164,6 +171,7 @@ export type CourseProgress = {
   currentStage?: StageId
   lastStop: StoryStopId
   practices: Partial<Record<PracticeStopId, PracticeProgress>>
+  homeworks?: Partial<Record<LessonStopId, LessonHomeworkRecord>>
   mistakes?: string[]
   studentName?: string
 }
@@ -865,6 +873,7 @@ export const emptyCourse = (): CourseProgress => ({
   currentStage: 'nyc-street',
   lastStop: 'class-1',
   practices: {},
+  homeworks: {},
   mistakes: [],
   studentName: '',
 })
@@ -1102,6 +1111,20 @@ export function isCourseProgress(value: unknown): value is CourseProgress {
   }
   if (value.studentName !== undefined && typeof value.studentName !== 'string') {
     return false
+  }
+  if (value.homeworks !== undefined) {
+    if (!isObject(value.homeworks)) return false
+    const validHomeworks = Object.entries(value.homeworks).every(([id, entry]) => {
+      if (!isLessonStopId(id) || !isObject(entry)) return false
+      return (
+        Array.isArray(entry.answers) &&
+        entry.answers.every((item) => typeof item === 'string') &&
+        typeof entry.correct === 'number' &&
+        typeof entry.total === 'number' &&
+        typeof entry.submittedAt === 'string'
+      )
+    })
+    if (!validHomeworks) return false
   }
   return Object.entries(value.practices).every(([id, progress]) => {
     if (!isPracticeStopId(id) || !isObject(progress)) return false

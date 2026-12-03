@@ -10,6 +10,7 @@ import './editorial-v0.css'
 import './adventure.css'
 import './game-v1.css'
 import './course-pilot.css'
+import './notes-pixel.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

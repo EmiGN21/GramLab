@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { avatarSprites, miguelSprite } from './data/story-assets'
+import { avatarSprites } from './data/story-assets'
 import {
   avatarIds,
   findCity,
@@ -24,6 +24,9 @@ import { WorldTravelMap } from './components/WorldTravelMap'
 import { LessonEncounter, PracticeEncounter } from './components/StoryEncounter'
 import { TravelerPackModal } from './components/TravelerPackModal'
 import { GraduationModal } from './components/GraduationModal'
+import { MiguelCoach } from './components/MiguelCoach'
+import { DemoShowcaseBar } from './components/DemoShowcaseBar'
+import { createDemoProfileProgress, DEMO_STEPS } from './data/demo-showcase'
 
 type CourseScene = 'avatars' | 'city' | 'atlas' | 'world'
 
@@ -55,22 +58,24 @@ function readVideoMutedPreference() {
   try { return window.localStorage.getItem(videoMuteStorageKey) === 'on' } catch { return false }
 }
 
-function Welcome({ go, started, activeStageId, onQuickStart }: {
+function Welcome({ go, started, activeStageId, sound, onQuickStart, onStartDemo }: {
   go: (route: string) => void
   started: boolean
   activeStageId: StageId
+  sound: boolean
   onQuickStart: () => void
+  onStartDemo: () => void
 }) {
   return (
     <section className="course-stage course-welcome" aria-labelledby="course-welcome-title">
       <h1 id="course-welcome-title">Nueva York</h1>
       <div className="course-dialogue">
-        <img className="course-portrait" src={miguelSprite} alt="Miguel, tu guía" referrerPolicy="no-referrer" />
+        <MiguelCoach variant="welcome" mode="welcome" sound={sound} />
         <div>
           <p className="course-kicker">Miguel · Tu guía · Modo Historia</p>
           <h2>¡Bienvenido a GramLab!</h2>
           <p>
-            Soy Miguel. Recorre 14 ciudades de habla inglesa con el curso básico y avanzado completos, audiolibros de Harry Potter y tu mochila de viaje que se llena de cuadernos y tablas al avanzar.
+            Soy Miguel. Recorre 14 ciudades de habla inglesa con el curso básico y avanzado completos, tareas verificables al final de cada clase, audiolibros de Harry Potter y tu mochila de viaje.
           </p>
           <div className="course-actions">
             <button
@@ -90,6 +95,13 @@ function Welcome({ go, started, activeStageId, onQuickStart }: {
               }}
             >
               Ver mapa de Nueva York
+            </button>
+            <button
+              type="button"
+              className="course-secondary course-demo-trigger"
+              onClick={onStartDemo}
+            >
+              🎬 Demo Prof. Miguel
             </button>
           </div>
         </div>
@@ -165,6 +177,16 @@ export function CoursePilot({
   const [packOpen, setPackOpen] = useState(false)
   const [diplomaOpen, setDiplomaOpen] = useState(false)
   const [diplomaCelebration, setDiplomaCelebration] = useState<string | undefined>(undefined)
+  const [demoActive, setDemoActive] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('demo') === '1'
+    } catch {
+      return false
+    }
+  })
+  const [demoStepIndex, setDemoStepIndex] = useState(0)
+  const [demoProfileLoaded, setDemoProfileLoaded] = useState(false)
+  const savedProgressBeforeDemo = useRef<CourseProgress | null>(null)
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDialogElement>(null)
   const pendingMistakeCount = getPendingMistakes(progress).length
@@ -272,6 +294,52 @@ export function CoursePilot({
     go(route)
   }
 
+  function applyDemoStep(index: number) {
+    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, index))
+    const step = DEMO_STEPS[clamped]
+    setDemoStepIndex(clamped)
+    if (step.action === 'open-pack') {
+      setDiplomaOpen(false)
+      setPackOpen(true)
+      return
+    }
+    if (step.action === 'open-diploma') {
+      setPackOpen(false)
+      setDiplomaCelebration('Vista previa de Graduación · Demo Prof. Miguel')
+      setDiplomaOpen(true)
+      return
+    }
+    setPackOpen(false)
+    setDiplomaOpen(false)
+    if (step.route) {
+      if (step.route !== '#/') {
+        updateCourse((current) => (current.started ? current : { ...current, started: true }))
+      }
+      go(step.route)
+    }
+  }
+
+  function startDemoTour() {
+    menu.current?.close()
+    setDemoActive(true)
+    // Start straight on Step 2 (Class 01 + Homework) if already on Welcome so Miguel sees the wow factor immediately, or Step 1 from other screens
+    applyDemoStep(screen === 'welcome' ? 1 : 0)
+  }
+
+  function toggleDemoProfile() {
+    if (demoProfileLoaded) {
+      const original = savedProgressBeforeDemo.current
+      if (original) {
+        updateCourse(() => original)
+      }
+      setDemoProfileLoaded(false)
+      return
+    }
+    savedProgressBeforeDemo.current = progress
+    updateCourse(() => createDemoProfileProgress())
+    setDemoProfileLoaded(true)
+  }
+
   const encounterProps = {
     progress,
     updateCourse,
@@ -337,7 +405,9 @@ export function CoursePilot({
         go={go}
         started={progress.started}
         activeStageId={resolvedStageId}
+        sound={sound}
         onQuickStart={() => updateCourse((current) => ({ ...current, started: true }))}
+        onStartDemo={startDemoTour}
       />
     )
   }
@@ -347,7 +417,7 @@ export function CoursePilot({
   return (
     <main
       ref={root}
-      className="course-pilot course-v2"
+      className={`course-pilot course-v2${demoActive ? ' has-demo-dock' : ''}`}
       data-screen={screen}
       data-stage={resolvedStageId}
       lang="es"
@@ -378,6 +448,8 @@ export function CoursePilot({
             <button
               type="button"
               className="course-back"
+              aria-label={`Volver a ${activeStage.shortLabel}`}
+              title={`Volver a ${activeStage.shortLabel}`}
               onClick={() => go(stageRoute(activeStage.id))}
             >
               ← <span>{activeStage.shortLabel}</span>
@@ -491,6 +563,9 @@ export function CoursePilot({
           </form>
         </div>
         <div className="course-menu-grid">
+          <button type="button" onClick={startDemoTour}>
+            🎬 Modo Demo para el Prof. Miguel
+          </button>
           <button type="button" onClick={() => navigate(progress.started ? stageRoute(resolvedStageId) : '#/')}>
             {progress.started ? `Escenario actual · ${activeStage.name}` : 'Volver al inicio'}
           </button>
@@ -537,6 +612,15 @@ export function CoursePilot({
           </p>
         )}
       </dialog>
+
+      <DemoShowcaseBar
+        active={demoActive}
+        stepIndex={demoStepIndex}
+        demoProfileLoaded={demoProfileLoaded}
+        onSelectStep={applyDemoStep}
+        onToggleDemoProfile={toggleDemoProfile}
+        onClose={() => setDemoActive(false)}
+      />
     </main>
   )
 }

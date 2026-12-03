@@ -51,11 +51,17 @@ import avatar2 from '../assets/course-night/avatar-2.png'
 import avatar3 from '../assets/course-night/avatar-3.png'
 import avatar4 from '../assets/course-night/avatar-4.png'
 import miguelPortrait from '../assets/course-night/miguel.png'
+import miguelPoseWave from '../assets/images/miguel_pose_wave_1796151454521.jpg'
+import miguelPoseExplain from '../assets/images/miguel_pose_explain_1796151574622.jpg'
+import miguelPoseBook from '../assets/images/miguel_pose_book_1796151572183.jpg'
+import miguelPoseThink from '../assets/images/miguel_pose_think_1796151577028.jpg'
+import miguelPoseHeadphones from '../assets/images/miguel_pose_headphones_1796151575960.jpg'
 import lesson1Art from '../assets/course-pilot/lesson-1.png'
 import { expansionStageBackdrops } from './basic-course-expansion'
 import type { BackdropKey } from './basic-course-expansion'
 import { advancedStageBackdrops } from './advanced-course-expansion'
 import type { AvatarId, CityId, StageId } from './story-logic'
+import type { MiguelPoseId } from './miguel-coach-logic'
 
 const backdropImages: Record<BackdropKey, string> = {
   'nyc-street': nycStreetScene,
@@ -117,6 +123,13 @@ export const cityOverworldImages: Record<CityId, string> = {
 export const worldTravelMapImage = worldTravelMap
 export const studySkylineImage = nycSkylineScene
 export const miguelSprite = miguelPortrait
+export const miguelPoses: Record<MiguelPoseId, string> = {
+  wave: miguelPoseWave,
+  explain: miguelPoseExplain,
+  book: miguelPoseBook,
+  think: miguelPoseThink,
+  headphones: miguelPoseHeadphones,
+}
 export const class1LessonArt = lesson1Art
 
 export const avatarSprites: Record<AvatarId, { src: string; name: string }> = {

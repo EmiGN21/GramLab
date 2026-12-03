@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { class1LessonArt, miguelSprite } from '../data/story-assets'
+import { class1LessonArt } from '../data/story-assets'
 import {
   courseQuestions,
   findStage,
@@ -28,6 +28,9 @@ import type {
 } from '../data/story-logic'
 import { playCourseSound } from '../course-audio'
 import { PixelNpcPortrait, resolveNpcProfile } from './PixelNpcPortrait'
+import { MiguelCoach } from './MiguelCoach'
+import { LessonHomeworkCard } from './LessonHomeworkCard'
+import type { HomeworkEvaluation } from '../data/lesson-homework'
 
 type EncounterBaseProps = {
   progress: CourseProgress
@@ -47,17 +50,19 @@ function LockedEncounter({
   reason,
   progress,
   onTravelStage,
+  sound,
 }: {
   title: string
   reason: string
   progress: CourseProgress
   onTravelStage: (stageId: StageId) => void
+  sound: boolean
 }) {
   const activeStage = findStage(highestUnlockedStage(progress))
   return (
     <section className="course-panel course-practice course-locked-panel" aria-labelledby="course-locked-title">
       <div className="course-briefing-card">
-        <img className="course-portrait" src={miguelSprite} alt="Miguel, tu guía" referrerPolicy="no-referrer" />
+        <MiguelCoach variant="welcome" mode="practice-wrong" sound={sound} />
         <div>
           <p className="course-kicker">Parada bloqueada · Sigue el orden del curso</p>
           <h1 id="course-locked-title">{title}</h1>
@@ -83,12 +88,14 @@ export function LessonEncounter({
   updateCourse,
   go,
   onTravelStage,
+  sound,
   videoMuted,
   onToggleVideoMuted,
 }: EncounterBaseProps & { id: LessonStopId }) {
   const lesson = storyLessons[id]
   const stop = findStop(id)
   const unlocked = isStopUnlocked(progress, id)
+  const [homeworkEval, setHomeworkEval] = useState<HomeworkEvaluation | null>(null)
 
   if (!unlocked) {
     return (
@@ -97,6 +104,7 @@ export function LessonEncounter({
         reason={getStopLockReason(progress, id) ?? 'Completa primero la etapa anterior para abrir esta clase.'}
         progress={progress}
         onTravelStage={onTravelStage}
+        sound={sound}
       />
     )
   }
@@ -104,6 +112,7 @@ export function LessonEncounter({
   const watched = isLessonWatched(progress, id)
   const youtubeUrl = `https://www.youtube.com/watch?v=${lesson.videoId}`
   const nextStop = findStop(lesson.nextStopId)
+  const savedHomework = progress.homeworks?.[id]
 
   function completeLesson() {
     updateCourse((current) => markLessonWatched(current, id))
@@ -111,6 +120,18 @@ export function LessonEncounter({
   }
 
   const isAudiobook = lesson.format === 'audiobook'
+  const miguelLessonMode = homeworkEval
+    ? homeworkEval.perfect
+      ? 'practice-correct'
+      : 'practice-wrong'
+    : isAudiobook
+      ? 'audiobook'
+      : 'lesson'
+  const miguelLessonMessage = homeworkEval
+    ? homeworkEval.perfect
+      ? '¡Tarea entregada al 100%! Dominaste la clase de hoy.'
+      : `Llevas ${homeworkEval.correct}/${homeworkEval.total} en la tarea. Revisa la respuesta modelo y corrige los detalles.`
+    : (stop.npcGreeting ?? lesson.introQuote)
 
   return (
     <section
@@ -165,11 +186,33 @@ export function LessonEncounter({
               {lesson.reference.label} ↗
             </button>
           </div>
+
+          <LessonHomeworkCard
+            lessonId={id}
+            savedRecord={savedHomework}
+            sound={sound}
+            onEvaluationChange={setHomeworkEval}
+            onSubmitHomework={(record) => {
+              updateCourse((current) => ({
+                ...current,
+                homeworks: {
+                  ...(current.homeworks ?? {}),
+                  [id]: record,
+                },
+              }))
+            }}
+          />
         </div>
 
         <aside className="course-topics" aria-label={isAudiobook ? 'Guía de listening' : 'Temas de la clase'}>
           <h2>{isAudiobook ? 'Guía de listening' : 'Qué vas a aprender'}</h2>
-          <p className="course-topic-intro">{stop.npcGreeting ?? lesson.introQuote}</p>
+          <MiguelCoach
+            variant="lesson"
+            mode={miguelLessonMode}
+            message={miguelLessonMessage}
+            sound={sound}
+            seedIndex={lesson.number}
+          />
           <ul className="course-topic-list">
             {lesson.topics.map(([title, detail]) => (
               <li key={title}>
@@ -342,6 +385,7 @@ export function PracticeEncounter({
         reason={getStopLockReason(progress, id) ?? 'Mira primero la clase de esta etapa para desbloquear esta práctica.'}
         progress={progress}
         onTravelStage={onTravelStage}
+        sound={sound}
       />
     )
   }
@@ -397,23 +441,31 @@ export function PracticeEncounter({
           {stage.name} · {stop.kind} · {stop.name}
         </p>
         <h1 ref={resultTitleRef} tabIndex={-1}>{stop.title}</h1>
-        <div className="course-npc-card">
-          <PixelNpcPortrait
-            profile={npcProfile}
-            mood={last ? (last.correct === questions.length ? 'happy' : 'hint') : 'neutral'}
-          />
-          <div className="course-npc-bubble">
-            <p className="course-npc-meta">
-              <strong>{npcProfile.name}</strong> · {npcProfile.role}
-            </p>
-            <p className="course-npc-speech">
-              «{last
-                ? last.correct === questions.length
-                  ? 'Awesome job! Tu respuesta sonó muy natural.'
-                  : 'Buen intento. Guardé cualquier fallo en tu Cuaderno de Repaso para practicarlo luego.'
-                : npcProfile.greeting}»
-            </p>
+        <div className="course-companions-row">
+          <div className="course-npc-card">
+            <PixelNpcPortrait
+              profile={npcProfile}
+              mood={last ? (last.correct === questions.length ? 'happy' : 'hint') : 'neutral'}
+            />
+            <div className="course-npc-bubble">
+              <p className="course-npc-meta">
+                <strong>{npcProfile.name}</strong> · {npcProfile.role}
+              </p>
+              <p className="course-npc-speech">
+                «{last
+                  ? last.correct === questions.length
+                    ? 'Awesome job! Tu respuesta sonó muy natural.'
+                    : 'Buen intento. Guardé cualquier fallo en tu Cuaderno de Repaso para practicarlo luego.'
+                  : npcProfile.greeting}»
+              </p>
+            </div>
           </div>
+          <MiguelCoach
+            variant="practice"
+            mode={last ? (last.correct === questions.length ? 'practice-victory' : 'practice-wrong') : 'practice-ready'}
+            sound={sound}
+            seedIndex={questions.length}
+          />
         </div>
         {last ? (
           <>
@@ -513,23 +565,31 @@ export function PracticeEncounter({
         {question.speaker ? ` · ${question.speaker}` : ''}
         {question.contextLine ? ` (${question.contextLine})` : ''}
       </p>
-      <div className="course-npc-card course-npc-card--compact">
-        <PixelNpcPortrait
-          profile={npcProfile}
-          mood={answered ? (correct ? 'happy' : 'hint') : 'neutral'}
-        />
-        <div className="course-npc-bubble">
-          <p className="course-npc-meta">
-            <strong>{question.speaker ?? npcProfile.name}</strong> · {npcProfile.role}
-          </p>
-          <p className="course-npc-speech">
-            {answered
-              ? correct
-                ? '«Spot on! Excelente respuesta en inglés.»'
-                : '«No te preocupes, lo guardé en tu Cuaderno de Repaso en la Mochila.»'
-              : `«${question.contextLine ? `${question.contextLine} — ` : ''}${stop.title}»`}
-          </p>
+      <div className="course-companions-row course-companions-row--active">
+        <div className="course-npc-card course-npc-card--compact">
+          <PixelNpcPortrait
+            profile={npcProfile}
+            mood={answered ? (correct ? 'happy' : 'hint') : 'neutral'}
+          />
+          <div className="course-npc-bubble">
+            <p className="course-npc-meta">
+              <strong>{question.speaker ?? npcProfile.name}</strong> · {npcProfile.role}
+            </p>
+            <p className="course-npc-speech">
+              {answered
+                ? correct
+                  ? '«Spot on! Excelente respuesta en inglés.»'
+                  : '«No te preocupes, lo guardé en tu Cuaderno de Repaso en la Mochila.»'
+                : `«${question.contextLine ? `${question.contextLine} — ` : ''}${stop.title}»`}
+            </p>
+          </div>
         </div>
+        <MiguelCoach
+          variant="practice"
+          mode={answered ? (correct ? 'practice-correct' : 'practice-wrong') : 'practice-active'}
+          sound={sound}
+          seedIndex={draft.index}
+        />
       </div>
       <h1>{stop.title}</h1>
       <h2 ref={headingRef} tabIndex={-1} lang={question.kind === 'choice' ? 'en' : 'es'}>

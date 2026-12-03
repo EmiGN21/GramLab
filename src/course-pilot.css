@@ -1071,9 +1071,9 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
 }
 .course-panel h1 { font: 700 clamp(26px, 5vw, 60px)/.95 var(--pixel); margin: 4px 0 10px; }
 .course-panel h2 { font: 700 clamp(19px, 2.8vw, 30px)/1.12 var(--pixel); }
-.course-lesson { width: min(100%, 1440px); grid-template-rows: auto minmax(0, 1fr); row-gap: 12px; align-content: stretch; }
-.course-lesson-grid { display: grid; grid-template-columns: minmax(0, 2.8fr) minmax(240px, 1fr); gap: 18px; align-items: center; min-height: 0; }
-.course-video-column { display: grid; align-content: center; gap: 10px; min-height: 0; }
+.course-lesson { width: min(100%, 1440px); grid-template-rows: auto auto; row-gap: 14px; align-content: start; padding-bottom: 48px; }
+.course-lesson-grid { display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.course-video-column { display: grid; align-content: start; gap: 10px; min-width: 0; }
 .course-video {
   display: block;
   width: 100%;
@@ -1092,7 +1092,7 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
 }
 .course-briefing-card h2 { margin: 4px 0 8px; }
 .course-briefing-note { margin-top: 10px !important; font-size: .92rem; }
-.course-topics { padding: 14px 18px; border: 1px solid #7f5eb8; background: #1c103be0; }
+.course-topics { padding: 14px 18px; border: 1px solid #7f5eb8; background: #181132f2; position: sticky; top: 10px; }
 .course-topic-list { padding-left: 18px; margin: 10px 0 4px; }
 .course-topic-list li { margin-bottom: 8px; }
 .course-topic-list li span { display: block; color: var(--muted); font-size: .92rem; }
@@ -2091,10 +2091,10 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   .course-map-actions { justify-content: space-between; }
   .course-pin { min-width: 40px; min-height: 40px; }
   .course-pin-tag { display: none; }
-  .course-lesson-grid { grid-template-columns: 1fr; gap: 10px; align-content: start; }
+  .course-lesson-grid { grid-template-columns: 1fr; gap: 14px; align-content: start; }
   .course-video { height: min(34vh, 56vw); }
   .course-briefing-card { grid-template-columns: 1fr; padding: 14px; }
-  .course-topics { padding: 10px 12px; font-size: .88rem; }
+  .course-topics { padding: 12px 14px; font-size: .88rem; position: static; }
   .course-lesson-art { display: none; }
   .course-atlas-grid { grid-template-columns: 1fr; }
   .map-float-header { top: 10px; left: 12px; max-width: 52vw; }
@@ -3226,38 +3226,51 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
   }
 
   .course-hud {
-    padding: 6px 10px;
-    gap: 5px;
+    padding: 6px 8px;
+    gap: 4px;
     min-height: 50px;
+    max-width: 100vw;
+    box-sizing: border-box;
   }
 
   .course-hud-brand {
-    font-size: 14px;
+    font-size: 13px;
     padding: 4px 2px;
     flex-shrink: 0;
   }
 
   .course-hud-actions {
-    gap: 4px;
+    gap: 3px;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: flex-end;
+    min-width: 0;
     overflow: visible;
   }
 
   .course-hud-actions button {
     min-height: 36px;
-    padding: 5px 7px;
-    font-size: 10.5px;
+    padding: 4px 6px;
+    font-size: 10px;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  .course-hud-actions .course-back span {
+    display: none;
+  }
+
+  .course-hud-actions .course-back {
+    min-width: 34px;
+    padding: 4px 7px;
+    font-size: 13px;
   }
 
   .course-hud-pack,
   .course-hud-sound {
     min-height: 36px;
-    padding: 0 7px;
-    font-size: 10.5px;
+    padding: 0 6px;
+    font-size: 10px;
   }
 
   /* ---- Vertical Stage Scene (StoryStageMap) ---- */
@@ -3833,6 +3846,825 @@ html:has(.course-v2), body:has(.course-v2) { overflow: hidden; overscroll-behavi
     width: 100%;
     min-height: 46px;
     justify-content: center;
+  }
+}
+
+/* =====================================================================
+   ANIMATED PROFESOR MIGUEL COACH (16-BIT EXPRESSIVE TEACHING SPRITES)
+   ===================================================================== */
+.course-companions-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.course-companions-row .course-npc-card {
+  margin-bottom: 0;
+  height: 100%;
+}
+
+.miguel-coach {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(24, 17, 50, 0.94), rgba(34, 23, 68, 0.9));
+  border: 2px solid #8a73cf;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 220, 140, 0.14),
+    0 5px 0 rgba(8, 4, 22, 0.72);
+  position: relative;
+  overflow: hidden;
+}
+
+.miguel-coach--lesson {
+  margin-bottom: 14px;
+  border-color: #d9a441;
+}
+
+.miguel-coach--practice {
+  border-color: #8a73cf;
+}
+
+.miguel-coach.is-celebrating {
+  border-color: #ffd47c;
+  background: linear-gradient(135deg, rgba(32, 22, 68, 0.96), rgba(50, 35, 86, 0.94));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 228, 150, 0.35),
+    0 0 18px rgba(255, 212, 124, 0.25),
+    0 5px 0 rgba(8, 4, 22, 0.76);
+}
+
+.miguel-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  background: #181132;
+  border: 2px solid #d9a441;
+  box-shadow:
+    inset 0 0 0 2px #2c1e58,
+    0 3px 0 #090517;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, transform 0.14s ease;
+}
+
+.miguel-stage:hover {
+  border-color: #fff0b8;
+  transform: translateY(-1px);
+}
+
+.miguel-stage:focus-visible {
+  outline: 2px solid #ffd47c;
+  outline-offset: 2px;
+}
+
+.miguel-stage--welcome {
+  width: 118px;
+  height: 118px;
+  border-width: 3px;
+  box-shadow:
+    inset 0 0 0 2px #36256c,
+    0 0 22px rgba(255, 212, 124, 0.22),
+    0 5px 0 #090517;
+}
+
+.miguel-sprite-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  image-rendering: pixelated;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.miguel-stage.is-bounce .miguel-sprite-img {
+  animation: miguel-bounce 1.85s steps(4, end) infinite;
+}
+
+.miguel-stage.is-talk .miguel-sprite-img {
+  animation: miguel-talk 1.35s ease-in-out infinite;
+}
+
+.miguel-stage.is-cheer .miguel-sprite-img {
+  animation: miguel-cheer 0.68s ease-in-out infinite;
+}
+
+.miguel-stage.is-nod .miguel-sprite-img {
+  animation: miguel-nod 2.1s ease-in-out infinite;
+}
+
+.miguel-stage.is-groove .miguel-sprite-img {
+  animation: miguel-groove 1.7s ease-in-out infinite;
+}
+
+.miguel-stage.is-poked .miguel-sprite-img {
+  animation: miguel-poke 0.26s ease-out 1;
+}
+
+@keyframes miguel-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.02); }
+}
+
+@keyframes miguel-talk {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-2px) rotate(-1.2deg); }
+  65% { transform: translateY(-1px) rotate(1.2deg); }
+}
+
+@keyframes miguel-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-6px) scale(1.05); }
+  70% { transform: translateY(-2px) scale(0.99); }
+}
+
+@keyframes miguel-nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(1.5px) rotate(-1.5deg); }
+  75% { transform: translateY(-1px) rotate(1deg); }
+}
+
+@keyframes miguel-groove {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-3px) rotate(1.8deg); }
+}
+
+@keyframes miguel-poke {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.1) translateY(-4px); }
+  100% { transform: scale(1); }
+}
+
+/* Golden Pixel Star Burst on Celebration */
+.miguel-star-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.miguel-star-burst i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffe08a;
+  box-shadow: 0 0 6px #ffd47c;
+  animation: miguel-star-pop 0.95s ease-out infinite;
+}
+
+.miguel-star-burst i:nth-child(1) {
+  top: 7px;
+  left: 8px;
+  animation-delay: 0s;
+}
+
+.miguel-star-burst i:nth-child(2) {
+  top: 6px;
+  right: 9px;
+  animation-delay: 0.25s;
+}
+
+.miguel-star-burst i:nth-child(3) {
+  bottom: 10px;
+  right: 7px;
+  width: 5px;
+  height: 5px;
+  background: #8de0d3;
+  box-shadow: 0 0 6px #8de0d3;
+  animation-delay: 0.48s;
+}
+
+@keyframes miguel-star-pop {
+  0% { transform: scale(0.4) translateY(3px); opacity: 0.2; }
+  45% { transform: scale(1.2) translateY(-2px); opacity: 1; }
+  100% { transform: scale(0.6) translateY(-6px); opacity: 0; }
+}
+
+/* Subtle corner glints on Welcome Miguel frame */
+.miguel-stage-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #ffe9a8;
+  box-shadow: 0 0 6px #ffd47c;
+  pointer-events: none;
+  animation: miguel-star-pop 2.1s ease-in-out infinite;
+}
+
+.miguel-stage-spark--a {
+  top: 7px;
+  left: 8px;
+}
+
+.miguel-stage-spark--b {
+  bottom: 9px;
+  right: 8px;
+  animation-delay: 1s;
+}
+
+.miguel-coach-body {
+  min-width: 0;
+}
+
+.miguel-coach-meta {
+  margin: 0 0 4px;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 11px;
+  line-height: 1.25;
+  color: #ffd978;
+}
+
+.miguel-coach-meta strong {
+  color: #fff6dc;
+}
+
+.miguel-coach-speech {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: #efe9ff;
+}
+
+.pack-miguel-sprite--headphones {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  object-position: center 22%;
+  background: #181132;
+  border: 2px solid #d9a441;
+  image-rendering: pixelated;
+  animation: miguel-groove 1.8s ease-in-out infinite;
+}
+
+@media (max-width: 820px) {
+  .course-companions-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .course-pilot {
+    overflow-x: clip;
+  }
+
+  .miguel-stage--welcome {
+    width: 96px;
+    height: 96px;
+  }
+
+  .miguel-coach {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .miguel-stage {
+    width: 64px;
+    height: 64px;
+  }
+
+  .miguel-coach-meta {
+    font-size: 10.5px;
+  }
+
+  .miguel-coach-speech {
+    font-size: 12.5px;
+    line-height: 1.36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miguel-sprite-img,
+  .miguel-star-burst i,
+  .miguel-stage-spark,
+  .pack-miguel-sprite--headphones {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   FREE-STANDING PROFESOR MIGUEL INSIDE "QUÉ VAS A APRENDER" (NO BOX!)
+   ===================================================================== */
+.miguel-coach-free {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0 14px;
+  padding: 2px 0 10px;
+  border: 0;
+  border-bottom: 1px dashed rgba(173, 148, 232, 0.34);
+  background: transparent;
+  box-shadow: none;
+  position: relative;
+}
+
+.miguel-stage-free {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: visible;
+  transition: transform 0.16s ease;
+}
+
+.miguel-stage-free:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.miguel-stage-free:focus-visible {
+  outline: 2px solid #ffd47c;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.miguel-sprite-img--free {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  image-rendering: pixelated;
+  -webkit-mask-image: radial-gradient(ellipse 62% 68% at 50% 48%, #000 66%, transparent 99%);
+  mask-image: radial-gradient(ellipse 62% 68% at 50% 48%, #000 66%, transparent 99%);
+  filter: drop-shadow(0 5px 8px rgba(7, 3, 20, 0.7));
+}
+
+.miguel-free-shadow {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(6, 3, 18, 0.72), transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.miguel-stage-free.is-bounce .miguel-sprite-img {
+  animation: miguel-bounce 1.85s steps(4, end) infinite;
+}
+
+.miguel-stage-free.is-talk .miguel-sprite-img {
+  animation: miguel-talk 1.35s ease-in-out infinite;
+}
+
+.miguel-stage-free.is-cheer .miguel-sprite-img {
+  animation: miguel-cheer 0.68s ease-in-out infinite;
+}
+
+.miguel-stage-free.is-nod .miguel-sprite-img {
+  animation: miguel-nod 2.1s ease-in-out infinite;
+}
+
+.miguel-stage-free.is-groove .miguel-sprite-img {
+  animation: miguel-groove 1.7s ease-in-out infinite;
+}
+
+.miguel-stage-free.is-poked .miguel-sprite-img {
+  animation: miguel-poke 0.26s ease-out 1;
+}
+
+/* =====================================================================
+   INTERACTIVE LESSON HOMEWORK MODULE ("TAREA DE LA CLASE")
+   ===================================================================== */
+.course-homework {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(24, 16, 52, 0.94), rgba(18, 12, 42, 0.96));
+  border: 2px solid #8c70ce;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 128, 0.14),
+    0 5px 0 rgba(7, 3, 20, 0.72);
+}
+
+.course-homework.is-perfect {
+  border-color: #69d9be;
+  box-shadow:
+    inset 0 0 0 1px rgba(137, 240, 214, 0.26),
+    0 0 18px rgba(105, 217, 190, 0.18),
+    0 5px 0 rgba(7, 3, 20, 0.76);
+}
+
+.course-homework-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.course-homework-heading {
+  min-width: 0;
+}
+
+.course-homework-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #ffd978;
+  text-transform: uppercase;
+}
+
+.course-homework-header h2 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: clamp(16px, 2vw, 21px);
+  line-height: 1.2;
+  color: #fff6e4;
+}
+
+.course-homework-toggle {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.course-homework-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(173, 148, 232, 0.35);
+}
+
+.course-homework-instructions {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.48;
+  color: #efe9ff;
+}
+
+.course-homework-tip {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: #a9e6d8;
+}
+
+.course-homework-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.course-homework-item {
+  padding: 10px 12px;
+  background: rgba(14, 9, 34, 0.78);
+  border: 1.5px solid rgba(133, 110, 198, 0.55);
+}
+
+.course-homework-item.is-correct {
+  border-color: #62d6ba;
+  background: rgba(14, 42, 46, 0.65);
+}
+
+.course-homework-item.is-almost {
+  border-color: #ffd47c;
+  background: rgba(45, 34, 24, 0.62);
+}
+
+.course-homework-item.is-wrong {
+  border-color: #eb7a94;
+  background: rgba(48, 17, 36, 0.62);
+}
+
+.course-homework-label {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 7px;
+}
+
+.course-homework-prompt {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fbf7ff;
+}
+
+.course-homework-hint {
+  font-size: 12px;
+  color: #b7aed8;
+}
+
+.course-homework-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.course-homework-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 11px;
+  font-size: 14px;
+  color: #ffffff;
+  background: rgba(10, 6, 26, 0.92);
+  border: 1.5px solid #6e59a9;
+  font-family: inherit;
+}
+
+.course-homework-input:focus {
+  outline: 2px solid #ffd47c;
+  outline-offset: 1px;
+  border-color: #ffd47c;
+}
+
+.course-homework-badge {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 10.5px;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+.course-homework-badge.is-correct {
+  color: #88f2d8;
+  background: rgba(20, 68, 62, 0.85);
+}
+
+.course-homework-badge.is-almost {
+  color: #ffe299;
+  background: rgba(74, 52, 20, 0.85);
+}
+
+.course-homework-badge.is-wrong {
+  color: #ffb3c4;
+  background: rgba(82, 20, 44, 0.85);
+}
+
+.course-homework-solution {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dotted rgba(173, 148, 232, 0.34);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.course-homework-model {
+  margin: 0 0 3px;
+  color: #ffe299;
+}
+
+.course-homework-model strong {
+  color: #ffffff;
+}
+
+.course-homework-explain {
+  margin: 0;
+  color: #d6cff2;
+}
+
+.course-homework-notice {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #ffd9e2;
+  background: rgba(94, 24, 52, 0.72);
+  border: 1px solid #eb7a94;
+}
+
+.course-homework-summary {
+  margin-top: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+  font-size: 13.5px;
+  background: rgba(24, 18, 56, 0.88);
+  border: 1.5px solid #947ad4;
+  color: #f3eeff;
+}
+
+.course-homework-summary[data-perfect='true'] {
+  border-color: #62d6ba;
+  background: rgba(16, 52, 54, 0.82);
+  color: #dcfff6;
+}
+
+.course-homework-actions {
+  margin-top: 12px;
+}
+
+/* =====================================================================
+   DEMO SHOWCASE DOCK FOR PROFESOR MIGUEL
+   ===================================================================== */
+.course-demo-trigger {
+  border-color: #ffd47c !important;
+  color: #ffe9ad !important;
+}
+
+.course-pilot.has-demo-dock .course-panel {
+  padding-bottom: 172px;
+}
+
+.demo-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(1040px, calc(100vw - 24px));
+  z-index: 90;
+  padding: 10px 14px;
+  background: rgba(16, 10, 38, 0.96);
+  backdrop-filter: blur(8px);
+  border: 2px solid #ffd47c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 224, 148, 0.2),
+    0 10px 28px rgba(4, 2, 14, 0.85);
+  display: grid;
+  gap: 8px;
+}
+
+.demo-dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.demo-dock-info {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.demo-dock-kicker {
+  margin: 0 0 2px;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 10px;
+  color: #ffd47c;
+  letter-spacing: 0.04em;
+}
+
+.demo-dock-title {
+  display: block;
+  font-size: 14px;
+  color: #fff8ea;
+}
+
+.demo-dock-pitch {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #d7cff2;
+}
+
+.demo-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.demo-dock-btn,
+.demo-dock-close,
+.demo-dock-step {
+  min-height: 36px;
+  padding: 5px 10px;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 10.5px;
+  color: #efe9ff;
+  background: rgba(34, 24, 68, 0.94);
+  border: 1.5px solid #7f66bf;
+  cursor: pointer;
+}
+
+.demo-dock-btn:hover:not(:disabled),
+.demo-dock-step:hover {
+  border-color: #ffd47c;
+  color: #fff7df;
+}
+
+.demo-dock-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.demo-dock-btn--next {
+  background: #ffd47c;
+  border-color: #fff2c4;
+  color: #1c1130;
+}
+
+.demo-dock-btn--next:hover:not(:disabled) {
+  background: #ffe3a3;
+  color: #140b24;
+}
+
+.demo-dock-btn--profile[aria-pressed='true'] {
+  background: rgba(24, 82, 74, 0.9);
+  border-color: #7ee8d4;
+  color: #d9fff7;
+}
+
+.demo-dock-close {
+  min-width: 36px;
+  font-size: 16px;
+  line-height: 1;
+  border-color: #c26586;
+  color: #ffc8da;
+}
+
+.demo-dock-steps {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.demo-dock-step {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.demo-dock-step[aria-current='step'] {
+  background: #ffd47c;
+  border-color: #fff3cb;
+  color: #1a102e;
+}
+
+@media (max-width: 680px) {
+  .miguel-stage-free {
+    width: 78px;
+    height: 78px;
+  }
+
+  .course-homework {
+    padding: 11px 12px;
+  }
+
+  .course-homework-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .course-homework-toggle {
+    align-self: flex-start;
+  }
+
+  .course-homework-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .course-homework-badge {
+    align-self: flex-start;
+  }
+
+  .course-homework-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .course-homework-actions > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .course-pilot.has-demo-dock .course-panel {
+    padding-bottom: 220px;
+  }
+
+  .demo-dock {
+    width: calc(100vw - 12px);
+    bottom: 6px;
+    padding: 8px 10px;
+  }
+
+  .demo-dock-pitch {
+    display: none;
+  }
+
+  .demo-dock-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .demo-dock-btn {
+    font-size: 9.5px;
+    padding: 4px 7px;
   }
 }
 

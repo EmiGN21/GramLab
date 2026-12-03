@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { findItem } from '../data/catalog'
 import { irregularVerbs } from '../data/verbs'
-import { miguelSprite } from '../data/story-assets'
+import { miguelPoses } from '../data/story-assets'
 import {
   getGraduationStatus,
   getPendingMistakes,
@@ -642,9 +642,9 @@ export function TravelerPackModal({
               <div className="pack-sheet pack-audio-sheet">
                 <div className="pack-miguel-card">
                   <img
-                    src={miguelSprite}
-                    alt="Profesor Miguel"
-                    className="pack-miguel-sprite"
+                    src={miguelPoses.headphones}
+                    alt="Profesor Miguel con audífonos y libro"
+                    className="pack-miguel-sprite pack-miguel-sprite--headphones"
                     referrerPolicy="no-referrer"
                   />
                   <div>

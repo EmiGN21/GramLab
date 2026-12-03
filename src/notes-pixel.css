@@ -1,0 +1,1735 @@
+/* ==========================================================================
+   GramLab — Apuntes & Referencia (16-bit Nocturnal Pixel-Art Integration)
+   Scoped strictly to .app-shell so Story Mode (.course-pilot) stays untouched.
+   ========================================================================== */
+
+.app-shell {
+  --notes-bg: #110a29;
+  --notes-bg-deep: #0b061d;
+  --notes-panel: #181134;
+  --notes-panel-soft: #211746;
+  --notes-panel-hover: #291d57;
+  --notes-border: #6f53ab;
+  --notes-border-soft: rgba(151, 121, 214, 0.34);
+  --notes-gold: #ffd47c;
+  --notes-gold-soft: #ffe8ad;
+  --notes-aqua: #8de0d3;
+  --notes-ink: #f7f1e3;
+  --notes-muted: #c6bce0;
+  --notes-shadow: rgba(5, 2, 16, 0.78);
+  --notes-display: 'Pixelify Sans Variable', 'Silkscreen', 'IBM Plex Sans Variable', sans-serif;
+
+  /* Override root CSS variables inside .app-shell so dark/light toggles never clash */
+  --bg: var(--notes-bg);
+  --paper: var(--notes-panel);
+  --paper-strong: var(--notes-panel-soft);
+  --ink: var(--notes-ink);
+  --muted: var(--notes-muted);
+  --line: var(--notes-border-soft);
+  --soft: #22174a;
+  --brand: var(--notes-aqua);
+  --brand-ink: #120b2c;
+  --acid: var(--notes-gold);
+  --shadow: 0 10px 0 rgba(5, 2, 16, 0.55);
+
+  /* Nocturnal grammar role palette (high WCAG AA contrast on #181134) */
+  --noun: #8bb8ff;
+  --verb: #ff9c8a;
+  --adjective: #ffd66e;
+  --adverb: #cca8ff;
+  --pronoun: #7ee3d6;
+  --preposition: #ffba78;
+  --auxiliary: #8fe3a2;
+  --connector: #ff99c8;
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--notes-ink);
+  background:
+    radial-gradient(circle at 14% 6%, rgba(122, 86, 204, 0.28), transparent 40%),
+    radial-gradient(circle at 86% 10%, rgba(74, 152, 168, 0.16), transparent 36%),
+    linear-gradient(180deg, #160e36 0%, #100926 52%, #0c071e 100%);
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+}
+
+/* Subtle nocturnal pixel-grid & star dust backdrop */
+.app-shell::before {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  background-image:
+    radial-gradient(2px 2px at 14% 18%, #ffe8ad 99%, transparent 100%),
+    radial-gradient(2px 2px at 38% 12%, #8de0d3 99%, transparent 100%),
+    radial-gradient(2px 2px at 74% 22%, #ffe8ad 99%, transparent 100%),
+    radial-gradient(2px 2px at 89% 14%, #c6bce0 99%, transparent 100%),
+    linear-gradient(90deg, transparent 0 96%, rgba(141, 110, 214, 0.14) 96% 100%),
+    linear-gradient(0deg, transparent 0 96%, rgba(141, 110, 214, 0.14) 96% 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+.app-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Typography inside Apuntes: unify display headings to Pixelify Sans */
+.app-shell h1,
+.app-shell h2,
+.app-shell h3 {
+  font-family: var(--notes-display);
+  color: #fff8e7;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.app-shell blockquote {
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  color: #fff6e0;
+}
+
+.app-shell .eyebrow {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.app-shell .es-subtitle {
+  margin-top: 0.3rem;
+  color: var(--notes-muted);
+  opacity: 0.88;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 450;
+  line-height: 1.48;
+}
+
+/* --------------------------------------------------------------------------
+   Top Navigation HUD (matches Story Mode bar)
+   -------------------------------------------------------------------------- */
+.app-shell .site-header.game-hud {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: auto minmax(260px, 1fr) minmax(220px, 310px);
+  align-items: center;
+  gap: 20px;
+  min-height: 68px;
+  padding: 10px clamp(16px, 3.8vw, 56px);
+  background: rgba(16, 10, 38, 0.96);
+  border: 0;
+  border-bottom: 2px solid var(--notes-border);
+  box-shadow: 0 3px 0 var(--notes-gold), 0 8px 24px rgba(4, 2, 14, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.app-shell .brand.game-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.app-shell .game-brand__tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--notes-gold);
+  background: #22164c;
+  box-shadow: 3px 3px 0 #070314;
+  color: var(--notes-gold);
+  font: 700 13px/1 var(--notes-display);
+  letter-spacing: 0.02em;
+}
+
+.app-shell .game-brand strong {
+  color: #fff7e6;
+  font-family: var(--notes-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-style: normal;
+  text-shadow: 2px 2px 0 #090517;
+}
+
+.app-shell .game-brand small {
+  color: var(--notes-aqua);
+  font: 600 10px/1 'IBM Plex Sans Variable', sans-serif;
+  letter-spacing: 0.14em;
+}
+
+.app-shell .site-header.game-hud nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.app-shell .site-header.game-hud nav button {
+  position: relative;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #d6ceef;
+  font-family: var(--notes-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-shell .site-header.game-hud nav button:hover {
+  color: #fff7e6;
+  background: rgba(111, 83, 171, 0.26);
+  border-color: rgba(151, 121, 214, 0.5);
+}
+
+.app-shell .site-header.game-hud nav button.active {
+  color: var(--notes-gold);
+  background: rgba(41, 28, 86, 0.9);
+  border-color: var(--notes-border);
+}
+
+.app-shell .site-header.game-hud nav button.active::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  bottom: -4px;
+  left: 6px;
+  height: 3px;
+  background: var(--notes-gold);
+}
+
+.app-shell .site-header.game-hud .global-search {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: #0d0721;
+  box-shadow: inset 2px 2px 0 rgba(4, 2, 12, 0.8);
+}
+
+.app-shell .site-header.game-hud .global-search:focus-within {
+  border-color: var(--notes-gold);
+}
+
+.app-shell .site-header.game-hud .global-search > span {
+  color: var(--notes-gold);
+  font-size: 19px;
+}
+
+.app-shell .site-header.game-hud .global-search input {
+  color: #fff8e7;
+  font-size: 14px;
+}
+
+.app-shell .site-header.game-hud .global-search input::placeholder {
+  color: #9e91c4;
+}
+
+.app-shell .search-results {
+  top: calc(100% + 8px);
+  padding: 6px;
+  border: 2px solid var(--notes-gold);
+  border-radius: 0;
+  background: #171033;
+  box-shadow: 0 10px 28px rgba(4, 2, 16, 0.82);
+}
+
+.app-shell .search-results > button {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--notes-border-soft);
+  color: var(--notes-ink);
+}
+
+.app-shell .search-results > button:hover {
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .search-results small {
+  color: var(--notes-muted);
+}
+
+.app-shell .result-kind {
+  border-radius: 0;
+  border-color: var(--notes-border);
+  color: var(--notes-aqua);
+  background: #100926;
+  font-family: var(--notes-display);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   Main Container & Back Button
+   -------------------------------------------------------------------------- */
+.app-shell main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3.8vw, 48px) 84px;
+}
+
+.app-shell .page-shell {
+  padding-top: 28px;
+}
+
+.app-shell .back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 22px;
+  padding: 8px 16px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: var(--notes-panel);
+  box-shadow: 3px 3px 0 var(--notes-shadow);
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-shell .back-button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  color: #fff8e7;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--notes-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Topic Hero & Page Intro (16-bit Pixel Parchment Card)
+   -------------------------------------------------------------------------- */
+.app-shell .topic-hero,
+.app-shell .page-intro {
+  position: relative;
+  margin-bottom: 24px;
+  padding: clamp(22px, 3.2vw, 36px);
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: linear-gradient(155deg, rgba(34, 24, 72, 0.96) 0%, rgba(21, 14, 46, 0.96) 100%);
+  box-shadow: 0 6px 0 var(--notes-shadow), inset 0 0 0 1px rgba(255, 212, 124, 0.14);
+}
+
+.app-shell .topic-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 28px;
+  align-items: start;
+}
+
+.app-shell .topic-hero > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.app-shell .topic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.app-shell .level-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--notes-gold);
+  border-radius: 0;
+  background: rgba(255, 212, 124, 0.14);
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.app-shell .topic-meta > span:last-child,
+.app-shell .category-label {
+  color: var(--notes-aqua);
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-shell .topic-hero h1,
+.app-shell .page-intro h1 {
+  margin: 0;
+  color: #fff8e7;
+  font-family: var(--notes-display);
+  font-size: clamp(34px, 4.8vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-shadow: 3px 3px 0 rgba(7, 3, 18, 0.72);
+}
+
+.app-shell .topic-hero > div > p:not(.spanish-overview),
+.app-shell .page-intro > p:last-child {
+  max-width: 72ch;
+  margin: 4px 0 0;
+  margin-left: 0;
+  color: #f3ecdc;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: clamp(16px, 1.5vw, 19px);
+  font-weight: 450;
+  line-height: 1.6;
+}
+
+.app-shell .topic-hero .spanish-overview {
+  grid-column: 1;
+  grid-row: auto;
+  align-self: start;
+  max-width: 72ch;
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(141, 224, 211, 0.34);
+  background: rgba(13, 8, 34, 0.56);
+  color: var(--notes-aqua);
+  opacity: 1;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.app-shell .language-toggle {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(13, 8, 34, 0.85);
+  box-shadow: 3px 3px 0 var(--notes-shadow);
+  color: var(--notes-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.app-shell .language-toggle span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.app-shell .language-toggle.active {
+  border-color: var(--notes-aqua);
+  color: #fff8e7;
+}
+
+.app-shell .language-toggle:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Grammar Role Legend (clean unboxed nocturnal color key)
+   -------------------------------------------------------------------------- */
+.app-shell .role-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 26px;
+  padding: 14px 18px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(20, 13, 44, 0.82);
+}
+
+.app-shell .role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.app-shell .role-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.app-shell .role-chip > span small {
+  color: var(--notes-muted);
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.app-shell .role-chip > small {
+  color: var(--notes-muted);
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.app-shell .word-token {
+  padding: 1px 5px;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0;
+  font-weight: 700;
+}
+
+.app-shell button.word-token,
+.app-shell .term-link {
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+}
+
+.app-shell button.word-token:hover,
+.app-shell .term-link:hover {
+  background: rgba(255, 212, 124, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   Panels, Uses, Formulas, Examples, Warnings, Tables
+   -------------------------------------------------------------------------- */
+.app-shell .topic-page > .panel,
+.app-shell .topic-page > .warning-panel,
+.app-shell .topic-page > .formula-grid,
+.app-shell .topic-page > .practice-grid,
+.app-shell .deep-sections,
+.app-shell .connections.panel,
+.app-shell .note-panel.panel,
+.app-shell .backup-panel,
+.app-shell .integrity-panel {
+  margin-top: 24px;
+}
+
+.app-shell .panel,
+.app-shell .topic-page > .panel,
+.app-shell .connections.panel,
+.app-shell .note-panel.panel,
+.app-shell .reference-section {
+  padding: clamp(20px, 3vw, 32px);
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.95);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+.app-shell .lesson-visual {
+  margin: 0 0 24px;
+  padding: 14px;
+  border: 2px solid var(--notes-border);
+  background: var(--notes-panel);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+.app-shell .lesson-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--notes-border-soft);
+  image-rendering: pixelated;
+}
+
+.app-shell .lesson-visual figcaption {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.app-shell .lesson-visual figcaption span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.app-shell .lesson-visual figcaption strong {
+  color: #fff8e7;
+  font-size: 16px;
+}
+
+.app-shell .lesson-visual figcaption small {
+  color: var(--notes-aqua);
+  font-size: 13px;
+}
+
+/* When to use grid */
+.app-shell .use-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  border: 0;
+}
+
+.app-shell .use-grid > div {
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.72);
+}
+
+.app-shell .use-grid > div + div {
+  padding-left: 16px;
+}
+
+.app-shell .use-grid > div:last-child {
+  border-right: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .use-grid span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.app-shell .use-grid p {
+  margin: 10px 0 0;
+  color: #f7f1e3;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Formula cards */
+.app-shell .formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border: 0;
+}
+
+.app-shell .formula-card {
+  padding: 20px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.96);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+.app-shell .formula-card + .formula-card {
+  padding-left: 20px;
+}
+
+.app-shell .formula-card:last-child {
+  border-right: 2px solid var(--notes-border);
+}
+
+.app-shell .formula-card > span,
+.app-shell .pattern-box span,
+.app-shell .verb-row span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-shell .formula-card code {
+  display: grid;
+  align-items: center;
+  min-height: 58px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(141, 224, 211, 0.36);
+  background: #0e0823;
+  color: var(--notes-aqua);
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.app-shell .formula-card p {
+  margin: 0;
+  color: var(--notes-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.app-shell .formula-card blockquote {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--notes-border-soft);
+  color: #fff8e7;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Example grid */
+.app-shell .example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  border: 0;
+}
+
+.app-shell .example-grid article {
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.72);
+}
+
+.app-shell .example-grid article + article {
+  padding-left: 16px;
+}
+
+.app-shell .example-grid article:last-child {
+  border-right: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .example-grid strong,
+.app-shell .rich-sentence {
+  color: #fff8e7;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.app-shell .example-grid small,
+.app-shell .rich-examples small {
+  color: var(--notes-aqua);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-shell .example-grid em,
+.app-shell .rich-examples em {
+  color: var(--notes-gold-soft);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* Common mistakes / Remember panel */
+.app-shell .warning-panel {
+  padding: clamp(20px, 3vw, 28px);
+  border: 2px solid #d79647;
+  border-radius: 0;
+  background: rgba(45, 25, 42, 0.92);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+.app-shell .warning-panel > p:not(.eyebrow) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0 0;
+  color: #fff4df;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.app-shell .warning-panel > p span {
+  flex: 0 0 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--notes-gold);
+  border-radius: 0;
+  background: rgba(255, 212, 124, 0.16);
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-weight: 700;
+}
+
+/* Reference Tables */
+.app-shell .reference-table-wrap {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: #100926;
+}
+
+.app-shell table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+}
+
+.app-shell th {
+  padding: 13px 16px;
+  background: #241752;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--notes-border);
+}
+
+.app-shell td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--notes-border-soft);
+  color: #f4eedf;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell tbody tr:nth-child(even) td {
+  background: rgba(34, 24, 72, 0.45);
+}
+
+.app-shell td:first-child {
+  color: var(--notes-gold-soft);
+  font-weight: 700;
+}
+
+.app-shell td:nth-child(2) {
+  color: #dcd4f0;
+}
+
+/* Linked deep sections */
+.app-shell .deep-sections {
+  padding-top: 28px;
+}
+
+.app-shell .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.app-shell .section-heading h2 {
+  font-family: var(--notes-display);
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.08;
+}
+
+.app-shell .anchor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+}
+
+.app-shell .anchor-list button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--notes-border);
+  border-radius: 0;
+  background: var(--notes-panel);
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 13px;
+}
+
+.app-shell .anchor-list button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  color: var(--notes-gold);
+}
+
+.app-shell .reference-section {
+  margin: 0 0 18px;
+}
+
+.app-shell .reference-section:target,
+.app-shell .reference-section:focus-within {
+  border-color: var(--notes-gold);
+  background: rgba(31, 22, 66, 0.98);
+}
+
+.app-shell .section-index {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.app-shell .reference-section h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.app-shell .quick-answer {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 212, 124, 0.42);
+  border-radius: 0;
+  background: rgba(13, 8, 34, 0.72);
+  color: #f7f1e3;
+  line-height: 1.6;
+}
+
+.app-shell .quick-answer strong {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-shell .mini-block {
+  margin-top: 22px;
+}
+
+.app-shell .mini-block h3,
+.app-shell .contrast-grid h3 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  color: var(--notes-gold-soft);
+}
+
+.app-shell .mini-block ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  border: 0;
+}
+
+.app-shell .mini-block li {
+  padding: 14px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.72);
+  color: #f4eedf;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .mini-block li + li {
+  padding-left: 14px;
+}
+
+.app-shell .mini-block li:last-child {
+  border-right: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .pattern-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(141, 224, 211, 0.45);
+  border-radius: 0;
+  background: #0e0823;
+}
+
+.app-shell .pattern-box code {
+  color: var(--notes-aqua);
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell .rich-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  border: 0;
+}
+
+.app-shell .rich-examples > div {
+  padding: 16px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.72);
+}
+
+.app-shell .rich-examples > div + div {
+  padding-left: 16px;
+}
+
+.app-shell .contrast-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  border: 0;
+}
+
+.app-shell .contrast-grid > div {
+  padding: 16px;
+  border: 1px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.72);
+}
+
+.app-shell .contrast-grid > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .contrast-grid .warning-box {
+  border: 1px solid #d79647;
+  background: rgba(45, 25, 42, 0.85);
+}
+
+.app-shell .contrast-grid p {
+  color: #f0e8d8;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.app-shell .inline-links {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .inline-links > span {
+  color: var(--notes-muted);
+  font-family: var(--notes-display);
+  font-size: 12px;
+}
+
+.app-shell .inline-links button,
+.app-shell .connection-row button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.75);
+  color: var(--notes-aqua);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell .inline-links button:hover,
+.app-shell .connection-row button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  color: var(--notes-gold);
+}
+
+/* --------------------------------------------------------------------------
+   Quick Practice Cards inside TopicPage
+   -------------------------------------------------------------------------- */
+.app-shell .practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 0;
+}
+
+.app-shell .practice-card {
+  padding: 22px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.96);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+.app-shell .practice-card + .practice-card {
+  padding-left: 22px;
+}
+
+.app-shell .practice-card h3 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.app-shell .answer-stack button,
+.app-shell .word-bank button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 2px solid var(--notes-border-soft);
+  border-radius: 0;
+  background: rgba(15, 9, 36, 0.82);
+  color: #fff8e7;
+  font-size: 14px;
+}
+
+.app-shell .answer-stack button:hover:not(:disabled),
+.app-shell .word-bank button:hover:not(:disabled) {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .answer-stack button span {
+  border-radius: 0;
+  background: #281b57;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+}
+
+.app-shell .answer-stack button.selected {
+  border-color: var(--notes-gold);
+  background: rgba(255, 212, 124, 0.16);
+}
+
+.app-shell .order-answer {
+  border: 1px dashed var(--notes-border);
+  border-radius: 0;
+  background: #0e0823;
+  color: #fff8e7;
+}
+
+.app-shell .input-row input,
+.app-shell .note-panel textarea,
+.app-shell .verb-search input {
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: #0d0721;
+  color: #fff8e7;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 15px;
+}
+
+.app-shell .input-row input:focus,
+.app-shell .note-panel textarea:focus,
+.app-shell .verb-search:focus-within {
+  border-color: var(--notes-gold);
+}
+
+.app-shell .primary-button,
+.app-shell .quest-primary {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 2px solid #fff0b8;
+  border-radius: 0;
+  background: var(--notes-gold);
+  box-shadow: 3px 3px 0 #070314;
+  color: #1a102e;
+  font-family: var(--notes-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.app-shell .primary-button:hover:not(:disabled),
+.app-shell .quest-primary:hover:not(:disabled) {
+  background: #ffe097;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #070314;
+}
+
+.app-shell .secondary-button,
+.app-shell .practice-actions button:not(.primary-button) {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: var(--notes-panel-soft);
+  color: #fff8e7;
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell .secondary-button:hover:not(:disabled),
+.app-shell .practice-actions button:not(.primary-button):hover:not(:disabled) {
+  border-color: var(--notes-gold);
+  color: var(--notes-gold);
+}
+
+.app-shell .feedback {
+  border-radius: 0;
+  border: 1px solid var(--notes-border-soft);
+  color: #fff8e7;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .feedback.correct {
+  border-color: #7ee3a2;
+  background: rgba(34, 88, 66, 0.48);
+}
+
+.app-shell .feedback.incorrect {
+  border-color: #ff9c8a;
+  background: rgba(114, 38, 52, 0.5);
+}
+
+/* Personal Local Note Panel */
+.app-shell .note-panel {
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.35fr);
+  gap: 28px;
+}
+
+.app-shell .note-panel h2,
+.app-shell .connections h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+}
+
+.app-shell .note-panel p {
+  color: var(--notes-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.app-shell .note-panel > small {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Library (Biblioteca de Apuntes)
+   -------------------------------------------------------------------------- */
+.app-shell .filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.app-shell .filter-row button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: var(--notes-panel);
+  color: #dfd8f5;
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell .filter-row button small {
+  color: var(--notes-aqua);
+  font-family: ui-monospace, monospace;
+}
+
+.app-shell .filter-row button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  color: #fff8e7;
+}
+
+.app-shell .filter-row button.active {
+  border-color: #fff0b8;
+  background: var(--notes-gold);
+  color: #1a102e;
+}
+
+.app-shell .filter-row button.active small {
+  color: #1a102e;
+}
+
+.app-shell .topic-grid,
+.app-shell .library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border: 0;
+}
+
+.app-shell .topic-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 196px;
+  padding: 20px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.95);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+  text-align: left;
+}
+
+.app-shell .topic-card:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--notes-shadow);
+}
+
+.app-shell .topic-card > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 0;
+}
+
+.app-shell .topic-card h3 {
+  margin: 4px 0 0;
+  color: #fff8e7;
+  font-family: var(--notes-display);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.app-shell .topic-card p {
+  margin: 0;
+  color: var(--notes-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .card-arrow {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Irregular Verbs Dictionary (#/verbs)
+   -------------------------------------------------------------------------- */
+.app-shell .inline-demo {
+  border-bottom: 2px solid var(--notes-gold);
+  color: var(--notes-gold);
+  font-weight: 700;
+}
+
+.app-shell .verb-search {
+  max-width: 560px;
+  margin-top: 18px;
+  padding: 0 12px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: #0d0721;
+}
+
+.app-shell .verb-search > span {
+  color: var(--notes-gold);
+  font-size: 19px;
+}
+
+.app-shell .verb-search input {
+  border: 0;
+  padding: 11px 6px;
+  background: transparent;
+}
+
+.app-shell .verb-count {
+  margin-bottom: 12px;
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.app-shell .verb-list {
+  display: grid;
+  gap: 10px;
+}
+
+.app-shell .verb-row {
+  position: relative;
+  min-height: 92px;
+  padding: 16px 20px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.95);
+  box-shadow: 0 4px 0 var(--notes-shadow);
+}
+
+.app-shell .verb-row strong {
+  color: #fff8e7;
+  font-size: 16px;
+}
+
+.app-shell .verb-base strong {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 24px;
+}
+
+.app-shell .verb-row small {
+  color: var(--notes-aqua);
+  font-size: 13px;
+}
+
+.app-shell .verb-examples {
+  border-left: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .verb-examples p {
+  color: #e4dcf5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.app-shell .verb-row > button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--notes-border);
+  border-radius: 0;
+  background: #100926;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+}
+
+.app-shell .verb-row > button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .verb-row.selected-verb {
+  border-color: var(--notes-gold);
+  background: rgba(45, 31, 92, 0.98);
+  box-shadow: 0 0 0 3px rgba(255, 212, 124, 0.28), 0 5px 0 var(--notes-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Tense Matrix, Review, Data & Backup Pages
+   -------------------------------------------------------------------------- */
+.app-shell .tense-matrix {
+  border: 2px solid var(--notes-border);
+}
+
+.app-shell .matrix-corner,
+.app-shell .matrix-time,
+.app-shell .matrix-form,
+.app-shell .tense-cell {
+  border-color: var(--notes-border-soft);
+}
+
+.app-shell .matrix-corner,
+.app-shell .matrix-form {
+  background: #1d1440;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+}
+
+.app-shell .matrix-time {
+  background: #241752;
+  font-family: var(--notes-display);
+  font-size: 14px;
+}
+
+.app-shell .tense-cell {
+  background: #120b2c;
+  color: #fff8e7;
+}
+
+.app-shell .tense-cell:hover {
+  background: var(--notes-panel-hover);
+  border-color: var(--notes-gold);
+}
+
+.app-shell .tense-cell small {
+  color: var(--notes-aqua);
+}
+
+.app-shell .stats-grid {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.app-shell .stats-grid > div {
+  padding: 20px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.95);
+  box-shadow: 0 4px 0 var(--notes-shadow);
+}
+
+.app-shell .stats-grid strong {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 36px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .stats-grid span {
+  color: var(--notes-muted);
+  font-size: 13px;
+}
+
+.app-shell .status-ok,
+.app-shell .status-warn {
+  border-radius: 0;
+  border: 2px solid currentColor;
+  font-family: var(--notes-display);
+  font-size: 14px;
+}
+
+.app-shell .danger-zone {
+  margin-top: 36px;
+  padding: 22px;
+  border: 2px solid rgba(255, 134, 122, 0.55);
+  background: rgba(48, 18, 36, 0.72);
+}
+
+.app-shell .danger-zone button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #ff9c8a;
+  background: rgba(255, 156, 138, 0.14);
+  color: #ffb8ab;
+  font-family: var(--notes-display);
+  font-size: 14px;
+}
+
+.app-shell .danger-zone button:hover {
+  background: rgba(255, 156, 138, 0.28);
+  color: #fff8e7;
+}
+
+/* Review page & Adventure subpages inside .app-shell */
+.app-shell .review-page .panel,
+.app-shell .review-grid > *,
+.app-shell .review-card,
+.app-shell .adventure-page .panel {
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: rgba(24, 17, 52, 0.95);
+  box-shadow: 0 5px 0 var(--notes-shadow);
+}
+
+/* Footer */
+.app-shell footer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px clamp(16px, 3.8vw, 48px) 32px;
+  border-top: 1px solid var(--notes-border-soft);
+  color: var(--notes-muted);
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.app-shell footer strong {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — Tablet & Vertical Mobile Phone (390x844)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .app-shell .site-header.game-hud {
+    grid-template-columns: auto 1fr;
+    gap: 10px 16px;
+  }
+
+  .app-shell .site-header.game-hud nav {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: end;
+  }
+
+  .app-shell .site-header.game-hud > .compact {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .app-shell .topic-grid,
+  .app-shell .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell .site-header.game-hud {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .app-shell .site-header.game-hud nav {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell .site-header.game-hud > .compact {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .app-shell .topic-hero {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .app-shell .language-toggle {
+    max-width: 280px;
+  }
+
+  .app-shell .use-grid,
+  .app-shell .formula-grid,
+  .app-shell .example-grid,
+  .app-shell .mini-block ul,
+  .app-shell .rich-examples,
+  .app-shell .contrast-grid,
+  .app-shell .practice-grid,
+  .app-shell .note-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell .quick-answer {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .app-shell .note-panel > small {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  .app-shell .verb-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-right: 54px;
+  }
+
+  .app-shell .verb-examples {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--notes-border-soft);
+    padding: 10px 0 0;
+  }
+
+  .app-shell .verb-row > button {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+}
+
+@media (max-width: 580px) {
+  .app-shell main {
+    padding: 18px 14px 64px;
+  }
+
+  .app-shell .site-header.game-hud {
+    position: relative; /* Keeps sticky overhead at 0% on small portrait phones */
+  }
+
+  .app-shell .site-header.game-hud nav {
+    gap: 2px;
+    justify-content: space-between;
+  }
+
+  .app-shell .site-header.game-hud nav button {
+    min-height: 40px;
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  .app-shell .game-brand strong {
+    font-size: 21px;
+  }
+
+  .app-shell .game-brand small {
+    display: block;
+    font-size: 9px;
+  }
+
+  .app-shell .back-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .app-shell .topic-hero,
+  .app-shell .page-intro,
+  .app-shell .panel,
+  .app-shell .topic-page > .panel,
+  .app-shell .reference-section {
+    padding: 16px;
+  }
+
+  .app-shell .topic-hero h1,
+  .app-shell .page-intro h1 {
+    font-size: clamp(28px, 8.8vw, 38px);
+  }
+
+  .app-shell .language-toggle {
+    max-width: none;
+    width: 100%;
+  }
+
+  .app-shell .topic-grid,
+  .app-shell .library-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .app-shell .filter-row button {
+    flex-shrink: 0;
+  }
+
+  .app-shell .input-row {
+    flex-direction: column;
+  }
+
+  .app-shell .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-shell .backup-panel,
+  .app-shell .integrity-panel {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .app-shell .backup-panel > div:last-child {
+    justify-content: flex-start;
+  }
+
+  .app-shell footer {
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 14px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

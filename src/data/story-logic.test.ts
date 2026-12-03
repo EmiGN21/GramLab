@@ -44,6 +44,10 @@ import { expansionStageBackdrops } from './basic-course-expansion'
 import { advancedStageBackdrops } from './advanced-course-expansion'
 import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, packItems } from './pack-inventory'
 import { allItems } from './catalog'
+import { MIGUEL_SEQUENCES, getMiguelTip, resolveMiguelFrame } from './miguel-coach-logic'
+import type { MiguelMode, MiguelPoseId } from './miguel-coach-logic'
+import { evaluateHomeworkSubmission, getHomeworkForLesson } from './lesson-homework'
+import { createDemoProfileProgress, DEMO_STEPS } from './demo-showcase'
 
 function completeStage(progress: CourseProgress, stageId: StageId): CourseProgress {
   let next = progress
@@ -295,5 +299,90 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     const masterDone = completeStage(basicDone, singaporeFinal.id)
     assert.equal(getGraduationStatus(masterDone).masterGraduated, true)
     assert.equal(getGraduationStatus(masterDone).tier, 'master-grad')
+  })
+
+  it('cycles Profesor Miguel teaching poses cleanly across all welcome, lesson, audiobook, and practice modes', () => {
+    const validPoses = new Set<MiguelPoseId>(['wave', 'explain', 'book', 'think', 'headphones'])
+    const modes: MiguelMode[] = [
+      'welcome',
+      'lesson',
+      'audiobook',
+      'practice-ready',
+      'practice-active',
+      'practice-correct',
+      'practice-wrong',
+      'practice-victory',
+    ]
+
+    for (const mode of modes) {
+      const seq = MIGUEL_SEQUENCES[mode]
+      assert.ok(seq.frames.length >= 2, `Mode ${mode} must animate across at least 2 poses`)
+      assert.ok(seq.intervalMs >= 500, `Mode ${mode} interval should be readable`)
+      for (let tick = 0; tick < 8; tick += 1) {
+        const pose = resolveMiguelFrame(mode, tick)
+        assert.ok(validPoses.has(pose), `Invalid pose ${pose} for mode ${mode}`)
+      }
+      assert.equal(resolveMiguelFrame(mode, 0), resolveMiguelFrame(mode, seq.frames.length))
+      const tip0 = getMiguelTip(mode, 0)
+      const tip1 = getMiguelTip(mode, 1)
+      assert.ok(tip0.length > 8 && tip1.length > 8, `Mode ${mode} must provide Spanish coaching tips`)
+    }
+
+    assert.equal(resolveMiguelFrame('audiobook', 0), 'headphones')
+    assert.equal(resolveMiguelFrame('practice-wrong', 0), 'think')
+    assert.equal(MIGUEL_SEQUENCES['practice-correct'].sparkle, true)
+    assert.equal(MIGUEL_SEQUENCES['practice-victory'].sparkle, true)
+    assert.equal(MIGUEL_SEQUENCES['practice-wrong'].sparkle, false)
+  })
+
+  it('evaluates only verified official end-of-video class homework with contractions, synonyms, and near-miss detection', () => {
+    const class1Hw = getHomeworkForLesson('class-1')
+    assert.ok(class1Hw, 'Class 1 official homework must exist')
+    assert.equal(class1Hw.tasks.length, 6)
+
+    // All 6 exact sentences from Profesor Miguel's Class #1 final slide (mixing I'm / I am and accepted synonyms)
+    const perfectEval = evaluateHomeworkSubmission(class1Hw, [
+      "I’m with my mom!",
+      'I am with my sister.',
+      "I'm with your dad",
+      'I am with your friend',
+      "I'm with your friends",
+      'I am with your siblings',
+    ])
+    assert.equal(perfectEval.perfect, true)
+    assert.equal(perfectEval.correct, 6)
+    assert.equal(perfectEval.total, 6)
+
+    // Mixed answers: 2 correct, 1 near-miss ("almost"), 2 wrong, 1 blank
+    const mixedEval = evaluateHomeworkSubmission(class1Hw, [
+      'I am with my mother',
+      'I am with my sister friend', // high token overlap -> almost
+      'He is with my dad',
+      "I'm with your friend",
+      'They are my friends',
+      '',
+    ])
+    assert.equal(mixedEval.perfect, false)
+    assert.equal(mixedEval.results[0].status, 'correct')
+    assert.equal(mixedEval.results[1].status, 'almost')
+    assert.equal(mixedEval.results[2].status, 'wrong')
+    assert.equal(mixedEval.results[3].status, 'correct')
+    assert.equal(mixedEval.results[4].status, 'wrong')
+    assert.equal(mixedEval.results[5].status, 'wrong')
+    assert.ok(mixedEval.results[2].modelAnswer.length > 5)
+
+    // Unverified classes must return null (never invent homework!)
+    assert.equal(getHomeworkForLesson('class-2'), null)
+    assert.equal(getHomeworkForLesson('adv-class-1'), null)
+  })
+
+  it('builds a valid Profesor Miguel demo tour and reversible showcase profile with homework and diploma unlocked', () => {
+    assert.equal(DEMO_STEPS.length, 6)
+    const demoProfile = createDemoProfileProgress()
+    assert.equal(isCourseProgress(demoProfile), true)
+    assert.equal(demoProfile.studentName, 'Prof. Miguel (Demo)')
+    assert.equal(getGraduationStatus(demoProfile).basicGraduated, true)
+    assert.ok(getPendingMistakes(demoProfile).length >= 1)
+    assert.equal(demoProfile.homeworks?.['class-1']?.correct, 6)
   })
 })
