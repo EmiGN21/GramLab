@@ -11,6 +11,7 @@ import './adventure.css'
 import './game-v1.css'
 import './course-pilot.css'
 import './notes-pixel.css'
+import './living-fx.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

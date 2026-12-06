@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -46,8 +48,18 @@ import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, packItems } from
 import { allItems } from './catalog'
 import { MIGUEL_SEQUENCES, getMiguelTip, resolveMiguelFrame } from './miguel-coach-logic'
 import type { MiguelMode, MiguelPoseId } from './miguel-coach-logic'
-import { evaluateHomeworkSubmission, getHomeworkForLesson } from './lesson-homework'
+import {
+  evaluateHomeworkSubmission,
+  getHomeworkForLesson,
+  getOfficialHomeworkSummary,
+  officialVideoHomeworks,
+} from './lesson-homework'
 import { createDemoProfileProgress, DEMO_STEPS } from './demo-showcase'
+import {
+  ALL_FOREGROUND_AMBIENCES,
+  countDistinctForegroundAnimationKinds,
+  getForegroundPropsForAmbience,
+} from './scene-foreground'
 
 function completeStage(progress: CourseProgress, stageId: StageId): CourseProgress {
   let next = progress
@@ -376,6 +388,129 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(getHomeworkForLesson('adv-class-1'), null)
   })
 
+  it('covers all verified Clases 1-75 homeworks & consignas, keeps Sin tarea classes null, and verifies every slide asset exists on disk', () => {
+    const sinTareaClasses: LessonStopId[] = [
+      'class-2',
+      'class-4',
+      'class-5',
+      'class-34',
+      'class-36',
+      'class-37',
+      'class-45',
+      'class-46',
+      'class-47',
+      'class-48',
+      'class-49',
+      'class-50',
+      'class-54',
+      'class-55',
+      'class-56',
+      'class-57',
+      'class-71',
+      'class-72',
+      'class-74',
+    ]
+
+    for (const lid of sinTareaClasses) {
+      assert.equal(getHomeworkForLesson(lid), null, `Class ${lid} must NOT invent homework`)
+    }
+
+    const summary = getOfficialHomeworkSummary()
+    assert.equal(summary.totalConfigured, 75 - sinTareaClasses.length, 'All 56 classes with verified homework/consigna should be present')
+    assert.ok(summary.explicitHomework >= 40, `Expected >= 40 explicit/oral homeworks, got ${summary.explicitHomework}`)
+
+    // Verify every single configured entry has valid tasks & every referenced slide image exists on disk
+    for (const [lid, hw] of Object.entries(officialVideoHomeworks)) {
+      assert.ok(hw, `Homework entry for ${lid} must be defined`)
+      assert.ok(hw.tasks.length >= 1, `Homework ${lid} must have at least 1 task`)
+      for (const task of hw.tasks) {
+        assert.ok(task.modelAnswer.trim().length > 0, `Task ${task.id} needs a model answer`)
+        if ((task.verificationMode ?? 'exact') === 'exact') {
+          assert.ok(task.acceptedAnswers.length >= 1, `Exact task ${task.id} needs acceptedAnswers`)
+        }
+      }
+      if (hw.slideImages) {
+        for (const slide of hw.slideImages) {
+          const diskPath = path.join(process.cwd(), 'public', slide.src.replace(/^\//, ''))
+          assert.ok(fs.existsSync(diskPath), `Missing slide image on disk for ${lid}: ${slide.src}`)
+        }
+      }
+    }
+
+    // Spanish EN->ES diacritic/punctuation tolerance (Clase 21, 30, 44)
+    const c21 = getHomeworkForLesson('class-21')!
+    const eval21 = evaluateHomeworkSubmission(c21, [
+      'donde esta mi amigo',
+      '¿Como puedo cocinar pollo?',
+      'Cual es tu comida favorita?',
+    ])
+    assert.equal(eval21.perfect, true)
+
+    const c30 = getHomeworkForLesson('class-30')!
+    const eval30 = evaluateHomeworkSubmission(c30, [
+      'Scarlet compro un helado de fresa y tambien compro un helado de chocolate y una papa',
+    ])
+    assert.equal(eval30.perfect, true)
+
+    // Number word equivalence (Clase 8 & 32)
+    const c8 = getHomeworkForLesson('class-8')!
+    const eval8 = evaluateHomeworkSubmission(c8, [
+      'She has five apples',
+      "She doesn't have 5 apples",
+      'I have 5 apples',
+      'I do not have five apples',
+      'He has five apples',
+      "He doesn't have five apples",
+    ])
+    assert.equal(eval8.perfect, true)
+
+    // Fill-in-the-blank (Clase 62)
+    const c62 = getHomeworkForLesson('class-62')!
+    const eval62 = evaluateHomeworkSubmission(c62, ['a few', 'a little', 'a few'])
+    assert.equal(eval62.perfect, true)
+
+    // Guided keyword creative mode (Clase 25 & 64)
+    const c25 = getHomeworkForLesson('class-25')!
+    const eval25 = evaluateHomeworkSubmission(c25, ['I have many books', "I don't have much time"])
+    assert.equal(eval25.perfect, true)
+    const bad25 = evaluateHomeworkSubmission(c25, ['I have books', ''])
+    assert.equal(bad25.perfect, false)
+    assert.equal(bad25.results[0].status, 'almost')
+    assert.equal(bad25.results[1].status, 'wrong')
+
+    // Self-check + exact hybrid oral task (Clase 75)
+    const c75 = getHomeworkForLesson('class-75')!
+    const eval75 = evaluateHomeworkSubmission(c75, [
+      'done',
+      "I'm exhausted, please move over, I need to sit down for just a minute.",
+    ])
+    assert.equal(eval75.perfect, true)
+
+    // Newly completed Clase 19 (all 4 questions) & Clase 35 (all 5 items including mother sentence)
+    const c19 = getHomeworkForLesson('class-19')!
+    assert.equal(c19.tasks.length, 4)
+    assert.ok(c19.videoMomentUrl?.includes('youtube.com/watch'))
+    const eval19 = evaluateHomeworkSubmission(c19, [
+      '¿Comerás mi pan con mermelada?',
+      '¿Cocinarás el pescado?',
+      '¿Trabajarás esta mañana?',
+      '¿Leerás el cuaderno o el libro?',
+    ])
+    assert.equal(eval19.perfect, true)
+
+    const c35 = getHomeworkForLesson('class-35')!
+    assert.equal(c35.tasks.length, 5)
+    assert.ok(c35.videoMomentUrl?.includes('youtube.com/watch'))
+    const eval35 = evaluateHomeworkSubmission(c35, [
+      '¿Qué solías hacer antes de venir a mi casa?',
+      'Solía vivir con mi madre, la amo.',
+      'Marcela tiene un nuevo trabajo.',
+      'Tengo tres hermanas, las amo, incluso cuando tengo dolor de cabeza.',
+      'Tengo una pregunta para ti: ¿Tienes una hermana o un hermano? Sara, mi hermana mayor no tiene auto, pero yo sí. Bueno, que tengas un buen día.',
+    ])
+    assert.equal(eval35.perfect, true)
+  })
+
   it('builds a valid Profesor Miguel demo tour and reversible showcase profile with homework and diploma unlocked', () => {
     assert.equal(DEMO_STEPS.length, 6)
     const demoProfile = createDemoProfileProgress()
@@ -384,5 +519,27 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(getGraduationStatus(demoProfile).basicGraduated, true)
     assert.ok(getPendingMistakes(demoProfile).length >= 1)
     assert.equal(demoProfile.homeworks?.['class-1']?.correct, 6)
+  })
+
+  it('provides at least 5 distinct foreground environmental animations per ambience across all 88 stages', () => {
+    for (const ambience of ALL_FOREGROUND_AMBIENCES) {
+      const props = getForegroundPropsForAmbience(ambience)
+      const distinctKinds = countDistinctForegroundAnimationKinds(ambience)
+      assert.ok(props.length >= 6, `Ambience ${ambience} should have >= 6 foreground props, got ${props.length}`)
+      assert.ok(distinctKinds >= 5, `Ambience ${ambience} must have >= 5 distinct foreground animation types, got ${distinctKinds}`)
+      const ids = new Set(props.map((prop) => prop.id))
+      assert.equal(ids.size, props.length, `Ambience ${ambience} has duplicate foreground prop IDs`)
+      for (const prop of props) {
+        assert.ok(prop.left >= 0 && prop.left <= 100, `Prop ${prop.id} left out of bounds`)
+        assert.ok(prop.top >= 30 && prop.top <= 96, `Prop ${prop.id} should sit in midground/foreground plane (top=${prop.top})`)
+      }
+    }
+
+    for (const stage of storyStages) {
+      assert.ok(
+        countDistinctForegroundAnimationKinds(stage.ambience) >= 5,
+        `Stage ${stage.id} (${stage.ambience}) needs >= 5 distinct foreground animations`,
+      )
+    }
   })
 })

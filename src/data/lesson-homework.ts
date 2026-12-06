@@ -1,21 +1,59 @@
 import { normalizeCourseAnswer } from './story-logic'
 import type { LessonStopId } from './story-logic'
+import { homeworkBasicPart1 } from './homework-basic-part1'
+import { homeworkBasicPart2 } from './homework-basic-part2'
+
+export type HomeworkCategory =
+  | 'homework'
+  | 'oral'
+  | 'review'
+  | 'listening'
+  | 'participation'
+  | 'external'
+
+export type HomeworkVerificationMode = 'exact' | 'keyword' | 'self-check'
+
+export type HomeworkSlideRef = {
+  src: string
+  caption: string
+}
+
+export type HomeworkReferenceItem = {
+  label: string
+  detail: string
+}
 
 export type HomeworkTask = {
   id: string
   promptEs: string
   hint?: string
   placeholder: string
+  /** 'exact' compares against acceptedAnswers; 'keyword' checks requiredAnyKeywords + minWords; 'self-check' is a checkbox/oral confirmation */
+  verificationMode?: HomeworkVerificationMode
+  /** Target language for input field ('en' default, 'es' for EN->ES translations or Spanish explanations) */
+  inputLang?: 'en' | 'es'
+  /** Accepted canonical answers for 'exact' mode */
   acceptedAnswers: string[]
+  /** For 'keyword' mode: every inner group must have at least one match in the canonicalized answer */
+  requiredAnyKeywords?: ReadonlyArray<readonly string[]>
+  /** For 'keyword' mode: minimum number of words for a full credit response */
+  minWords?: number
   modelAnswer: string
   explanation: string
 }
 
 export type LessonHomework = {
   lessonId: LessonStopId
+  category: HomeworkCategory
+  videoTimestamp?: string
+  videoMomentUrl?: string
+  videoMomentLabel?: string
   title: string
   instructions: string
   videoTip: string
+  auditNote?: string
+  slideImages?: ReadonlyArray<HomeworkSlideRef>
+  referenceList?: ReadonlyArray<HomeworkReferenceItem>
   tasks: HomeworkTask[]
 }
 
@@ -44,6 +82,15 @@ export type HomeworkEvaluation = {
   perfect: boolean
 }
 
+export const HOMEWORK_CATEGORY_LABELS: Record<HomeworkCategory, string> = {
+  homework: 'Tarea oficial del video',
+  oral: 'Tarea oral del video',
+  review: 'Repaso sugerido',
+  listening: 'Escucha complementaria',
+  participation: 'Consigna de participación',
+  external: 'Práctica externa mencionada',
+}
+
 const CONTRACTION_EXPANSIONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bi'm\b/g, 'i am'],
   [/\byou're\b/g, 'you are'],
@@ -58,6 +105,10 @@ const CONTRACTION_EXPANSIONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bdoesn't\b/g, 'does not'],
   [/\bdidn't\b/g, 'did not'],
   [/\bcan't\b/g, 'cannot'],
+  [/\bcannot\b/g, 'can not'],
+  [/\bcouldn't\b/g, 'could not'],
+  [/\bwouldn't\b/g, 'would not'],
+  [/\bshouldn't\b/g, 'should not'],
   [/\bwon't\b/g, 'will not'],
   [/\bhaven't\b/g, 'have not'],
   [/\bhasn't\b/g, 'has not'],
@@ -73,18 +124,61 @@ const CONTRACTION_EXPANSIONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bwe've\b/g, 'we have'],
   [/\bthey've\b/g, 'they have'],
   [/\bi'll\b/g, 'i will'],
+  [/\byou'll\b/g, 'you will'],
+  [/\bhe'll\b/g, 'he will'],
+  [/\bshe'll\b/g, 'she will'],
+  [/\bwe'll\b/g, 'we will'],
+  [/\bthey'll\b/g, 'they will'],
   [/\bi'd\b/g, 'i would'],
+  [/\byou'd\b/g, 'you would'],
+  [/\bhe'd\b/g, 'he would'],
+  [/\bshe'd\b/g, 'she would'],
+  [/\bwe'd\b/g, 'we would'],
+  [/\bthey'd\b/g, 'they would'],
 ]
 
+const NUMBER_EQUIVALENTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b92\b/g, 'ninety two'],
+  [/\b72\b/g, 'seventy two'],
+  [/\b45\b/g, 'forty five'],
+  [/\b31\b/g, 'thirty one'],
+  [/\b24\b/g, 'twenty four'],
+  [/\b20\b/g, 'twenty'],
+  [/\b16\b/g, 'sixteen'],
+  [/\b6\b/g, 'six'],
+  [/\b5\b/g, 'five'],
+  [/\b3\b/g, 'three'],
+  [/\b2\b/g, 'two'],
+  [/\b1\b/g, 'one'],
+]
+
+function stripDiacritics(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+}
+
 export function canonicalizeHomeworkAnswer(raw: string): string {
-  let clean = normalizeCourseAnswer(raw)
-    .replace(/[,;:¿¡"“”()]/g, '')
+  let clean = stripDiacritics(normalizeCourseAnswer(raw))
+    .replace(/[-–—]/g, ' ')
+    .replace(/[,;:¿¡"“”().!?]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+
   for (const [pattern, expanded] of CONTRACTION_EXPANSIONS) {
     clean = clean.replace(pattern, expanded)
   }
-  return clean.replace(/\s+/g, ' ').trim()
+
+  for (const [pattern, word] of NUMBER_EQUIVALENTS) {
+    clean = clean.replace(pattern, word)
+  }
+
+  // Normalize "p m" / "pm" / "a m" / "am" spacing
+  clean = clean
+    .replace(/\bp\s+m\b/g, 'pm')
+    .replace(/\ba\s+m\b/g, 'am')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  return clean
 }
 
 function tokenOverlapRatio(a: string, b: string): number {
@@ -96,8 +190,28 @@ function tokenOverlapRatio(a: string, b: string): number {
   return shared / Math.max(tokensA.length, tokensB.length)
 }
 
+function containsKeyword(normalizedText: string, keyword: string): boolean {
+  const normalizedKeyword = canonicalizeHomeworkAnswer(keyword)
+  if (!normalizedKeyword) return false
+  const escaped = normalizedKeyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(normalizedText)
+}
+
 export function evaluateHomeworkTask(task: HomeworkTask, userAnswer: string): HomeworkTaskResult {
+  const mode = task.verificationMode ?? 'exact'
   const trimmed = userAnswer.trim()
+
+  if (mode === 'self-check') {
+    const checked = trimmed === 'done' || trimmed === 'true' || trimmed.length >= 2
+    return {
+      taskId: task.id,
+      status: checked ? 'correct' : 'wrong',
+      userAnswer: checked ? 'Completado' : '',
+      modelAnswer: task.modelAnswer,
+      explanation: task.explanation,
+    }
+  }
+
   if (!trimmed) {
     return {
       taskId: task.id,
@@ -109,6 +223,34 @@ export function evaluateHomeworkTask(task: HomeworkTask, userAnswer: string): Ho
   }
 
   const normalizedInput = canonicalizeHomeworkAnswer(trimmed)
+
+  if (mode === 'keyword') {
+    const words = normalizedInput.split(' ').filter(Boolean)
+    const minWords = task.minWords ?? 3
+    const groups = task.requiredAnyKeywords ?? []
+    const matchedGroups = groups.filter((group) =>
+      group.some((kw) => containsKeyword(normalizedInput, kw)),
+    ).length
+
+    const hasAllGroups = groups.length === 0 || matchedGroups === groups.length
+    const hasEnoughWords = words.length >= minWords
+
+    let status: HomeworkTaskStatus = 'wrong'
+    if (hasAllGroups && hasEnoughWords) {
+      status = 'correct'
+    } else if ((groups.length > 0 && matchedGroups > 0) || words.length >= Math.max(2, minWords - 1)) {
+      status = 'almost'
+    }
+
+    return {
+      taskId: task.id,
+      status,
+      userAnswer: trimmed,
+      modelAnswer: task.modelAnswer,
+      explanation: task.explanation,
+    }
+  }
+
   const normalizedTargets = task.acceptedAnswers.map(canonicalizeHomeworkAnswer)
 
   if (normalizedTargets.includes(normalizedInput)) {
@@ -121,8 +263,10 @@ export function evaluateHomeworkTask(task: HomeworkTask, userAnswer: string): Ho
     }
   }
 
-  const bestOverlap = Math.max(...normalizedTargets.map((target) => tokenOverlapRatio(normalizedInput, target)))
-  const status: HomeworkTaskStatus = bestOverlap >= 0.72 ? 'almost' : 'wrong'
+  const bestOverlap = normalizedTargets.length
+    ? Math.max(...normalizedTargets.map((target) => tokenOverlapRatio(normalizedInput, target)))
+    : 0
+  const status: HomeworkTaskStatus = bestOverlap >= 0.7 ? 'almost' : 'wrong'
 
   return {
     taskId: task.id,
@@ -147,97 +291,27 @@ export function evaluateHomeworkSubmission(homework: LessonHomework, answers: st
 }
 
 /**
- * Official end-of-video homeworks taken directly from Profesor Miguel's YouTube classes.
- * Only verified tasks from the actual video slides are listed here (never invented).
+ * Official end-of-video homeworks & verified consignas for Profesor Miguel's Basic Course (Clases 1–75).
+ * Classes marked "Sin tarea detectada" in the official audit are intentionally omitted (never invented).
  */
 export const officialVideoHomeworks: Partial<Record<LessonStopId, LessonHomework>> = {
-  'class-1': {
-    lessonId: 'class-1',
-    title: 'Tarea oficial de la Clase #1 · Yo estoy (I am / I’m)',
-    instructions:
-      'Esta es la tarea exacta que deja el Profe Miguel al final del video (minuto 28:21). Traduce las 6 frases al inglés usando «I am» o «I’m» + «with».',
-    videoTip: 'Estructura del video: Yo estoy = I am / I’m · con = with · mi = my · tu / tus = your.',
-    tasks: [
-      {
-        id: 'hw-c1-1',
-        promptEs: '1. Estoy con mi mamá',
-        hint: 'I am / I’m + with + my + mom (o mother)',
-        placeholder: "Ej: I'm with my mom",
-        acceptedAnswers: [
-          'I am with my mom',
-          "I'm with my mom",
-          'I am with my mother',
-          "I'm with my mother",
-          'I am with my mum',
-          "I'm with my mum",
-        ],
-        modelAnswer: "I'm with my mom. (o: I am with my mom.)",
-        explanation: '«Estoy» = I am / I’m, «con» = with, «mi mamá» = my mom (o my mother).',
-      },
-      {
-        id: 'hw-c1-2',
-        promptEs: '2. Estoy con mi hermana',
-        hint: 'I am / I’m + with + my + sister',
-        placeholder: "Ej: I'm with my sister",
-        acceptedAnswers: ['I am with my sister', "I'm with my sister"],
-        modelAnswer: "I'm with my sister. (o: I am with my sister.)",
-        explanation: 'Usamos «my» (mi) + «sister» (hermana): I’m with my sister.',
-      },
-      {
-        id: 'hw-c1-3',
-        promptEs: '3. Estoy con tu papá',
-        hint: 'I am / I’m + with + your + dad (o father)',
-        placeholder: "Ej: I'm with your dad",
-        acceptedAnswers: [
-          'I am with your dad',
-          "I'm with your dad",
-          'I am with your father',
-          "I'm with your father",
-        ],
-        modelAnswer: "I'm with your dad. (o: I am with your dad.)",
-        explanation: '«Tu» se traduce como «your» y «papá» como «dad» (o «father»).',
-      },
-      {
-        id: 'hw-c1-4',
-        promptEs: '4. Estoy con tu amiga',
-        hint: 'I am / I’m + with + your + friend',
-        placeholder: "Ej: I'm with your friend",
-        acceptedAnswers: ['I am with your friend', "I'm with your friend"],
-        modelAnswer: "I'm with your friend. (o: I am with your friend.)",
-        explanation: 'En inglés «friend» sirve tanto para amigo como para amiga.',
-      },
-      {
-        id: 'hw-c1-5',
-        promptEs: '5. Estoy con tus amigos',
-        hint: '«your» también significa «tus» (no cambia en plural) + friends',
-        placeholder: "Ej: I'm with your friends",
-        acceptedAnswers: ['I am with your friends', "I'm with your friends"],
-        modelAnswer: "I'm with your friends. (o: I am with your friends.)",
-        explanation: 'Los posesivos en inglés no llevan -s: «tus amigos» = your friends (nunca «yours friends»).',
-      },
-      {
-        id: 'hw-c1-6',
-        promptEs: '6. Estoy con tus hermanos',
-        hint: 'I am / I’m + with + your + brothers (o siblings)',
-        placeholder: "Ej: I'm with your brothers",
-        acceptedAnswers: [
-          'I am with your brothers',
-          "I'm with your brothers",
-          'I am with your siblings',
-          "I'm with your siblings",
-          'I am with your brothers and sisters',
-          "I'm with your brothers and sisters",
-        ],
-        modelAnswer: "I'm with your brothers. (o: I am with your siblings.)",
-        explanation: '«Tus hermanos» se traduce como «your brothers» (o «your siblings» si incluye hombres y mujeres).',
-      },
-    ],
-  },
+  ...homeworkBasicPart1,
+  ...homeworkBasicPart2,
 }
 
 /**
- * Returns the verified official video homework for a lesson, or null if not yet transcribed.
+ * Returns the verified official video homework / consigna for a lesson,
+ * or null if the class has no detected homework.
  */
 export function getHomeworkForLesson(lessonId: LessonStopId): LessonHomework | null {
   return officialVideoHomeworks[lessonId] ?? null
+}
+
+export function getOfficialHomeworkSummary() {
+  const entries = Object.values(officialVideoHomeworks).filter((item): item is LessonHomework => Boolean(item))
+  return {
+    totalConfigured: entries.length,
+    explicitHomework: entries.filter((e) => e.category === 'homework' || e.category === 'oral').length,
+    nonQuizConsignas: entries.filter((e) => e.category !== 'homework' && e.category !== 'oral').length,
+  }
 }

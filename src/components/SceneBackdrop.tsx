@@ -1,6 +1,7 @@
 import { stageSceneImages, studySkylineImage } from '../data/story-assets'
 import { findStage } from '../data/story-logic'
 import type { StageId } from '../data/story-logic'
+import { SceneForegroundLayer } from './SceneForegroundLayer'
 
 type SceneBackdropProps = {
   stageId?: StageId
@@ -369,6 +370,9 @@ export function SceneBackdrop({ stageId = 'nyc-street', study = false, zoomOrigi
             <i className="course-warm-glow" style={{ left: '86.5%', top: '62%', animationDelay: '-1.3s' }} />
           </>
         )}
+
+        {/* Foreground architectural & street-life animations (6+ distinct effects per environment) */}
+        <SceneForegroundLayer ambience={study ? 'study' : ambience} />
       </div>
 
       {/* Doorway / Portal light bloom overlay when stepping into a building or new stage */}

@@ -1,0 +1,1113 @@
+/* ==========================================================================
+   GramLab — Living Foreground Environments & 16-Bit Button Hover Animations
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Foreground Architectural & Street-Life Animation Layer
+   -------------------------------------------------------------------------- */
+.course-fg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.course-fg-layer .fg-prop {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  --fg-accent: #ffd47c;
+  --fg-accent-soft: rgba(255, 212, 124, 0.34);
+}
+
+.course-fg-layer .fg-prop i,
+.course-fg-layer .fg-prop b {
+  position: absolute;
+  display: block;
+  font-style: normal;
+}
+
+.fg-tone-gold { --fg-accent: #ffd778; --fg-accent-soft: rgba(255, 215, 120, 0.38); }
+.fg-tone-aqua { --fg-accent: #8de8da; --fg-accent-soft: rgba(141, 232, 218, 0.38); }
+.fg-tone-pink { --fg-accent: #ff8ed0; --fg-accent-soft: rgba(255, 142, 208, 0.38); }
+.fg-tone-ruby { --fg-accent: #ff7070; --fg-accent-soft: rgba(255, 112, 112, 0.4); }
+.fg-tone-emerald { --fg-accent: #7bf0a5; --fg-accent-soft: rgba(123, 240, 165, 0.36); }
+
+/* 1A. Living House & Building Windows (borderless warm light bloom + soft interior flicker) */
+.fg-window-life {
+  width: 44px;
+  height: 54px;
+  border: 0;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 52%, var(--fg-accent-soft) 0%, rgba(255, 206, 118, 0.14) 55%, transparent 78%);
+  mix-blend-mode: screen;
+  animation: fg-win-breathe 5.2s ease-in-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-window-life .fg-win-pane:first-child {
+  inset: 10px 10px 48% 10px;
+  border-radius: 2px;
+  background: radial-gradient(circle, #fff4cc 0%, var(--fg-accent) 52%, transparent 82%);
+  opacity: 0.62;
+  animation: fg-win-flicker 6.8s steps(1, end) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-window-life .fg-win-pane:nth-child(2) {
+  inset: 52% 11px 10px 11px;
+  border-radius: 2px;
+  background: radial-gradient(circle, var(--fg-accent) 0%, transparent 78%);
+  opacity: 0.42;
+}
+.fg-window-life .fg-win-silhouette {
+  left: 14px;
+  bottom: 12px;
+  width: 6px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(255, 240, 198, 0.35);
+  filter: blur(1px);
+  animation: fg-win-shadow-walk 5.6s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+@keyframes fg-win-breathe {
+  0%, 100% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.95); }
+  48% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.08); }
+  76% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes fg-win-flicker {
+  0%, 42%, 46%, 84%, 100% { opacity: 0.64; }
+  43%, 45% { opacity: 0.14; }
+  85%, 94% { opacity: 0.92; }
+}
+@keyframes fg-win-shadow-walk {
+  0%, 25% { transform: translateX(0); opacity: 0.25; }
+  75%, 100% { transform: translateX(10px); opacity: 0.72; }
+}
+
+/* 1B. Storefront Pixel Neon Sign */
+.fg-neon-sign {
+  width: auto;
+  height: auto;
+}
+.fg-neon-sign .fg-neon-frame {
+  position: relative;
+  padding: 2px 7px;
+  border: 2px solid var(--fg-accent);
+  background: rgba(16, 8, 36, 0.72);
+  color: var(--fg-accent);
+  font: 700 10px/1 'Pixelify Sans Variable', monospace;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 12px var(--fg-accent-soft), inset 0 0 8px var(--fg-accent-soft);
+  text-shadow: 0 0 8px var(--fg-accent);
+  animation: fg-neon-buzz 4.6s steps(2, end) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+@keyframes fg-neon-buzz {
+  0%, 18%, 22%, 74%, 100% { opacity: 0.94; filter: brightness(1.08); }
+  19%, 21% { opacity: 0.35; filter: brightness(0.7); }
+  76% { opacity: 0.62; }
+}
+
+/* 1C. Foreground Streetlamps, Park Lanterns, Pier Lanterns & Gas Lamps + Moths */
+.fg-lamp {
+  width: 64px;
+  height: 92px;
+  mix-blend-mode: screen;
+}
+.fg-lamp .fg-lamp-bulb {
+  left: 50%;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff8dc 0%, var(--fg-accent) 48%, transparent 74%);
+  box-shadow: 0 0 16px var(--fg-accent);
+  animation: fg-lamp-pulse 3.2s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-lamp .fg-lamp-cone {
+  left: 50%;
+  top: 12px;
+  width: 58px;
+  height: 76px;
+  transform: translateX(-50%);
+  clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, var(--fg-accent-soft) 0%, rgba(255, 215, 120, 0.08) 65%, transparent 100%);
+  animation: fg-cone-sway 5.2s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-lamp .fg-lamp-moth {
+  left: 50%;
+  top: 16px;
+  width: 3px;
+  height: 3px;
+  background: #fff6d1;
+  box-shadow: 0 0 5px #ffd778;
+}
+.fg-lamp .fg-lamp-moth--a {
+  animation: fg-moth-orbit-a 2.9s ease-in-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-lamp .fg-lamp-moth--b {
+  animation: fg-moth-orbit-b 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--fg-delay, 0s) - 1.1s);
+}
+@keyframes fg-lamp-pulse {
+  0% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.92); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.16); }
+}
+@keyframes fg-cone-sway {
+  0% { transform: translateX(-50%) rotate(-2.5deg); opacity: 0.62; }
+  100% { transform: translateX(-50%) rotate(2.5deg); opacity: 0.92; }
+}
+@keyframes fg-moth-orbit-a {
+  0%, 100% { transform: translate(-10px, 2px); opacity: 0.85; }
+  35% { transform: translate(8px, -6px); opacity: 1; }
+  70% { transform: translate(11px, 8px); opacity: 0.6; }
+}
+@keyframes fg-moth-orbit-b {
+  0%, 100% { transform: translate(9px, 5px); opacity: 0.6; }
+  45% { transform: translate(-9px, -3px); opacity: 1; }
+  80% { transform: translate(-4px, 11px); opacity: 0.8; }
+}
+
+/* 1D. Passing Foreground Vehicles: Curb-Level Headlight Sweeps & Nocturnal Silhouettes */
+.fg-passing-taxi {
+  left: 0 !important;
+  width: 96px;
+  height: 16px;
+  mix-blend-mode: screen;
+  animation: fg-drive-ltr 14s linear infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-passing-taxi .fg-vehicle-body {
+  left: 14px;
+  bottom: 2px;
+  width: 24px;
+  height: 6px;
+  border-radius: 2px 3px 1px 1px;
+  background: linear-gradient(90deg, rgba(255, 198, 92, 0.68), rgba(255, 232, 152, 0.92));
+  box-shadow: 0 0 12px rgba(255, 212, 118, 0.62);
+}
+.fg-passing-taxi .fg-vehicle-beam {
+  left: 36px;
+  bottom: 0;
+  width: 92px;
+  height: 14px;
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 76%);
+  background: linear-gradient(90deg, rgba(255, 236, 166, 0.72), rgba(255, 212, 124, 0.18) 55%, transparent);
+}
+.fg-passing-taxi .fg-vehicle-tail {
+  left: 0;
+  bottom: 3px;
+  width: 14px;
+  height: 4px;
+  background: linear-gradient(270deg, rgba(255, 93, 108, 0.9), transparent);
+  box-shadow: -6px 0 10px rgba(255, 93, 108, 0.65);
+}
+
+.fg-passing-bus {
+  left: 0 !important;
+  width: 112px;
+  height: 18px;
+  mix-blend-mode: screen;
+  animation: fg-drive-rtl 19s linear infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-passing-bus .fg-bus-body {
+  left: 52px;
+  bottom: 2px;
+  width: 38px;
+  height: 11px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 224, 150, 0.78) 0 42%, rgba(232, 74, 92, 0.65) 42% 100%);
+  box-shadow: 0 0 14px rgba(255, 108, 122, 0.55);
+}
+.fg-passing-bus .fg-bus-beam {
+  left: -34px;
+  bottom: 0;
+  width: 88px;
+  height: 15px;
+  clip-path: polygon(100% 42%, 0 0, 0 100%, 100% 78%);
+  background: linear-gradient(270deg, rgba(255, 234, 160, 0.68), rgba(255, 210, 130, 0.16) 55%, transparent);
+}
+
+.fg-passing-bike {
+  left: 0 !important;
+  width: 64px;
+  height: 14px;
+  mix-blend-mode: screen;
+  animation: fg-drive-ltr 16s linear infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-passing-bike .fg-bike-frame {
+  left: 8px;
+  bottom: 2px;
+  width: 14px;
+  height: 5px;
+  border-bottom: 2px dotted rgba(155, 244, 225, 0.85);
+  border-top: 2px solid rgba(255, 212, 124, 0.85);
+}
+.fg-passing-bike .fg-bike-lamp {
+  left: 22px;
+  bottom: 1px;
+  width: 54px;
+  height: 10px;
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 72%);
+  background: linear-gradient(90deg, rgba(155, 244, 225, 0.72), transparent);
+}
+
+.fg-passing-train {
+  left: 0 !important;
+  display: flex !important;
+  gap: 6px;
+  width: 240px;
+  height: 28px;
+  animation: fg-train-rush 10.5s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-passing-train .fg-train-car {
+  position: relative !important;
+  width: 72px;
+  height: 24px;
+  background: linear-gradient(90deg, #1d153c 0 10%, #ffe6a8 10% 28%, #1d153c 28% 38%, #ffe6a8 38% 58%, #1d153c 58% 68%, #ffe6a8 68% 88%, #1d153c 88% 100%);
+  border-top: 3px solid #8de8da;
+  border-bottom: 3px solid #3c2b70;
+  box-shadow: 0 0 18px rgba(141, 232, 218, 0.4);
+  opacity: 0.85;
+}
+
+@keyframes fg-drive-ltr {
+  0%, 14% { transform: translate(-12vw, -50%); opacity: 0; }
+  20%, 82% { opacity: 0.92; }
+  92%, 100% { transform: translate(114vw, -50%); opacity: 0; }
+}
+@keyframes fg-drive-rtl {
+  0%, 12% { transform: translate(112vw, -50%); opacity: 0; }
+  18%, 82% { opacity: 0.9; }
+  94%, 100% { transform: translate(-16vw, -50%); opacity: 0; }
+}
+@keyframes fg-train-rush {
+  0%, 26% { transform: translate(-28vw, -50%); opacity: 0; }
+  32%, 68% { opacity: 0.88; }
+  78%, 100% { transform: translate(122vw, -50%); opacity: 0; }
+}
+
+/* 1E. Rising Steam, Chimney Smoke, Espresso & Bakery Aroma Plumes */
+.fg-plume {
+  width: 32px;
+  height: 64px;
+}
+.fg-plume .fg-puff {
+  left: 50%;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: radial-gradient(circle, rgba(255, 245, 224, 0.65) 0%, rgba(196, 225, 240, 0.2) 60%, transparent 100%);
+  filter: blur(1px);
+  animation: fg-plume-rise 3.6s ease-out infinite;
+}
+.fg-plume .fg-puff--1 { animation-delay: var(--fg-delay, 0s); }
+.fg-plume .fg-puff--2 { animation-delay: calc(var(--fg-delay, 0s) - 1.2s); width: 18px; height: 18px; }
+.fg-plume .fg-puff--3 { animation-delay: calc(var(--fg-delay, 0s) - 2.4s); width: 12px; height: 12px; }
+.fg-chimney-smoke .fg-puff { background: radial-gradient(circle, rgba(208, 198, 238, 0.56), transparent 72%); }
+.fg-aroma-curl .fg-puff,
+.fg-espresso-steam .fg-puff { background: radial-gradient(circle, rgba(255, 232, 184, 0.68), transparent 72%); }
+@keyframes fg-plume-rise {
+  0% { transform: translate(-50%, 6px) scale(0.55); opacity: 0; }
+  25% { transform: translate(-65%, -14px) scale(1); opacity: 0.78; }
+  65% { transform: translate(-30%, -38px) scale(1.4); opacity: 0.42; }
+  100% { transform: translate(-55%, -62px) scale(1.75); opacity: 0; }
+}
+
+/* 1F. Hanging Café & Bakery Pendants + Festive String Lights */
+.fg-hanging-pendant {
+  width: 48px;
+  height: 68px;
+  transform-origin: 50% 0%;
+  animation: fg-pendulum-sway 4.8s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-hanging-pendant .fg-pendant-cord {
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 22px;
+  transform: translateX(-50%);
+  background: rgba(255, 218, 146, 0.55);
+}
+.fg-hanging-pendant .fg-pendant-shade {
+  left: 50%;
+  top: 20px;
+  width: 18px;
+  height: 9px;
+  transform: translateX(-50%);
+  background: #ffd47c;
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+.fg-hanging-pendant .fg-pendant-glow {
+  left: 50%;
+  top: 28px;
+  width: 52px;
+  height: 44px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 214, 122, 0.45), transparent 72%);
+  mix-blend-mode: screen;
+}
+@keyframes fg-pendulum-sway {
+  0% { transform: translate(-50%, -50%) rotate(-4.5deg); }
+  100% { transform: translate(-50%, -50%) rotate(4.5deg); }
+}
+
+.fg-string-lights {
+  width: clamp(180px, 42vw, 480px);
+  height: 26px;
+  border-bottom: 2px solid rgba(255, 212, 124, 0.25);
+  border-radius: 0 0 50% 50%;
+}
+.fg-string-lights .fg-bulb {
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  background: #ffe8a3;
+  box-shadow: 0 0 10px #ffd47c;
+  animation: fg-bulb-twinkle 2.4s ease-in-out infinite alternate;
+}
+.fg-string-lights .fg-bulb:nth-child(1) { left: 8%; animation-delay: -0.2s; }
+.fg-string-lights .fg-bulb:nth-child(2) { left: 24%; bottom: -6px; animation-delay: -0.9s; }
+.fg-string-lights .fg-bulb:nth-child(3) { left: 42%; bottom: -7px; animation-delay: -1.6s; }
+.fg-string-lights .fg-bulb:nth-child(4) { left: 58%; bottom: -7px; animation-delay: -0.5s; }
+.fg-string-lights .fg-bulb:nth-child(5) { left: 76%; bottom: -6px; animation-delay: -1.2s; }
+.fg-string-lights .fg-bulb:nth-child(6) { left: 92%; animation-delay: -2.0s; }
+@keyframes fg-bulb-twinkle {
+  0% { opacity: 0.42; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1.25); }
+}
+
+/* 1G. Jazz Vinyl Sound Pulse + Floating Note */
+.fg-vinyl-pulse {
+  width: 44px;
+  height: 44px;
+}
+.fg-vinyl-pulse .fg-sound-ring {
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--fg-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: fg-ring-expand 2.8s ease-out infinite;
+}
+.fg-vinyl-pulse .fg-sound-ring--2 { animation-delay: -1.4s; }
+.fg-vinyl-pulse .fg-float-note {
+  left: 50%;
+  top: 40%;
+  color: #ffe8a3;
+  font-size: 16px;
+  text-shadow: 0 0 8px var(--fg-accent);
+  animation: fg-note-float 2.8s ease-out infinite;
+}
+@keyframes fg-ring-expand {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+@keyframes fg-note-float {
+  0% { transform: translate(-50%, 0) rotate(-8deg); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(8px, -32px) rotate(12deg); opacity: 0; }
+}
+
+/* 1H. Fountain Water Jet & Concentric Water / Puddle Ripples */
+.fg-fountain-jet {
+  width: 84px;
+  height: 62px;
+  mix-blend-mode: screen;
+}
+.fg-fountain-jet .fg-jet-arc {
+  bottom: 6px;
+  width: 5px;
+  height: 40px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffffff, #aefbf0 35%, var(--fg-accent) 72%, transparent);
+  box-shadow: 0 0 12px #7ef9ec;
+  animation: fg-fountain-shoot 1.05s ease-in-out infinite;
+}
+.fg-fountain-jet .fg-jet-arc--center { left: 50%; transform: translateX(-50%); }
+.fg-fountain-jet .fg-jet-arc--left {
+  left: 41%;
+  height: 32px;
+  transform-origin: bottom center;
+  transform: rotate(-24deg);
+  animation-delay: -0.32s;
+}
+.fg-fountain-jet .fg-jet-arc--right {
+  left: 57%;
+  height: 32px;
+  transform-origin: bottom center;
+  transform: rotate(24deg);
+  animation-delay: -0.66s;
+}
+.fg-fountain-jet .fg-jet-spray {
+  left: 50%;
+  top: 2px;
+  width: 36px;
+  height: 16px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, #ffffff 0%, rgba(164, 250, 240, 0.65) 48%, transparent 100%);
+  animation: fg-spray-pop 0.85s ease-in-out infinite alternate;
+}
+@keyframes fg-fountain-shoot {
+  0%, 100% { opacity: 0.56; transform: scaleY(0.76); }
+  50% { opacity: 1; transform: scaleY(1.18); }
+}
+@keyframes fg-spray-pop {
+  0% { opacity: 0.48; transform: translateX(-50%) scale(0.84); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1.32); }
+}
+
+.fg-ripple {
+  width: 82px;
+  height: 22px;
+  mix-blend-mode: screen;
+}
+.fg-ripple .fg-ripple-ring {
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 7px;
+  border: 2px solid #b5fff5;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(141, 232, 218, 0.7);
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: fg-water-ripple 2.5s ease-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-ripple .fg-ripple-ring--2 {
+  animation-delay: calc(var(--fg-delay, 0s) - 1.25s);
+}
+@keyframes fg-water-ripple {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+/* 1I. Swaying Foliage, Coastal Palms, Falling Leaves & Firefly Cluster */
+.fg-foliage {
+  width: 56px;
+  height: 44px;
+  transform-origin: 50% 100%;
+  animation: fg-breeze-sway 4.4s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-foliage .fg-leaf-cluster {
+  width: 24px;
+  height: 14px;
+  background: radial-gradient(ellipse, rgba(111, 224, 152, 0.34), transparent 72%);
+  border-top: 2px solid rgba(139, 240, 173, 0.45);
+}
+.fg-foliage .fg-leaf-cluster--1 { left: 6px; bottom: 8px; transform: rotate(-14deg); }
+.fg-foliage .fg-leaf-cluster--2 { right: 6px; bottom: 14px; transform: rotate(16deg); }
+.fg-swaying-palm .fg-leaf-cluster { width: 32px; height: 10px; border-top-color: rgba(123, 240, 165, 0.58); }
+@keyframes fg-breeze-sway {
+  0% { transform: translate(-50%, -50%) rotate(-5deg); }
+  100% { transform: translate(-50%, -50%) rotate(5deg); }
+}
+
+.fg-floating-leaves {
+  width: 72px;
+  height: 72px;
+}
+.fg-floating-leaves .fg-leaf {
+  width: 6px;
+  height: 4px;
+  background: #ffd47c;
+  box-shadow: 0 0 6px rgba(255, 212, 124, 0.6);
+  animation: fg-leaf-drift 5.6s ease-in-out infinite;
+}
+.fg-floating-leaves .fg-leaf--1 { left: 10%; animation-delay: var(--fg-delay, 0s); }
+.fg-floating-leaves .fg-leaf--2 { left: 48%; background: #8de8da; animation-delay: calc(var(--fg-delay, 0s) - 1.9s); }
+.fg-floating-leaves .fg-leaf--3 { left: 78%; background: #ff9ec2; animation-delay: calc(var(--fg-delay, 0s) - 3.6s); }
+@keyframes fg-leaf-drift {
+  0% { transform: translate(0, -16px) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.92; }
+  55% { transform: translate(-18px, 26px) rotate(120deg); opacity: 0.85; }
+  100% { transform: translate(12px, 64px) rotate(260deg); opacity: 0; }
+}
+
+.fg-firefly-cluster {
+  width: 68px;
+  height: 48px;
+}
+.fg-firefly-cluster .fg-ff {
+  width: 4px;
+  height: 4px;
+  background: #ffe88f;
+  box-shadow: 0 0 10px #ffd47c;
+  animation: fg-ff-dance 4.2s ease-in-out infinite;
+}
+.fg-firefly-cluster .fg-ff--1 { left: 14%; top: 45%; animation-delay: var(--fg-delay, 0s); }
+.fg-firefly-cluster .fg-ff--2 { left: 52%; top: 20%; animation-delay: calc(var(--fg-delay, 0s) - 1.3s); }
+.fg-firefly-cluster .fg-ff--3 { left: 82%; top: 64%; animation-delay: calc(var(--fg-delay, 0s) - 2.6s); }
+@keyframes fg-ff-dance {
+  0%, 100% { transform: translate(0, 0) scale(0.75); opacity: 0.25; }
+  35% { transform: translate(10px, -12px) scale(1.3); opacity: 1; }
+  70% { transform: translate(-8px, -4px) scale(0.95); opacity: 0.65; }
+}
+
+/* 1J. Storefront / Mural / Showcase Glass Sheen */
+.fg-sheen {
+  width: 54px;
+  height: 36px;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+.fg-sheen .fg-sheen-bar {
+  inset: -10px;
+  width: 14px;
+  background: linear-gradient(90deg, transparent, var(--fg-accent-soft), rgba(255, 255, 255, 0.72), transparent);
+  transform: translateX(-60px) skewX(-22deg);
+  animation: fg-glass-sweep 5.2s ease-in-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-sheen .fg-sheen-star {
+  right: 8px;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  background: #fff7df;
+  box-shadow: 0 0 10px var(--fg-accent);
+  animation: fg-star-ping 5.2s ease-in-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+@keyframes fg-glass-sweep {
+  0%, 62% { transform: translateX(-60px) skewX(-22deg); opacity: 0; }
+  74% { opacity: 0.95; }
+  90%, 100% { transform: translateX(90px) skewX(-22deg); opacity: 0; }
+}
+@keyframes fg-star-ping {
+  0%, 72%, 100% { transform: scale(0.3); opacity: 0; }
+  82% { transform: scale(1.35); opacity: 1; }
+}
+
+/* 1K. Beacons (Subway Signal, Radio Tower, London Phone Booth) & Fluorescent Tubes */
+.fg-beacon {
+  width: 28px;
+  height: 28px;
+}
+.fg-beacon .fg-beacon-core {
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  background: var(--fg-accent);
+  box-shadow: 0 0 10px var(--fg-accent);
+  animation: fg-beacon-blink 2.2s steps(2, end) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-beacon .fg-beacon-halo {
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--fg-accent-soft), transparent 70%);
+  mix-blend-mode: screen;
+  animation: fg-beacon-halo 2.2s ease-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-phone-beacon .fg-beacon-halo { width: 42px; height: 56px; border-radius: 4px; }
+@keyframes fg-beacon-blink {
+  0%, 45% { opacity: 0.35; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes fg-beacon-halo {
+  0% { transform: translate(-50%, -50%) scale(0.65); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.15; }
+}
+
+.fg-fluorescent-tube {
+  width: 72px;
+  height: 8px;
+  mix-blend-mode: screen;
+}
+.fg-fluorescent-tube .fg-tube-bar {
+  inset: 2px 0;
+  background: #dffefb;
+  box-shadow: 0 0 14px rgba(141, 232, 218, 0.78);
+  animation: fg-tube-flicker 6.4s steps(1, end) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+@keyframes fg-tube-flicker {
+  0%, 46%, 50%, 82%, 100% { opacity: 0.86; }
+  47%, 49% { opacity: 0.22; }
+  83% { opacity: 0.45; }
+}
+
+.fg-departure-board .fg-board-dots {
+  position: relative;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 212, 124, 0.55);
+  background: rgba(10, 6, 24, 0.78);
+  color: #ffd778;
+  font: 700 9px/1 'Pixelify Sans Variable', monospace;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 10px rgba(255, 212, 124, 0.28);
+  animation: fg-board-blink 2.6s steps(2, end) infinite;
+}
+@keyframes fg-board-blink {
+  0%, 60% { opacity: 0.92; }
+  80% { opacity: 0.52; }
+}
+
+.fg-rail-spark {
+  width: 24px;
+  height: 18px;
+}
+.fg-rail-spark .fg-spark-flash {
+  left: 50%;
+  bottom: 0;
+  width: 12px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: #b5fff5;
+  box-shadow: 0 0 12px #78fff0;
+  animation: fg-rail-zap 4.8s steps(2, end) infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-rail-spark .fg-spark-dot {
+  left: 50%;
+  bottom: 2px;
+  width: 3px;
+  height: 3px;
+  background: #fff4b8;
+  animation: fg-rail-pop 4.8s ease-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-rail-spark .fg-spark-dot--b { animation-name: fg-rail-pop-b; }
+@keyframes fg-rail-zap {
+  0%, 78%, 86%, 100% { opacity: 0; }
+  80%, 84% { opacity: 1; }
+}
+@keyframes fg-rail-pop {
+  0%, 78% { transform: translate(0, 0); opacity: 0; }
+  82% { opacity: 1; }
+  94%, 100% { transform: translate(-12px, -16px); opacity: 0; }
+}
+@keyframes fg-rail-pop-b {
+  0%, 78% { transform: translate(0, 0); opacity: 0; }
+  82% { opacity: 1; }
+  94%, 100% { transform: translate(14px, -14px); opacity: 0; }
+}
+
+/* 1L. Swinging Signs, Awnings, Museum Banners & Rooftop Flags (blended light/wind highlights) */
+.fg-swing {
+  width: 34px;
+  height: 28px;
+  transform-origin: 50% 0%;
+  mix-blend-mode: screen;
+  animation: fg-sign-swing 3.9s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-swing .fg-swing-body {
+  inset: 2px 3px;
+  border: 0;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 45%, var(--fg-accent-soft) 0%, rgba(255, 224, 150, 0.14) 55%, transparent 80%);
+  box-shadow: inset 0 2px 0 rgba(255, 240, 196, 0.55);
+}
+.fg-awning-sway { width: 56px; height: 16px; }
+.fg-awning-sway .fg-swing-body {
+  background: repeating-linear-gradient(90deg, rgba(255, 166, 218, 0.34) 0 6px, rgba(255, 244, 218, 0.24) 6px 12px);
+  box-shadow: none;
+}
+.fg-banner-sway { width: 16px; height: 42px; }
+.fg-banner-sway .fg-swing-body {
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+  background: linear-gradient(180deg, rgba(255, 110, 130, 0.52), rgba(255, 198, 128, 0.22));
+  box-shadow: none;
+}
+.fg-flag-wave { width: 28px; height: 14px; transform-origin: 0% 50%; animation-name: fg-flag-flutter; }
+.fg-flag-wave .fg-swing-body {
+  clip-path: polygon(0 0, 100% 22%, 82% 52%, 100% 84%, 0 100%);
+  background: linear-gradient(90deg, var(--fg-accent), rgba(255, 232, 168, 0.45));
+  box-shadow: none;
+}
+@keyframes fg-sign-swing {
+  0% { transform: translate(-50%, -50%) rotate(-4.5deg); opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) rotate(4.5deg); opacity: 1; }
+}
+@keyframes fg-flag-flutter {
+  0% { transform: translate(-50%, -50%) skewY(-6deg) scaleX(0.92); }
+  100% { transform: translate(-50%, -50%) skewY(6deg) scaleX(1.06); }
+}
+
+/* 1M. Museum Chandelier, Pendulum Clock, Sweeping Beams, Sunbeam Dust */
+.fg-chandelier-twinkle {
+  width: 46px;
+  height: 24px;
+}
+.fg-chandelier-twinkle .fg-crystal {
+  width: 5px;
+  height: 5px;
+  background: #fff3c2;
+  box-shadow: 0 0 12px #ffd778;
+  animation: fg-bulb-twinkle 2.1s ease-in-out infinite alternate;
+}
+.fg-chandelier-twinkle .fg-crystal--1 { left: 14%; top: 55%; animation-delay: var(--fg-delay, 0s); }
+.fg-chandelier-twinkle .fg-crystal--2 { left: 50%; top: 20%; animation-delay: calc(var(--fg-delay, 0s) - 0.7s); }
+.fg-chandelier-twinkle .fg-crystal--3 { left: 82%; top: 55%; animation-delay: calc(var(--fg-delay, 0s) - 1.4s); }
+
+.fg-clock-pendulum {
+  width: 26px;
+  height: 44px;
+}
+.fg-clock-pendulum .fg-clock-face {
+  left: 50%;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  transform: translateX(-50%);
+  border: 2px solid #ffd47c;
+  border-radius: 50%;
+  background: rgba(16, 10, 38, 0.75);
+  box-shadow: 0 0 12px rgba(255, 212, 124, 0.45);
+}
+.fg-clock-pendulum .fg-clock-hand {
+  left: 50%;
+  top: 10px;
+  width: 2px;
+  height: 7px;
+  transform-origin: 50% 0%;
+  background: #fff4cc;
+  animation: fg-clock-spin 12s linear infinite;
+}
+.fg-clock-pendulum .fg-clock-bob {
+  left: 50%;
+  top: 20px;
+  width: 4px;
+  height: 18px;
+  transform-origin: 50% 0%;
+  border-bottom: 5px solid #ffd47c;
+  background: rgba(255, 212, 124, 0.55);
+  animation: fg-pendulum-tick 1.8s ease-in-out infinite alternate;
+}
+@keyframes fg-clock-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes fg-pendulum-tick {
+  0% { transform: translateX(-50%) rotate(-18deg); }
+  100% { transform: translateX(-50%) rotate(18deg); }
+}
+
+.fg-beam {
+  width: 84px;
+  height: 120px;
+  transform-origin: 50% 0%;
+  mix-blend-mode: screen;
+  animation: fg-beam-sweep 6.8s ease-in-out infinite alternate;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-beam .fg-beam-cone {
+  inset: 0;
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, var(--fg-accent-soft) 0%, transparent 92%);
+}
+.fg-lighthouse-beam {
+  width: 140px;
+  height: 44px;
+  transform-origin: 100% 50%;
+  animation-name: fg-lighthouse-sweep;
+}
+.fg-lighthouse-beam .fg-beam-cone {
+  clip-path: polygon(100% 42%, 100% 58%, 0 100%, 0 0);
+  background: linear-gradient(270deg, rgba(255, 234, 158, 0.58), transparent 90%);
+}
+@keyframes fg-beam-sweep {
+  0% { transform: translate(-50%, -50%) rotate(-14deg); opacity: 0.35; }
+  50% { opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) rotate(14deg); opacity: 0.35; }
+}
+@keyframes fg-lighthouse-sweep {
+  0% { transform: translate(-80%, -50%) rotate(-10deg); opacity: 0.25; }
+  50% { opacity: 0.85; }
+  100% { transform: translate(-80%, -50%) rotate(10deg); opacity: 0.25; }
+}
+
+.fg-sunbeam-dust {
+  width: 90px;
+  height: 76px;
+}
+.fg-sunbeam-dust .fg-dust {
+  width: 3px;
+  height: 3px;
+  background: #ffe8a6;
+  box-shadow: 0 0 6px #ffd47c;
+  animation: fg-dust-float 5.2s ease-in-out infinite;
+}
+.fg-sunbeam-dust .fg-dust--1 { left: 15%; top: 20%; animation-delay: -0.4s; }
+.fg-sunbeam-dust .fg-dust--2 { left: 42%; top: 55%; animation-delay: -1.6s; }
+.fg-sunbeam-dust .fg-dust--3 { left: 68%; top: 30%; animation-delay: -2.8s; }
+.fg-sunbeam-dust .fg-dust--4 { left: 84%; top: 68%; animation-delay: -3.9s; }
+@keyframes fg-dust-float {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  50% { transform: translate(8px, -16px); opacity: 0.92; }
+}
+
+/* 1N. Bay Bobbing Boat, Ocean Waves & Bakery Oven Glow */
+.fg-bobbing-boat {
+  left: 0 !important;
+  width: 44px;
+  height: 28px;
+  animation: fg-boat-sail 24s linear infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-bobbing-boat .fg-boat-sail {
+  left: 16px;
+  top: 2px;
+  width: 14px;
+  height: 15px;
+  clip-path: polygon(0 100%, 40% 0, 100% 100%);
+  background: #fff3d6;
+  box-shadow: 0 0 8px rgba(255, 224, 150, 0.55);
+  animation: fg-boat-bob 2.2s ease-in-out infinite alternate;
+}
+.fg-bobbing-boat .fg-boat-hull {
+  left: 10px;
+  bottom: 4px;
+  width: 24px;
+  height: 6px;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  background: #ffd47c;
+  animation: fg-boat-bob 2.2s ease-in-out infinite alternate;
+}
+.fg-bobbing-boat .fg-boat-wake {
+  left: 0;
+  bottom: 2px;
+  width: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(141, 232, 218, 0.72));
+}
+@keyframes fg-boat-sail {
+  0%, 10% { transform: translate(-10vw, -50%); opacity: 0; }
+  16%, 84% { opacity: 0.92; }
+  95%, 100% { transform: translate(110vw, -50%); opacity: 0; }
+}
+@keyframes fg-boat-bob {
+  0% { transform: translateY(0) rotate(-3deg); }
+  100% { transform: translateY(-3px) rotate(3deg); }
+}
+
+.fg-ocean-waves {
+  width: 72px;
+  height: 16px;
+}
+.fg-ocean-waves .fg-wave-crest {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(155, 244, 225, 0.72), transparent);
+  animation: fg-wave-glide 3.4s ease-in-out infinite;
+  animation-delay: var(--fg-delay, 0s);
+}
+.fg-ocean-waves .fg-wave-crest--1 { left: 4px; top: 2px; width: 48px; }
+.fg-ocean-waves .fg-wave-crest--2 { left: 20px; top: 10px; width: 44px; animation-delay: calc(var(--fg-delay, 0s) - 1.7s); }
+@keyframes fg-wave-glide {
+  0%, 100% { transform: translateX(-8px); opacity: 0.3; }
+  50% { transform: translateX(10px); opacity: 0.9; }
+}
+
+.fg-oven-glow {
+  width: 64px;
+  height: 46px;
+  mix-blend-mode: screen;
+}
+.fg-oven-glow .fg-oven-ember {
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 10px 10px 2px 2px;
+  background: radial-gradient(circle, #ffe49e 0%, #ff8a48 60%, transparent 100%);
+  animation: fg-oven-pulse 2.6s ease-in-out infinite alternate;
+}
+.fg-oven-glow .fg-oven-halo {
+  inset: -12px;
+  background: radial-gradient(circle, rgba(255, 166, 82, 0.45), transparent 70%);
+  animation: fg-oven-pulse 2.6s ease-in-out infinite alternate;
+}
+@keyframes fg-oven-pulse {
+  0% { opacity: 0.48; transform: scale(0.92); }
+  100% { opacity: 0.96; transform: scale(1.12); }
+}
+
+/* --------------------------------------------------------------------------
+   2. Juicy 16-Bit Pixel-Art Button Hover & Active Animations (App-Wide)
+   -------------------------------------------------------------------------- */
+
+/* Primary & Secondary Story Mode Buttons + Apuntes Buttons */
+.course-v2 :is(.course-primary, .course-secondary, .course-back, .course-demo-launch),
+.app-shell :is(.primary-button, .secondary-button, .quest-primary, .back-button, .language-toggle, .filter-row button) {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 170ms ease,
+    border-color 170ms ease,
+    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms ease,
+    filter 170ms ease;
+}
+
+/* Diagonal pixel sheen sweep on hover */
+.course-v2 :is(.course-primary, .course-secondary, .course-back, .course-demo-launch)::after,
+.app-shell :is(.primary-button, .secondary-button, .quest-primary, .back-button)::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -45%;
+  width: 34%;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(0) skewX(-22deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.course-v2 :is(.course-primary, .course-secondary, .course-back, .course-demo-launch):not(:disabled):hover::after,
+.app-shell :is(.primary-button, .secondary-button, .quest-primary, .back-button):not(:disabled):hover::after {
+  opacity: 1;
+  animation: btn-pixel-sheen 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes btn-pixel-sheen {
+  0% { transform: translateX(0) skewX(-22deg); opacity: 0.1; }
+  35% { opacity: 0.92; }
+  100% { transform: translateX(460%) skewX(-22deg); opacity: 0; }
+}
+
+/* Primary gold CTA arcade lift + glow */
+.course-v2 .course-primary:not(:disabled):hover {
+  transform: translateY(-3px) scale(1.015);
+  background: #ffe18f;
+  border-color: #fff8dc;
+  color: #1c0f2b !important;
+  box-shadow: 0 6px 0 #9f4664, 0 0 18px rgba(255, 212, 124, 0.42);
+}
+
+.course-v2 .course-primary:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 1px 0 #9f4664;
+}
+
+/* Secondary & back button crisp aqua/gold illumination */
+.course-v2 :is(.course-secondary, .course-back):not(:disabled):hover {
+  transform: translateY(-2px);
+  background: #332262;
+  border-color: #ffd47c;
+  color: #fff8e6 !important;
+  box-shadow: 0 4px 0 #09051a, 0 0 14px rgba(141, 224, 211, 0.28);
+}
+
+.course-v2 :is(.course-secondary, .course-back):not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #09051a;
+}
+
+/* Arrow nudge inside buttons with trailing <span>→</span> */
+.course-v2 :is(.course-primary, .course-secondary) > span[aria-hidden='true'] {
+  display: inline-block;
+  transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.course-v2 :is(.course-primary, .course-secondary):not(:disabled):hover > span[aria-hidden='true'] {
+  transform: translateX(4px);
+}
+
+/* Top bar navigation links (Story Mode HUD & Apuntes) */
+.course-v2 .course-hud button,
+.app-shell .site-header.game-hud nav button {
+  position: relative;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, text-shadow 160ms ease;
+}
+
+.course-v2 .course-hud button:not(:disabled):hover,
+.app-shell .site-header.game-hud nav button:not(:disabled):hover {
+  transform: translateY(-2px);
+  color: #ffd47c;
+  text-shadow: 0 0 10px rgba(255, 212, 124, 0.45);
+}
+
+.course-v2 .course-hud button:not(:disabled):active,
+.app-shell .site-header.game-hud nav button:not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Stage Trail Dots, Step Arrows & Overworld Markers */
+.course-trail-dot,
+.course-trail-step {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.course-trail-dot:not(:disabled):hover,
+.course-trail-step:not(:disabled):hover {
+  transform: translateY(-3px) scale(1.08);
+  border-color: #ffd47c;
+  box-shadow: 0 4px 0 #09051a, 0 0 12px rgba(255, 212, 124, 0.35);
+}
+
+/* Interactive Landmark Pins on Stage Map */
+.course-pin:not(:disabled):hover {
+  filter: drop-shadow(0 0 12px rgba(255, 212, 124, 0.65));
+}
+.course-pin:not(:disabled):hover .course-stop-icon {
+  transform: scale(1.12);
+}
+.course-stop-icon {
+  transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Practice & Quiz Answer Option Cards */
+.course-v2 .course-choice,
+.app-shell .answer-stack button,
+.app-shell .word-bank button {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.course-v2 .course-choice:not(:disabled):hover,
+.app-shell .answer-stack button:not(:disabled):hover,
+.app-shell .word-bank button:not(:disabled):hover {
+  transform: translateY(-2px) translateX(2px);
+  box-shadow: 0 4px 0 rgba(7, 3, 20, 0.8), 0 0 12px rgba(255, 212, 124, 0.22);
+}
+
+/* Apuntes Primary / Back / Cards hover juice */
+.app-shell .primary-button:not(:disabled):hover,
+.app-shell .quest-primary:not(:disabled):hover {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 4px 6px 0 #070314, 0 0 16px rgba(255, 212, 124, 0.38);
+}
+
+.app-shell .topic-card {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+.app-shell .topic-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 rgba(5, 2, 16, 0.84), 0 0 16px rgba(255, 212, 124, 0.2);
+}
+.app-shell .topic-card:hover .card-arrow {
+  transform: translateX(4px);
+}
+.app-shell .topic-card .card-arrow {
+  transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Accessibility: honor prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .course-fg-layer *,
+  .course-v2 button::after,
+  .app-shell button::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
