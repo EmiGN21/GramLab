@@ -461,9 +461,9 @@ export const homeworkBasicPart2: Partial<Record<LessonStopId, LessonHomework>> =
       'El Profe Miguel pide escribir al menos 3 oraciones con cada columna de la tabla (personal, objeto, adjetivo posesivo, pronombre posesivo y reflexivo). Practica aquí una oración de ejemplo por cada columna y completa tus 15 en la libreta.',
     videoTip: 'Sujeto (I/she) · Objeto (me/her) · Adj. posesivo (my/her + sustantivo) · Pron. posesivo (mine/hers) · Reflexivo (myself/herself).',
     auditNote:
-      'Nota: en la tabla original del video hay tarjetas de YouTube tapando celdas superiores y aparece «your» en la columna de pronombre posesivo para you singular; la forma estándar es «yours».',
+      'Nota: captura limpia sin tarjetas de YouTube; el avatar pequeño del canal cubre parcialmente el cierre de «themselves» en la última celda, y la tabla original escribe «your» en pronombre posesivo para you singular (la forma estándar es «yours»).',
     slideImages: [
-      { src: '/assets/aistudio/clase-53-45m00s_b4f53c7d.png', caption: 'Tabla de 5 columnas · Min 45:00' },
+      { src: '/assets/aistudio/clase-53-tabla-limpia_b7dcb350.png', caption: 'Tabla de 5 columnas (captura limpia) · Min 45:00' },
     ],
     referenceList: [
       { label: '1. Sujeto', detail: 'I · you · he · she · it · we · they' },
@@ -911,7 +911,10 @@ export const homeworkBasicPart2: Partial<Record<LessonStopId, LessonHomework>> =
       'Traduce al inglés las 6 frases con demostrativos documentadas en la revisión de la Clase #70 (this = este/esta, that = ese/esa, these = estos/estas, those = esos/esas).',
     videoTip: 'Cerca: this (singular) / these (plural) · Lejos: that (singular) / those (plural) · demasiado = too.',
     auditNote:
-      'Aviso de captura: la imagen «clase-69-revision-en-70-07m38s.png» salió en blanco; los 6 enunciados se tomaron del resumen de revisión de la Clase #70 y conviene recapturar la diapositiva para confirmar la redacción exacta palabra por palabra.',
+      'La diapositiva adjunta proviene de la revisión al inicio de la Clase #70 y ya muestra las 6 respuestas en inglés del Profe Miguel: intenta resolverlas primero antes de abrir la captura.',
+    slideImages: [
+      { src: '/assets/aistudio/clase-69-demostrativos_ab68fe0f.png', caption: 'Revisión con respuestas en inglés · Clase #70 (Min 07:38)' },
+    ],
     tasks: [
       {
         id: 'hw-c69-1',
@@ -961,17 +964,17 @@ export const homeworkBasicPart2: Partial<Record<LessonStopId, LessonHomework>> =
       {
         id: 'hw-c69-6',
         promptEs: '6. Ese vestido es impecable.',
-        hint: 'That dress is spotless / impeccable / flawless',
-        placeholder: 'Ej: That dress is impeccable',
+        hint: 'That dress is flawless (también se acepta impeccable / spotless)',
+        placeholder: 'Ej: That dress is flawless',
         acceptedAnswers: [
+          'That dress is flawless',
           'That dress is impeccable',
           'That dress is spotless',
-          'That dress is flawless',
           'That dress is neat',
           'That dress is clean',
         ],
-        modelAnswer: 'That dress is impeccable. (o: spotless / flawless)',
-        explanation: '«Ese vestido» = That dress.',
+        modelAnswer: 'That dress is flawless.',
+        explanation: '«Ese vestido» = That dress · «impecable» = flawless (respuesta oficial de Miguel en la revisión).',
       },
     ],
   },

@@ -169,9 +169,8 @@ export const homeworkBasicPart1: Partial<Record<LessonStopId, LessonHomework>> =
     instructions:
       'Conjuga los 5 verbos del video (eat, work, sleep, sing, read) con los pronombres I, she, he, we y they en presente simple y presente continuo. Practica los pares clave aquí y completa la tabla entera en tu libreta.',
     videoTip: 'Recuerda agregar -s en presente simple con he / she (she eats, he works). En presente continuo usa am / is / are + -ing.',
-    auditNote: 'La parte superior de la captura quedó recortada («1. Eat» y «1. I» se confirmaron con el audio del video).',
     slideImages: [
-      { src: '/assets/aistudio/clase-06-31m58s_0799e395.png', caption: 'Lista de verbos y pronombres · Min 31:58' },
+      { src: '/assets/aistudio/clase-06-completa_dba27c1a.png', caption: 'Diapositiva completa · Min 31:58' },
     ],
     referenceList: [
       { label: 'Verbos (5)', detail: '1. Eat · 2. Work · 3. Sleep · 4. Sing · 5. Read' },
@@ -236,14 +235,13 @@ export const homeworkBasicPart1: Partial<Record<LessonStopId, LessonHomework>> =
     instructions:
       'Traduce la presentación personal y las 5 frases de edad exactas del final del video. Recuerda que en inglés la edad se dice con «to be» (am / is / are), nunca con «have».',
     videoTip: 'Estructura: [Persona] is [edad] years old.',
-    auditNote: 'La primera línea (tu nombre y edad) quedó recortada en la captura, pero se confirmó con el audio de Miguel.',
     slideImages: [
-      { src: '/assets/aistudio/clase-07-18m03s_6521dba4.png', caption: 'Frases de edad · Min 18:03' },
+      { src: '/assets/aistudio/clase-07-completa_93160f16.png', caption: 'Diapositiva completa · Min 18:03' },
     ],
     tasks: [
       {
         id: 'hw-c7-0',
-        promptEs: '0. Tu presentación personal: di tu nombre y tu edad en inglés',
+        promptEs: '0. Soy _____ y tengo _____ de edad. (Tu presentación personal)',
         hint: 'Ejemplo: I am [tu nombre] and I am [tu edad] years old',
         placeholder: "Ej: I'm Ana and I'm 25 years old",
         verificationMode: 'keyword',
@@ -2083,9 +2081,10 @@ export const homeworkBasicPart1: Partial<Record<LessonStopId, LessonHomework>> =
       'Traduce al español los 4 ejercicios completos de repaso que deja el Profe Miguel al final de la clase (el último texto está dividido en dos partes para facilitar la revisión).',
     videoTip: 'used to = solía · has got / I’ve got = tiene / tengo · even when = incluso cuando.',
     auditNote:
-      'Notas de revisión: (1) la diapositiva 1 escribe «did you used to» (la forma estándar es «did you use to»); (2) la frase #2 («I used to live with my mother, I love her.») se integró desde el registro oficial del audio (falta solo su captura).',
+      'Nota gramatical: la diapositiva 1 escribe «did you used to» (la forma estándar en inglés es «did you use to»).',
     slideImages: [
       { src: '/assets/aistudio/clase-35-1-60m10s_782556e4.png', caption: 'Ejercicio 1 · Min 60:10' },
+      { src: '/assets/aistudio/clase-35-madre_d9795db6.png', caption: 'Ejercicio 2 · I used to live with my mother' },
       { src: '/assets/aistudio/clase-35-2-60m24s_a620f109.png', caption: 'Ejercicio 3 · Min 60:24' },
       { src: '/assets/aistudio/clase-35-4-60m45s_99ac7cad.png', caption: 'Bloque final completo · Min 60:45' },
     ],

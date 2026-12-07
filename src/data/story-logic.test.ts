@@ -500,6 +500,7 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
 
     const c35 = getHomeworkForLesson('class-35')!
     assert.equal(c35.tasks.length, 5)
+    assert.equal(c35.slideImages?.length, 4)
     assert.ok(c35.videoMomentUrl?.includes('youtube.com/watch'))
     const eval35 = evaluateHomeworkSubmission(c35, [
       '¿Qué solías hacer antes de venir a mi casa?',
@@ -509,6 +510,32 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
       'Tengo una pregunta para ti: ¿Tienes una hermana o un hermano? Sara, mi hermana mayor no tiene auto, pero yo sí. Bueno, que tengas un buen día.',
     ])
     assert.equal(eval35.perfect, true)
+
+    // Newly recaptured slides for Clases 6, 7, 53, and 69
+    const c6 = getHomeworkForLesson('class-6')!
+    assert.equal(c6.auditNote, undefined)
+    assert.ok(c6.slideImages?.[0]?.src.includes('clase-06-completa'))
+
+    const c7 = getHomeworkForLesson('class-7')!
+    assert.equal(c7.auditNote, undefined)
+    assert.ok(c7.slideImages?.[0]?.src.includes('clase-07-completa'))
+    assert.ok(c7.tasks[0].promptEs.includes('Soy _____ y tengo _____ de edad.'))
+
+    const c53 = getHomeworkForLesson('class-53')!
+    assert.ok(c53.slideImages?.[0]?.src.includes('clase-53-tabla-limpia'))
+
+    const c69 = getHomeworkForLesson('class-69')!
+    assert.ok(c69.slideImages?.[0]?.src.includes('clase-69-demostrativos'))
+    assert.equal(c69.tasks[5].modelAnswer, 'That dress is flawless.')
+    const eval69 = evaluateHomeworkSubmission(c69, [
+      'This chair is big.',
+      'That girl is my sister.',
+      'These shoes are too big.',
+      'Those books are red.',
+      'This coat is too expensive.',
+      'That dress is flawless.',
+    ])
+    assert.equal(eval69.perfect, true)
   })
 
   it('builds a valid Profesor Miguel demo tour and reversible showcase profile with homework and diploma unlocked', () => {
