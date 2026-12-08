@@ -1,4 +1,5 @@
-import { DEMO_STEPS } from '../data/demo-showcase'
+import { useEffect, useState } from 'react'
+import { buildDemoShareUrl, DEMO_STEPS } from '../data/demo-showcase'
 
 type DemoShowcaseBarProps = {
   active: boolean
@@ -17,11 +18,42 @@ export function DemoShowcaseBar({
   onToggleDemoProfile,
   onClose,
 }: DemoShowcaseBarProps) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2400)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
   if (!active) return null
 
   const step = DEMO_STEPS[stepIndex] ?? DEMO_STEPS[0]
   const canPrev = stepIndex > 0
   const canNext = stepIndex < DEMO_STEPS.length - 1
+
+  async function handleCopyDemoLink() {
+    const shareUrl = buildDemoShareUrl(window.location.origin, window.location.pathname)
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setCopied(true)
+    } catch {
+      try {
+        const temp = document.createElement('textarea')
+        temp.value = shareUrl
+        temp.setAttribute('readonly', 'true')
+        temp.style.position = 'fixed'
+        temp.style.opacity = '0'
+        document.body.appendChild(temp)
+        temp.select()
+        document.execCommand('copy')
+        document.body.removeChild(temp)
+        setCopied(true)
+      } catch {
+        setCopied(false)
+      }
+    }
+  }
 
   return (
     <aside className="demo-dock" aria-label="Recorrido Demo para el Profesor Miguel">
@@ -34,6 +66,15 @@ export function DemoShowcaseBar({
           <p className="demo-dock-pitch">{step.pitch}</p>
         </div>
         <div className="demo-dock-controls">
+          <button
+            type="button"
+            className="demo-dock-btn demo-dock-btn--share"
+            onClick={handleCopyDemoLink}
+            aria-label="Copiar enlace directo de la demo"
+            title="Copia el enlace con ?demo=1 para enviárselo al Prof. Miguel"
+          >
+            {copied ? '✓ Link ?demo=1 copiado' : '🔗 Copiar link demo'}
+          </button>
           <button
             type="button"
             className="demo-dock-btn demo-dock-btn--profile"

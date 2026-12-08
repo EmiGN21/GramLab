@@ -71,7 +71,7 @@
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
-.app-shell > * {
+.app-shell > :not(.demo-dock) {
   position: relative;
   z-index: 1;
 }

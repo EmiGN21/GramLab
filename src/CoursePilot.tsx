@@ -25,10 +25,13 @@ import { LessonEncounter, PracticeEncounter } from './components/StoryEncounter'
 import { TravelerPackModal } from './components/TravelerPackModal'
 import { GraduationModal } from './components/GraduationModal'
 import { MiguelCoach } from './components/MiguelCoach'
-import { DemoShowcaseBar } from './components/DemoShowcaseBar'
-import { createDemoProfileProgress, DEMO_STEPS } from './data/demo-showcase'
 
 type CourseScene = 'avatars' | 'city' | 'atlas' | 'world'
+
+export type DemoModalRequest = {
+  kind: 'pack' | 'diploma' | 'none'
+  seq: number
+}
 
 type CoursePilotProps = {
   stop?: CourseStop
@@ -40,6 +43,10 @@ type CoursePilotProps = {
   go: (route: string) => void
   storageWarning?: string
   exportProgress: () => void
+  demoActive: boolean
+  demoModalRequest: DemoModalRequest | null
+  onClearDemoModal: () => void
+  onStartDemo: (startIndex?: number) => void
 }
 
 const stageRoute = (stageId: StageId) => `#/course/stage/${stageId}`
@@ -171,22 +178,16 @@ export function CoursePilot({
   go,
   storageWarning,
   exportProgress,
+  demoActive,
+  demoModalRequest,
+  onClearDemoModal,
+  onStartDemo,
 }: CoursePilotProps) {
   const [sound, setSound] = useState(readSoundPreference)
   const [videoMuted, setVideoMuted] = useState(readVideoMutedPreference)
   const [packOpen, setPackOpen] = useState(false)
   const [diplomaOpen, setDiplomaOpen] = useState(false)
   const [diplomaCelebration, setDiplomaCelebration] = useState<string | undefined>(undefined)
-  const [demoActive, setDemoActive] = useState(() => {
-    try {
-      return new URLSearchParams(window.location.search).get('demo') === '1'
-    } catch {
-      return false
-    }
-  })
-  const [demoStepIndex, setDemoStepIndex] = useState(0)
-  const [demoProfileLoaded, setDemoProfileLoaded] = useState(false)
-  const savedProgressBeforeDemo = useRef<CourseProgress | null>(null)
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDialogElement>(null)
   const pendingMistakeCount = getPendingMistakes(progress).length
@@ -258,14 +259,37 @@ export function CoursePilot({
     }
   }, [resolvedStageId, screen, updateCourse])
 
+  const routeKey = `${screen}:${stop ?? ''}:${resolvedStageId}:${activeCityId}`
+  const prevRouteKeyRef = useRef(routeKey)
+
   useEffect(() => {
-    setPackOpen(false)
-    setDiplomaOpen(false)
+    if (prevRouteKeyRef.current !== routeKey) {
+      prevRouteKeyRef.current = routeKey
+      setPackOpen(false)
+      setDiplomaOpen(false)
+    }
     const heading = root.current?.querySelector('h1')
     if (!heading || (screen === 'practice' && root.current?.contains(document.activeElement))) return
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
-  }, [screen, stop, resolvedStageId, activeCityId])
+  }, [routeKey, screen])
+
+  useEffect(() => {
+    if (!demoModalRequest) return
+    if (demoModalRequest.kind === 'pack') {
+      setDiplomaOpen(false)
+      setPackOpen(true)
+      return
+    }
+    if (demoModalRequest.kind === 'diploma') {
+      setPackOpen(false)
+      setDiplomaCelebration('Vista previa de Graduación · Demo Prof. Miguel')
+      setDiplomaOpen(true)
+      return
+    }
+    setPackOpen(false)
+    setDiplomaOpen(false)
+  }, [demoModalRequest])
 
   function toggleSound() {
     const next = !sound
@@ -294,50 +318,9 @@ export function CoursePilot({
     go(route)
   }
 
-  function applyDemoStep(index: number) {
-    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, index))
-    const step = DEMO_STEPS[clamped]
-    setDemoStepIndex(clamped)
-    if (step.action === 'open-pack') {
-      setDiplomaOpen(false)
-      setPackOpen(true)
-      return
-    }
-    if (step.action === 'open-diploma') {
-      setPackOpen(false)
-      setDiplomaCelebration('Vista previa de Graduación · Demo Prof. Miguel')
-      setDiplomaOpen(true)
-      return
-    }
-    setPackOpen(false)
-    setDiplomaOpen(false)
-    if (step.route) {
-      if (step.route !== '#/') {
-        updateCourse((current) => (current.started ? current : { ...current, started: true }))
-      }
-      go(step.route)
-    }
-  }
-
   function startDemoTour() {
     menu.current?.close()
-    setDemoActive(true)
-    // Start straight on Step 2 (Class 01 + Homework) if already on Welcome so Miguel sees the wow factor immediately, or Step 1 from other screens
-    applyDemoStep(screen === 'welcome' ? 1 : 0)
-  }
-
-  function toggleDemoProfile() {
-    if (demoProfileLoaded) {
-      const original = savedProgressBeforeDemo.current
-      if (original) {
-        updateCourse(() => original)
-      }
-      setDemoProfileLoaded(false)
-      return
-    }
-    savedProgressBeforeDemo.current = progress
-    updateCourse(() => createDemoProfileProgress())
-    setDemoProfileLoaded(true)
+    onStartDemo(0)
   }
 
   const encounterProps = {
@@ -527,12 +510,19 @@ export function CoursePilot({
         open={packOpen}
         progress={progress}
         sound={sound}
-        onClose={() => setPackOpen(false)}
+        onClose={() => {
+          setPackOpen(false)
+          onClearDemoModal()
+        }}
         onOpenAudioLesson={(audioStopId) => {
+          onClearDemoModal()
           updateCourse((current) => ({ ...current, started: true }))
           go(stopRoute(audioStopId))
         }}
-        onOpenTopicRoute={(route) => go(route)}
+        onOpenTopicRoute={(route) => {
+          onClearDemoModal()
+          go(route)
+        }}
         onResolveMistake={(questionId) =>
           updateCourse((current) => resolveMistake(current, questionId))
         }
@@ -549,6 +539,7 @@ export function CoursePilot({
         onClose={() => {
           setDiplomaOpen(false)
           setDiplomaCelebration(undefined)
+          onClearDemoModal()
         }}
         onUpdateStudentName={(name) =>
           updateCourse((current) => ({ ...current, studentName: name }))
@@ -612,15 +603,6 @@ export function CoursePilot({
           </p>
         )}
       </dialog>
-
-      <DemoShowcaseBar
-        active={demoActive}
-        stepIndex={demoStepIndex}
-        demoProfileLoaded={demoProfileLoaded}
-        onSelectStep={applyDemoStep}
-        onToggleDemoProfile={toggleDemoProfile}
-        onClose={() => setDemoActive(false)}
-      />
     </main>
   )
 }

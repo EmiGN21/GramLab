@@ -54,7 +54,12 @@ import {
   getOfficialHomeworkSummary,
   officialVideoHomeworks,
 } from './lesson-homework'
-import { createDemoProfileProgress, DEMO_STEPS } from './demo-showcase'
+import {
+  buildDemoShareUrl,
+  createDemoProfileProgress,
+  DEMO_STEPS,
+  isDemoLaunchRequested,
+} from './demo-showcase'
 import {
   ALL_FOREGROUND_AMBIENCES,
   countDistinctForegroundAnimationKinds,
@@ -538,14 +543,28 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(eval69.perfect, true)
   })
 
-  it('builds a valid Profesor Miguel demo tour and reversible showcase profile with homework and diploma unlocked', () => {
-    assert.equal(DEMO_STEPS.length, 6)
+  it('builds a valid 7-step Profesor Miguel demo tour (with Apuntes & ?demo=1 direct launch) and reversible showcase profile', () => {
+    assert.equal(DEMO_STEPS.length, 7)
+    const notesStep = DEMO_STEPS.find((step) => step.id === 'notes-guide')
+    assert.ok(notesStep, 'Demo tour must include redesigned Apuntes step')
+    assert.equal(notesStep.route, '#/topic/pronouns?course=class-1')
+
+    assert.equal(isDemoLaunchRequested('?demo=1', '#/'), true)
+    assert.equal(isDemoLaunchRequested('', '#/?demo=1'), true)
+    assert.equal(isDemoLaunchRequested('', '#/course/class-1?demo=1'), true)
+    assert.equal(isDemoLaunchRequested('', '#/'), false)
+    assert.equal(
+      buildDemoShareUrl('https://gramlab.example.app/', '/'),
+      'https://gramlab.example.app/?demo=1',
+    )
+
     const demoProfile = createDemoProfileProgress()
     assert.equal(isCourseProgress(demoProfile), true)
     assert.equal(demoProfile.studentName, 'Prof. Miguel (Demo)')
     assert.equal(getGraduationStatus(demoProfile).basicGraduated, true)
     assert.ok(getPendingMistakes(demoProfile).length >= 1)
     assert.equal(demoProfile.homeworks?.['class-1']?.correct, 6)
+    assert.equal(demoProfile.homeworks?.['class-69']?.correct, 6)
   })
 
   it('provides at least 5 distinct foreground environmental animations per ambience across all 88 stages', () => {

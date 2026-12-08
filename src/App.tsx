@@ -8,6 +8,10 @@ import { isLessonStopId } from './data/story-logic'
 import { useProgress } from './hooks/useProgress'
 import { AdventureHome, ReviewPage, VerbPractice, WorldChallenge, WorldFieldMission, WorldReview } from './AdventureMap'
 import { CoursePilot } from './CoursePilot'
+import type { DemoModalRequest } from './CoursePilot'
+import { DemoShowcaseBar } from './components/DemoShowcaseBar'
+import { createDemoProfileProgress, DEMO_STEPS, isDemoLaunchRequested } from './data/demo-showcase'
+import type { CourseProgress } from './data/story-logic'
 import { findWorld, worlds, type LearningWorld } from './data/worlds'
 import presentSimpleVisual from './assets/retro/lesson-study.webp'
 import prepositionsVisual from './assets/retro/lesson-location.webp'
@@ -279,6 +283,14 @@ function NotFound({ go }: { go: Go }) { return <main className="page-shell empty
 function App() {
   const [route, setRoute] = useState(readRoute)
   const { progress, updateCourse, storageWarning, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary } = useProgress()
+  const [demoActive, setDemoActive] = useState(false)
+  const [demoStepIndex, setDemoStepIndex] = useState(0)
+  const [demoProfileLoaded, setDemoProfileLoaded] = useState(false)
+  const [demoModalRequest, setDemoModalRequest] = useState<DemoModalRequest | null>(null)
+  const savedProgressBeforeDemo = useRef<CourseProgress | null>(null)
+  const didAutoLaunchDemo = useRef(false)
+  const demoModalSeq = useRef(0)
+
   useEffect(() => { const update = () => setRoute(readRoute()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update) }, [])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }) }, [route.path])
   const go: Go = (next) => { if (window.location.hash === next) setRoute(readRoute()); else window.location.hash = next }
@@ -300,20 +312,106 @@ function App() {
       : undefined
   const activeStage = isStageId(courseStageMatch) ? courseStageMatch : undefined
   const activeCityMap = isCityId(courseCityMapMatch) ? courseCityMapMatch : undefined
+  const isCourseView = Boolean(isCourseMap || isCourseStop(courseStop) || courseScene || activeStage || activeCityMap)
 
-  if (isCourseMap || isCourseStop(courseStop) || courseScene || activeStage || activeCityMap) {
+  function ensureDemoProfileLoaded() {
+    if (demoProfileLoaded) return
+    savedProgressBeforeDemo.current = course
+    updateCourse(() => createDemoProfileProgress())
+    setDemoProfileLoaded(true)
+  }
+
+  function applyDemoStep(index: number) {
+    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, index))
+    const step = DEMO_STEPS[clamped]
+    setDemoStepIndex(clamped)
+    demoModalSeq.current += 1
+    const seq = demoModalSeq.current
+
+    if (step.action === 'open-pack') {
+      setDemoModalRequest({ kind: 'pack', seq })
+      if (!isCourseView) go('#/course/stage/nyc-street')
+      return
+    }
+    if (step.action === 'open-diploma') {
+      setDemoModalRequest({ kind: 'diploma', seq })
+      if (!isCourseView) go('#/course/stage/nyc-street')
+      return
+    }
+    setDemoModalRequest({ kind: 'none', seq })
+    if (step.route) {
+      if (step.route !== '#/') {
+        updateCourse((current) => (current.started ? current : { ...current, started: true }))
+      }
+      go(step.route)
+    }
+  }
+
+  function startDemoTour(startIndex = 0) {
+    ensureDemoProfileLoaded()
+    setDemoActive(true)
+    applyDemoStep(startIndex)
+  }
+
+  function toggleDemoProfile() {
+    if (demoProfileLoaded) {
+      const original = savedProgressBeforeDemo.current
+      if (original) {
+        updateCourse(() => original)
+      }
+      setDemoProfileLoaded(false)
+      return
+    }
+    savedProgressBeforeDemo.current = course
+    updateCourse(() => createDemoProfileProgress())
+    setDemoProfileLoaded(true)
+  }
+
+  useEffect(() => {
+    if (didAutoLaunchDemo.current) return
+    if (!isDemoLaunchRequested(window.location.search, window.location.hash)) return
+    didAutoLaunchDemo.current = true
+    savedProgressBeforeDemo.current = course
+    updateCourse(() => createDemoProfileProgress())
+    setDemoProfileLoaded(true)
+    setDemoActive(true)
+    setDemoStepIndex(0)
+    if (route.path === '/') {
+      go(DEMO_STEPS[0].route ?? '#/course/stage/nyc-street')
+    }
+  }, [course, route.path, updateCourse])
+
+  const demoDock = (
+    <DemoShowcaseBar
+      active={demoActive}
+      stepIndex={demoStepIndex}
+      demoProfileLoaded={demoProfileLoaded}
+      onSelectStep={applyDemoStep}
+      onToggleDemoProfile={toggleDemoProfile}
+      onClose={() => setDemoActive(false)}
+    />
+  )
+
+  if (isCourseView) {
     return (
-      <CoursePilot
-        stop={isCourseStop(courseStop) ? courseStop : undefined}
-        stageId={activeStage}
-        cityMapId={activeCityMap}
-        scene={courseScene}
-        progress={course}
-        updateCourse={updateCourse}
-        go={go}
-        storageWarning={storageWarning}
-        exportProgress={exportProgress}
-      />
+      <>
+        <CoursePilot
+          stop={isCourseStop(courseStop) ? courseStop : undefined}
+          stageId={activeStage}
+          cityMapId={activeCityMap}
+          scene={courseScene}
+          progress={course}
+          updateCourse={updateCourse}
+          go={go}
+          storageWarning={storageWarning}
+          exportProgress={exportProgress}
+          demoActive={demoActive}
+          demoModalRequest={demoModalRequest}
+          onClearDemoModal={() => setDemoModalRequest(null)}
+          onStartDemo={startDemoTour}
+        />
+        {demoDock}
+      </>
     )
   }
 
@@ -336,7 +434,30 @@ function App() {
   else if (item) content = <TopicPage item={item} sectionId={route.params.get('section') ?? undefined} go={go} note={progress.notes[item.id]?.text ?? ''} saveNote={saveNote} onAttempt={recordAttempt} missionWorld={missionWorld?.stops.some((stop) => stop.kind === 'lesson' && stop.id === item.id) ? missionWorld : undefined} courseReturn={isCourseStop(returnStop) ? `#/course/${returnStop}` : undefined} returnStopId={returnStop || undefined} completed={Boolean(progress.topics[item.id]?.completed)} />
   else content = <NotFound go={go} />
 
-  return <div className="app-shell"><header className="site-header game-hud"><button className="brand game-brand" onClick={() => go('#/')} aria-label="Ir al curso GramLab"><span className="game-brand__tile" aria-hidden="true">GL</span><span><strong>GramLab</strong><small>APUNTES DEL CURSO</small></span></button><nav aria-label="Navegación principal"><button className={isCourseMap || isCourseStop(courseStop) || isLegacyMap ? 'active' : ''} onClick={() => go('#/')}>Mapa</button><button className={route.path === '/library' || Boolean(item) ? 'active' : ''} onClick={() => go('#/library')}>Apuntes</button><button className={route.path === '/verbs' || route.path.startsWith('/practice/verb/') ? 'active' : ''} onClick={() => go('#/verbs')}>Verbos</button><button className={route.path === '/review' ? 'active' : ''} onClick={() => go('#/review')}>Repaso</button><button className={route.path === '/data' ? 'active' : ''} onClick={() => go('#/data')}>Respaldo</button></nav><SearchBox go={go} compact /></header>{storageWarning && <p className="course-storage-warning" role="status" lang="es">{storageWarning} <button onClick={exportProgress}>Exportar respaldo</button></p>}{content}<footer><span><strong>GramLab</strong> · tu aventura de inglés, guardada en este navegador</span><span>{allItems.length} apuntes · {irregularVerbs.length} verbos</span></footer></div>
+  return (
+    <>
+      <div className={`app-shell${demoActive ? ' has-demo-dock' : ''}`}>
+        <header className="site-header game-hud">
+          <button className="brand game-brand" onClick={() => go('#/')} aria-label="Ir al curso GramLab">
+            <span className="game-brand__tile" aria-hidden="true">GL</span>
+            <span><strong>GramLab</strong><small>APUNTES DEL CURSO</small></span>
+          </button>
+          <nav aria-label="Navegación principal">
+            <button className={isCourseMap || isCourseStop(courseStop) || isLegacyMap ? 'active' : ''} onClick={() => go('#/')}>Mapa</button>
+            <button className={route.path === '/library' || Boolean(item) ? 'active' : ''} onClick={() => go('#/library')}>Apuntes</button>
+            <button className={route.path === '/verbs' || route.path.startsWith('/practice/verb/') ? 'active' : ''} onClick={() => go('#/verbs')}>Verbos</button>
+            <button className={route.path === '/review' ? 'active' : ''} onClick={() => go('#/review')}>Repaso</button>
+            <button className={route.path === '/data' ? 'active' : ''} onClick={() => go('#/data')}>Respaldo</button>
+          </nav>
+          <SearchBox go={go} compact />
+        </header>
+        {storageWarning && <p className="course-storage-warning" role="status" lang="es">{storageWarning} <button onClick={exportProgress}>Exportar respaldo</button></p>}
+        {content}
+        <footer><span><strong>GramLab</strong> · tu aventura de inglés, guardada en este navegador</span><span>{allItems.length} apuntes · {irregularVerbs.length} verbos</span></footer>
+      </div>
+      {demoDock}
+    </>
+  )
 }
 
 export default App
