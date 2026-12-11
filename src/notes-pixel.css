@@ -330,7 +330,7 @@
 
 .app-shell .topic-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) 268px;
   gap: 28px;
   align-items: start;
 }
@@ -1535,6 +1535,1190 @@
 }
 
 /* --------------------------------------------------------------------------
+   Upgraded Apuntes: Study Deck, Audio Speech, Active Recall, Library & Verbs
+   -------------------------------------------------------------------------- */
+.app-shell.has-demo-dock main {
+  padding-bottom: 142px;
+}
+
+.app-shell .topic-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 20px;
+}
+
+.app-shell .topic-top-actions .back-button {
+  margin-bottom: 0;
+}
+
+.app-shell .topic-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell .topic-jump-nav button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--notes-border-soft);
+  background: rgba(16, 10, 38, 0.85);
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell .topic-jump-nav button:hover {
+  border-color: var(--notes-gold);
+  color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .topic-meta-unboxed {
+  color: var(--notes-aqua);
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-shell .status-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--notes-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.app-shell .status-mark.is-done {
+  color: #8fe3a2;
+}
+
+.app-shell .status-mark.is-note {
+  color: var(--notes-gold);
+}
+
+.app-shell .spanish-primary-overview {
+  max-width: 72ch;
+  margin: 4px 0 0;
+  color: #fff6e0;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.app-shell .english-secondary-overview {
+  max-width: 72ch;
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--notes-aqua);
+  background: rgba(13, 8, 34, 0.56);
+  color: var(--notes-aqua);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .study-controls-deck {
+  display: grid;
+  gap: 10px;
+  align-self: stretch;
+}
+
+.app-shell .study-toggle-btn {
+  display: grid;
+  gap: 4px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--notes-border);
+  background: rgba(13, 8, 34, 0.88);
+  box-shadow: 3px 3px 0 var(--notes-shadow);
+  color: var(--notes-muted);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.app-shell .study-toggle-btn > span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.app-shell .study-toggle-btn small {
+  color: var(--notes-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.app-shell .study-toggle-btn:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .study-toggle-btn.is-active {
+  border-color: var(--notes-gold);
+  background: rgba(255, 212, 124, 0.14);
+  color: #fff8e7;
+}
+
+.app-shell .mark-studied-btn {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 2px solid #8fe3a2;
+  background: rgba(34, 88, 66, 0.42);
+  color: #dfffe8;
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.app-shell .mark-studied-btn:hover {
+  background: rgba(46, 118, 88, 0.65);
+  color: #ffffff;
+}
+
+/* Pronunciation SpeakButton & Formula Copy Button */
+.app-shell .notes-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--notes-border);
+  background: #100926;
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.app-shell .notes-speak-btn.is-compact {
+  min-width: 32px;
+  padding: 4px 8px;
+  justify-content: center;
+}
+
+.app-shell .notes-speak-btn:hover,
+.app-shell .notes-speak-btn.is-speaking {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  color: var(--notes-gold);
+}
+
+.app-shell .notes-copy-btn {
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--notes-border-soft);
+  background: #0e0823;
+  color: var(--notes-muted);
+  font-family: var(--notes-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.app-shell .notes-copy-btn:hover,
+.app-shell .notes-copy-btn.is-copied {
+  border-color: var(--notes-aqua);
+  color: var(--notes-aqua);
+}
+
+.app-shell .visual-caption-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-shell .visual-caption-row > div {
+  display: grid;
+  gap: 4px;
+}
+
+.app-shell .formula-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-shell .formula-card-head > span {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-shell .formula-example-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--notes-border-soft);
+}
+
+.app-shell .formula-example-row blockquote {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.app-shell .panel-header-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-shell .recall-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--notes-gold-soft);
+  font-size: 13px;
+}
+
+.app-shell .example-card-interactive {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-shell .example-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-shell .table-example-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-shell .recall-mask-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px dashed var(--notes-gold);
+  background: rgba(255, 212, 124, 0.1);
+  color: var(--notes-gold-soft);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.app-shell .recall-mask-btn:hover {
+  background: rgba(255, 212, 124, 0.22);
+  color: #fff8e7;
+}
+
+.app-shell .section-en-sub {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--notes-muted);
+  font-size: 13px;
+}
+
+/* Course Class Backlinks inside TopicDetailPage */
+.app-shell .course-classes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.app-shell .course-class-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border: 2px solid var(--notes-border-soft);
+  background: rgba(15, 9, 36, 0.78);
+  text-align: left;
+  color: #fff8e7;
+}
+
+.app-shell .course-class-card:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+  transform: translateY(-1px);
+}
+
+.app-shell .course-class-kicker {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-shell .course-class-card strong {
+  color: #fff8e7;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.app-shell .course-class-go {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Personal Note quick prompt helpers */
+.app-shell .note-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.app-shell .note-quick-prompts button {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--notes-border);
+  background: #100926;
+  color: var(--notes-gold-soft);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-shell .note-quick-prompts button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+.app-shell .note-editor-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+.app-shell .note-editor-wrap textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--notes-border);
+  background: #0d0721;
+  color: #fff8e7;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.app-shell .note-editor-wrap textarea:focus {
+  border-color: var(--notes-gold);
+}
+
+.app-shell .note-save-status {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Library Hub Upgrade */
+.app-shell .library-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.app-shell .library-mastery-box {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--notes-border-soft);
+  background: rgba(13, 8, 34, 0.78);
+}
+
+.app-shell .mastery-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.app-shell .mastery-numbers strong {
+  display: block;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .mastery-numbers span {
+  color: var(--notes-muted);
+  font-size: 12px;
+}
+
+.app-shell .mastery-bar {
+  height: 8px;
+  border: 1px solid var(--notes-border);
+  background: #0b061d;
+}
+
+.app-shell .mastery-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--notes-aqua), var(--notes-gold));
+  transition: width 220ms ease;
+}
+
+.app-shell .library-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell .library-quick-actions .secondary-button {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.app-shell .library-quick-actions .secondary-button.is-active {
+  border-color: var(--notes-gold);
+  color: var(--notes-gold);
+}
+
+.app-shell .library-page .tense-panel {
+  margin-bottom: 22px;
+}
+
+.app-shell .library-toolbar {
+  margin-bottom: 22px;
+  padding: 18px 20px;
+}
+
+.app-shell .library-search-row {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-shell .library-filter-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 2px solid var(--notes-border);
+  background: #0d0721;
+}
+
+.app-shell .library-filter-input:focus-within {
+  border-color: var(--notes-gold);
+}
+
+.app-shell .library-filter-input > span {
+  color: var(--notes-gold);
+  font-size: 18px;
+}
+
+.app-shell .library-filter-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 10px 4px;
+  background: transparent;
+  color: #fff8e7;
+  font-size: 14px;
+  outline: none;
+}
+
+.app-shell .library-filter-input input::placeholder {
+  color: #9e91c4;
+}
+
+.app-shell .library-subfilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.app-shell .segmented-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.app-shell .segmented-tabs button {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--notes-border-soft);
+  background: rgba(16, 10, 38, 0.85);
+  color: #dfd8f5;
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell .segmented-tabs button:hover {
+  border-color: var(--notes-gold);
+  color: #fff8e7;
+}
+
+.app-shell .segmented-tabs button.active {
+  border-color: var(--notes-aqua);
+  background: rgba(141, 224, 211, 0.16);
+  color: var(--notes-aqua);
+}
+
+.app-shell .library-toolbar .filter-row {
+  margin: 0 0 14px;
+}
+
+.app-shell .library-results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--notes-border-soft);
+  color: var(--notes-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .library-results-bar strong {
+  color: var(--notes-gold);
+}
+
+.app-shell .library-results-bar .text-link {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell .topic-card.is-completed {
+  border-color: rgba(143, 227, 162, 0.6);
+}
+
+.app-shell .topic-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell .topic-meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--notes-aqua);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-shell .topic-level-code {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.app-shell .topic-status-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell .topic-card-es {
+  color: #ece4d2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-shell .topic-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(151, 121, 214, 0.22);
+}
+
+.app-shell .card-classes-hint {
+  color: var(--notes-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-shell .topic-card-footer .card-arrow {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Verb Dictionary Upgrades */
+.app-shell .verb-intro-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 20px;
+  align-items: start;
+}
+
+.app-shell .verb-pattern-row {
+  margin: 16px 0 0;
+}
+
+.app-shell .verb-reveal-btn {
+  margin-top: 4px;
+  padding: 5px 10px;
+  border: 1px dashed var(--notes-gold);
+  background: rgba(255, 212, 124, 0.12);
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-shell .verb-reveal-btn:hover {
+  background: rgba(255, 212, 124, 0.24);
+  color: #fff8e7;
+}
+
+.app-shell .verb-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-shell .verb-row-actions > button {
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid var(--notes-border);
+  background: #100926;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+}
+
+.app-shell .verb-row-actions > button:hover {
+  border-color: var(--notes-gold);
+  background: var(--notes-panel-hover);
+}
+
+/* ==========================================================================
+   Flashcards Page & Custom Vocabulary Builder
+   ========================================================================== */
+.app-shell .flashcards-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 24px;
+}
+
+.app-shell .flashcards-mastery-box {
+  padding: 14px 16px;
+}
+
+.app-shell .flashcards-mastery-box .library-quick-actions > button {
+  width: 100%;
+}
+
+.app-shell .flashcards-source-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--notes-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .flashcards-source-summary strong {
+  color: var(--notes-gold);
+}
+
+.app-shell .flashcard-toast {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-color: var(--notes-aqua);
+  background: rgba(20, 44, 52, 0.9);
+  color: #e4fff9;
+  font-weight: 600;
+}
+
+.app-shell .custom-card-form-panel {
+  margin-top: 16px;
+  padding: 20px;
+  border: 2px solid var(--notes-gold);
+  background: rgba(24, 17, 52, 0.96);
+}
+
+.app-shell .custom-card-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-shell .custom-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.app-shell .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-shell .form-field--wide {
+  grid-column: 1 / -1;
+}
+
+.app-shell .form-field label {
+  color: var(--notes-gold-soft);
+  font-family: var(--notes-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell .form-field input,
+.app-shell .form-field select,
+.app-shell .flashcard-select {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 2px solid var(--notes-border);
+  border-radius: 0;
+  background: #0d0721;
+  color: #fff8e7;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-size: 15px;
+}
+
+.app-shell .form-field input:focus,
+.app-shell .form-field select:focus,
+.app-shell .flashcard-select:focus {
+  outline: none;
+  border-color: var(--notes-gold);
+}
+
+.app-shell .field-error {
+  margin-top: 4px;
+  color: #ff9c8a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell .custom-card-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.app-shell .flashcards-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 18px;
+}
+
+.app-shell .flashcards-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .flashcards-mode-row .filter-row {
+  margin: 0;
+}
+
+.app-shell .flashcards-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell .flashcards-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .flashcards-filters-row .library-filter-input {
+  flex: 1 1 250px;
+  min-height: 40px;
+}
+
+.app-shell .flashcard-select {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.app-shell .flashcards-study-area {
+  margin-top: 14px;
+}
+
+.app-shell .study-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.app-shell .study-counter {
+  color: var(--notes-muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .study-counter strong {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 18px;
+}
+
+.app-shell .study-utility-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell .flashcard-stage {
+  margin: 0 auto;
+  max-width: 780px;
+}
+
+.app-shell .flashcard-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: 20px 26px;
+  border: 2px solid var(--notes-border);
+  background:
+    radial-gradient(circle at 90% 12%, rgba(141, 224, 211, 0.12), transparent 38%),
+    linear-gradient(180deg, #1d1440 0%, #150d31 100%);
+  box-shadow: 0 8px 0 rgba(5, 2, 16, 0.72);
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.app-shell .flashcard-card:hover {
+  border-color: var(--notes-gold);
+}
+
+.app-shell .flashcard-stage.is-flipped .flashcard-card {
+  border-color: var(--notes-aqua);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(255, 212, 124, 0.12), transparent 40%),
+    linear-gradient(180deg, #1b1645 0%, #120b2a 100%);
+}
+
+.app-shell .flashcard-stage.is-mastered .flashcard-card {
+  box-shadow: 0 8px 0 rgba(18, 60, 42, 0.75);
+}
+
+.app-shell .flashcard-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(151, 121, 214, 0.25);
+}
+
+.app-shell .flashcard-meta-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: var(--notes-muted);
+  font-size: 13px;
+}
+
+.app-shell .flashcard-source-tag {
+  color: var(--notes-aqua);
+  font-family: var(--notes-display);
+  font-size: 14px;
+}
+
+.app-shell .flashcard-status-text {
+  color: var(--notes-muted);
+  font-family: var(--notes-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.app-shell .flashcard-status-text.is-done {
+  color: #8fe3a2;
+}
+
+.app-shell .flashcard-face {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 22px;
+}
+
+.app-shell .flashcard-front {
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.app-shell .flashcard-side-label {
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.app-shell .flashcard-main-word {
+  font-family: var(--notes-display);
+  font-size: clamp(30px, 4.4vw, 48px);
+  line-height: 1.12;
+  color: #fff8e7;
+}
+
+.app-shell .flashcard-main-word.is-answer {
+  color: var(--notes-gold-soft);
+  font-size: clamp(26px, 3.6vw, 38px);
+}
+
+.app-shell .flashcard-pronunciation {
+  color: var(--notes-muted);
+  font-size: 14px;
+}
+
+.app-shell .flashcard-pronunciation strong {
+  color: var(--notes-aqua);
+}
+
+.app-shell .flashcard-audio-wrap {
+  margin-top: 2px;
+}
+
+.app-shell .flashcard-tap-hint {
+  margin-top: 12px;
+  color: var(--notes-muted);
+  font-size: 13px;
+}
+
+.app-shell .flashcard-tap-hint kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--notes-border);
+  background: #0d0721;
+  color: var(--notes-gold);
+  font-family: var(--notes-display);
+  font-size: 12px;
+}
+
+.app-shell .flashcard-back {
+  gap: 16px;
+}
+
+.app-shell .flashcard-answer-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.app-shell .flashcard-original-pair {
+  margin-top: 6px;
+  color: var(--notes-muted);
+  font-size: 15px;
+}
+
+.app-shell .flashcard-original-pair strong {
+  color: #fff8e7;
+}
+
+.app-shell .flashcard-example-box {
+  padding: 14px 16px;
+  border: 1px solid var(--notes-border-soft);
+  background: rgba(11, 6, 29, 0.72);
+}
+
+.app-shell .flashcard-example-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.app-shell .flashcard-example-en {
+  color: #fff8e7;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.app-shell .flashcard-example-es {
+  margin-top: 6px;
+  color: var(--notes-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.app-shell .flashcard-course-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-shell .flashcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  max-width: 780px;
+}
+
+.app-shell .flashcard-controls button {
+  min-height: 44px;
+}
+
+.app-shell .fc-btn-learning {
+  border-color: rgba(255, 186, 120, 0.6);
+  color: #ffcf99;
+}
+
+.app-shell .study-complete-panel,
+.app-shell .empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.app-shell .study-complete-panel {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 24px;
+  max-width: 680px;
+  margin: 16px auto 0;
+}
+
+.app-shell .study-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.app-shell .vocab-list-section {
+  margin-top: 18px;
+}
+
+.app-shell .vocab-list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.app-shell .vocab-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.app-shell .vocab-item-card.is-mastered {
+  border-color: rgba(143, 227, 162, 0.55);
+}
+
+.app-shell .vocab-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.app-shell .vocab-item-body h3 {
+  font-size: 21px;
+  color: #fff8e7;
+}
+
+.app-shell .vocab-item-es {
+  margin-top: 4px;
+  color: var(--notes-gold-soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.app-shell .vocab-item-example {
+  margin-top: 8px;
+  color: var(--notes-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-shell .vocab-item-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(151, 121, 214, 0.22);
+}
+
+.app-shell .vocab-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.app-shell .vocab-item-actions button {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.app-shell .fc-btn-danger {
+  border-color: rgba(255, 130, 130, 0.55);
+  color: #ff9c8a;
+}
+
+/* --------------------------------------------------------------------------
    Responsive — Tablet & Vertical Mobile Phone (390x844)
    -------------------------------------------------------------------------- */
 @media (max-width: 1080px) {
@@ -1556,8 +2740,15 @@
   }
 
   .app-shell .topic-grid,
-  .app-shell .library-grid {
+  .app-shell .library-grid,
+  .app-shell .course-classes-grid,
+  .app-shell .vocab-list-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell .library-intro,
+  .app-shell .flashcards-intro {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1582,13 +2773,14 @@
     grid-row: 3;
   }
 
-  .app-shell .topic-hero {
+  .app-shell .topic-hero,
+  .app-shell .verb-intro-top {
     grid-template-columns: 1fr;
     gap: 18px;
   }
 
   .app-shell .language-toggle {
-    max-width: 280px;
+    max-width: none;
   }
 
   .app-shell .use-grid,
@@ -1598,7 +2790,9 @@
   .app-shell .rich-examples,
   .app-shell .contrast-grid,
   .app-shell .practice-grid,
-  .app-shell .note-panel {
+  .app-shell .note-panel,
+  .app-shell .course-classes-grid,
+  .app-shell .custom-card-fields {
     grid-template-columns: 1fr;
   }
 
@@ -1615,7 +2809,7 @@
   .app-shell .verb-row {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    padding-right: 54px;
+    padding-right: 84px;
   }
 
   .app-shell .verb-examples {
@@ -1625,7 +2819,7 @@
     padding: 10px 0 0;
   }
 
-  .app-shell .verb-row > button {
+  .app-shell .verb-row-actions {
     position: absolute;
     top: 14px;
     right: 14px;
@@ -1637,18 +2831,24 @@
     padding: 18px 14px 64px;
   }
 
+  .app-shell.has-demo-dock main {
+    padding-bottom: 176px;
+  }
+
   .app-shell .site-header.game-hud {
     position: relative; /* Keeps sticky overhead at 0% on small portrait phones */
   }
 
   .app-shell .site-header.game-hud nav {
-    gap: 2px;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-start;
+    overflow-x: visible;
   }
 
   .app-shell .site-header.game-hud nav button {
     min-height: 40px;
-    padding: 8px 6px;
+    padding: 6px 10px;
     font-size: 13px;
   }
 
@@ -1665,6 +2865,16 @@
     width: 100%;
     justify-content: center;
     min-height: 44px;
+  }
+
+  .app-shell .topic-top-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-shell .topic-jump-nav button {
+    min-height: 40px;
+    flex: 1 1 auto;
   }
 
   .app-shell .topic-hero,
@@ -1686,8 +2896,22 @@
   }
 
   .app-shell .topic-grid,
-  .app-shell .library-grid {
+  .app-shell .library-grid,
+  .app-shell .vocab-list-grid {
     grid-template-columns: 1fr;
+  }
+
+  .app-shell .flashcard-card {
+    min-height: 270px;
+    padding: 18px 16px;
+  }
+
+  .app-shell .flashcard-controls button {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .app-shell .flashcard-controls .fc-btn-mastered {
+    flex-basis: 100%;
   }
 
   .app-shell .filter-row {
@@ -1698,6 +2922,11 @@
 
   .app-shell .filter-row button {
     flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .app-shell .segmented-tabs button {
+    min-height: 40px;
   }
 
   .app-shell .input-row {

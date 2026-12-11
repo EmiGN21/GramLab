@@ -65,6 +65,27 @@ import {
   countDistinctForegroundAnimationKinds,
   getForegroundPropsForAmbience,
 } from './scene-foreground'
+import { irregularVerbs } from './verbs'
+import {
+  filterIrregularVerbs,
+  filterLibraryItems,
+  getLessonsForTopic,
+  getLibraryStats,
+  getVerbPattern,
+  hasColorCodedTokens,
+} from './notes-helpers'
+import { builtInFlashcards, commonFlashcards, courseFlashcards } from './flashcards'
+import {
+  filterFlashcards,
+  getFlashcardCategories,
+  getFlashcardStats,
+  isFlashcardItem,
+  isFlashcardProgressEntry,
+  mergeFlashcards,
+  orderStudyQueue,
+  validateCustomFlashcardInput,
+} from './flashcards-logic'
+import type { FlashcardItem, FlashcardProgressEntry, ProgressRecord } from '../types'
 
 function completeStage(progress: CourseProgress, stageId: StageId): CourseProgress {
   let next = progress
@@ -587,5 +608,142 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
         `Stage ${stage.id} (${stage.ambience}) needs >= 5 distinct foreground animations`,
       )
     }
+  })
+
+  it('classifies irregular verb patterns, links Apuntes topics to Prof. Miguel classes, and filters Library notes cleanly', () => {
+    const verbById = (id: string) => irregularVerbs.find((v) => v.id === id)!
+    assert.equal(getVerbPattern(verbById('cut')), 'AAA')
+    assert.equal(getVerbPattern(verbById('buy')), 'ABB')
+    assert.equal(getVerbPattern(verbById('come')), 'ABA')
+    assert.equal(getVerbPattern(verbById('go')), 'ABC')
+
+    assert.ok(filterIrregularVerbs(irregularVerbs, '', 'AAA').length >= 8)
+    assert.ok(filterIrregularVerbs(irregularVerbs, 'went', 'ABC').some((v) => v.id === 'go'))
+    assert.equal(filterIrregularVerbs(irregularVerbs, 'went', 'AAA').length, 0)
+
+    const pronounsItem = allItems.find((i) => i.id === 'pronouns')!
+    const presentSimpleItem = allItems.find((i) => i.id === 'present-simple')!
+    assert.equal(hasColorCodedTokens(pronounsItem), false)
+    assert.equal(hasColorCodedTokens(presentSimpleItem), false)
+    const presentContItem = allItems.find((i) => i.id === 'present-continuous')!
+    assert.equal(hasColorCodedTokens(presentContItem), true)
+
+    const pronounClasses = getLessonsForTopic('pronouns')
+    assert.ok(pronounClasses.some((c) => c.id === 'class-1'))
+    const prepClasses = getLessonsForTopic('prepositions')
+    assert.ok(prepClasses.length >= 1)
+
+    const sampleProgress: ProgressRecord = {
+      version: 2,
+      topics: {
+        pronouns: { attempts: 2, correct: 2, completed: true, lastPracticedAt: '2026-01-01T00:00:00.000Z' },
+        'present-simple': { attempts: 1, correct: 1, completed: true, lastPracticedAt: '2026-01-01T00:00:00.000Z' },
+      },
+      notes: {
+        pronouns: { text: 'I -> me -> my -> mine', updatedAt: '2026-01-01T00:00:00.000Z' },
+      },
+    }
+
+    const stats = getLibraryStats(allItems, sampleProgress)
+    assert.equal(stats.total, allItems.length)
+    assert.equal(stats.completedCount, 2)
+    assert.equal(stats.withNotesCount, 1)
+
+    const onlyCompleted = filterLibraryItems(allItems, { status: 'completed', progress: sampleProgress })
+    assert.equal(onlyCompleted.length, 2)
+
+    const onlyWithNotes = filterLibraryItems(allItems, { status: 'with-notes', progress: sampleProgress })
+    assert.deepEqual(onlyWithNotes.map((i) => i.id), ['pronouns'])
+
+    const a2Future = filterLibraryItems(allItems, { level: 'B2', query: 'will', progress: sampleProgress })
+    assert.ok(a2Future.some((i) => i.id === 'future-perfect'))
+  })
+
+  it('provides valid course and high-frequency flashcards, validates custom words, and orders study queues cleanly', () => {
+    assert.ok(courseFlashcards.length >= 45, `Expected >= 45 course flashcards, got ${courseFlashcards.length}`)
+    assert.ok(commonFlashcards.length >= 45, `Expected >= 45 common flashcards, got ${commonFlashcards.length}`)
+
+    const seenIds = new Set<string>()
+    const validTopics = new Set(allItems.map((i) => i.id))
+    for (const card of builtInFlashcards) {
+      assert.ok(!seenIds.has(card.id), `Duplicate flashcard ID: ${card.id}`)
+      seenIds.add(card.id)
+      assert.ok(card.english.trim().length > 0 && card.spanish.trim().length > 0)
+      assert.ok(card.exampleEn && card.exampleEs, `Built-in card ${card.id} needs bilingual example`)
+      if (card.topicId) {
+        assert.ok(validTopics.has(card.topicId), `Flashcard ${card.id} references unknown topic ${card.topicId}`)
+      }
+      if (card.lessonId) {
+        assert.ok(isLessonStopId(card.lessonId), `Flashcard ${card.id} references unknown lesson ${card.lessonId}`)
+      }
+    }
+
+    // Validation rejects blank fields and duplicates cleanly
+    const blankCheck = validateCustomFlashcardInput({ english: '  ', spanish: '' }, builtInFlashcards)
+    assert.equal(blankCheck.valid, false)
+    if (!blankCheck.valid) {
+      assert.ok(blankCheck.errors.english)
+      assert.ok(blankCheck.errors.spanish)
+    }
+
+    const dupCheck = validateCustomFlashcardInput(
+      { english: '  HOWEVER ', spanish: 'sin embargo' },
+      builtInFlashcards,
+    )
+    assert.equal(dupCheck.valid, false)
+    if (!dupCheck.valid) {
+      assert.ok(dupCheck.errors.duplicate)
+    }
+
+    const validCustom = validateCustomFlashcardInput(
+      {
+        english: '  nevertheless ',
+        spanish: ' no obstante ',
+        category: '',
+        level: 'B1',
+        exampleEn: 'It rained; nevertheless, we walked.',
+        exampleEs: 'Llovió; no obstante, caminamos.',
+      },
+      builtInFlashcards,
+    )
+    assert.equal(validCustom.valid, true)
+    assert.ok(validCustom.valid && validCustom.value.category === 'Mi vocabulario')
+
+    const customCard: FlashcardItem = {
+      id: 'custom-test-1',
+      source: 'custom',
+      createdAt: '2026-12-08T00:00:00.000Z',
+      ...(validCustom.valid
+        ? validCustom.value
+        : { english: 'nevertheless', spanish: 'no obstante', category: 'Mi vocabulario', level: 'B1' }),
+    }
+    assert.equal(isFlashcardItem(customCard), true)
+    assert.equal(isFlashcardItem({ ...customCard, source: 'course' }), false)
+
+    const merged = mergeFlashcards(builtInFlashcards, [customCard])
+    assert.equal(merged[0].id, customCard.id)
+    assert.equal(merged.length, builtInFlashcards.length + 1)
+
+    const progressMap: Record<string, FlashcardProgressEntry> = {
+      [courseFlashcards[0].id]: { status: 'mastered', reviews: 2, lastReviewedAt: '2026-12-08T00:00:00.000Z' },
+      [commonFlashcards[0].id]: { status: 'learning', reviews: 1, lastReviewedAt: '2026-12-08T00:00:00.000Z' },
+    }
+    assert.equal(isFlashcardProgressEntry(progressMap[courseFlashcards[0].id]), true)
+    assert.equal(isFlashcardProgressEntry({ status: 'mastered', reviews: -1 }), false)
+
+    const stats = getFlashcardStats(merged, progressMap)
+    assert.equal(stats.customCount, 1)
+    assert.equal(stats.masteredCount, 1)
+    assert.equal(stats.learningCount, 1)
+
+    const customOnly = filterFlashcards(merged, { source: 'custom', query: 'no obstante', progress: progressMap })
+    assert.deepEqual(customOnly.map((c) => c.id), [customCard.id])
+    assert.ok(getFlashcardCategories(merged).includes('Mi vocabulario'))
+
+    const queued = orderStudyQueue([courseFlashcards[0], commonFlashcards[0], customCard], progressMap)
+    assert.deepEqual(
+      queued.map((c) => c.id),
+      [commonFlashcards[0].id, customCard.id, courseFlashcards[0].id],
+    )
   })
 })

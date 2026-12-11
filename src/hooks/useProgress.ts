@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { emptyCourse, isCourseProgress } from '../data/course-pilot'
 import type { CourseProgress } from '../data/course-pilot'
-import type { LegacyProgressRecord, ProgressRecord, TopicNote, TopicProgress } from '../types'
+import { isFlashcardItem, isFlashcardProgressEntry } from '../data/flashcards-logic'
+import type {
+  FlashcardItem,
+  LegacyProgressRecord,
+  Level,
+  ProgressRecord,
+  TopicNote,
+  TopicProgress,
+} from '../types'
 
 const STORAGE_KEY = 'gramlab-data-v2'
 const LEGACY_KEY = 'grammar-canvas-progress-v1'
@@ -12,7 +20,20 @@ const isCount = (value: unknown): value is number => typeof value === 'number' &
 const isTopic = (value: unknown): value is TopicProgress => isObject(value) && isCount(value.attempts) && isCount(value.correct) && value.correct <= value.attempts && typeof value.completed === 'boolean' && (value.lastPracticedAt === undefined || typeof value.lastPracticedAt === 'string')
 const isNote = (value: unknown): value is TopicNote => isObject(value) && typeof value.text === 'string' && typeof value.updatedAt === 'string'
 const isLegacy = (value: unknown): value is LegacyProgressRecord => isObject(value) && value.version === 1 && isObject(value.topics) && Object.values(value.topics).every(isTopic)
-const isCurrent = (value: unknown): value is ProgressRecord => isObject(value) && value.version === 2 && isObject(value.topics) && Object.values(value.topics).every(isTopic) && isObject(value.notes) && Object.values(value.notes).every(isNote) && (value.course === undefined || isCourseProgress(value.course))
+export const isCurrentProgressRecord = (value: unknown): value is ProgressRecord =>
+  isObject(value) &&
+  value.version === 2 &&
+  isObject(value.topics) &&
+  Object.values(value.topics).every(isTopic) &&
+  isObject(value.notes) &&
+  Object.values(value.notes).every(isNote) &&
+  (value.course === undefined || isCourseProgress(value.course)) &&
+  (value.customFlashcards === undefined ||
+    (Array.isArray(value.customFlashcards) && value.customFlashcards.every(isFlashcardItem))) &&
+  (value.flashcardProgress === undefined ||
+    (isObject(value.flashcardProgress) &&
+      Object.values(value.flashcardProgress).every(isFlashcardProgressEntry)))
+
 const migrate = (value: LegacyProgressRecord): ProgressRecord => ({ version: 2, topics: value.topics, notes: {} })
 
 const readProgress = () => {
@@ -22,7 +43,7 @@ const readProgress = () => {
       const saved = window.localStorage.getItem(key)
       if (saved === null) continue
       const parsed: unknown = JSON.parse(saved)
-      if (isCurrent(parsed)) return parsed
+      if (isCurrentProgressRecord(parsed)) return parsed
       if (isLegacy(parsed)) return migrate(parsed)
       badSave = true
     } catch {
@@ -30,6 +51,16 @@ const readProgress = () => {
     }
   }
   return badSave ? null : emptyProgress()
+}
+
+export type CustomFlashcardDraft = {
+  english: string
+  spanish: string
+  category: string
+  level: Level
+  exampleEn?: string
+  exampleEs?: string
+  pronunciationHint?: string
 }
 
 export const useProgress = () => {
@@ -80,6 +111,85 @@ export const useProgress = () => {
     setProgress((current) => ({ ...current, notes: { ...current.notes, [topicId]: { text, updatedAt: new Date().toISOString() } } }))
   }
 
+  const addCustomFlashcard = useCallback((draft: CustomFlashcardDraft): FlashcardItem => {
+    const newCard: FlashcardItem = {
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      english: draft.english.trim(),
+      spanish: draft.spanish.trim(),
+      category: draft.category.trim() || 'Mi vocabulario',
+      level: draft.level,
+      source: 'custom',
+      ...(draft.exampleEn?.trim() ? { exampleEn: draft.exampleEn.trim() } : {}),
+      ...(draft.exampleEs?.trim() ? { exampleEs: draft.exampleEs.trim() } : {}),
+      ...(draft.pronunciationHint?.trim() ? { pronunciationHint: draft.pronunciationHint.trim() } : {}),
+      createdAt: new Date().toISOString(),
+    }
+    setProgress((current) => ({
+      ...current,
+      customFlashcards: [newCard, ...(current.customFlashcards ?? [])],
+    }))
+    return newCard
+  }, [])
+
+  const updateCustomFlashcard = useCallback((id: string, draft: CustomFlashcardDraft) => {
+    setProgress((current) => ({
+      ...current,
+      customFlashcards: (current.customFlashcards ?? []).map((card) =>
+        card.id === id
+          ? {
+              ...card,
+              english: draft.english.trim(),
+              spanish: draft.spanish.trim(),
+              category: draft.category.trim() || 'Mi vocabulario',
+              level: draft.level,
+              exampleEn: draft.exampleEn?.trim() || undefined,
+              exampleEs: draft.exampleEs?.trim() || undefined,
+              pronunciationHint: draft.pronunciationHint?.trim() || undefined,
+            }
+          : card,
+      ),
+    }))
+  }, [])
+
+  const deleteCustomFlashcard = useCallback((id: string) => {
+    setProgress((current) => {
+      const nextFlashcards = (current.customFlashcards ?? []).filter((card) => card.id !== id)
+      const nextProgress = { ...(current.flashcardProgress ?? {}) }
+      delete nextProgress[id]
+      return {
+        ...current,
+        customFlashcards: nextFlashcards,
+        flashcardProgress: nextProgress,
+      }
+    })
+  }, [])
+
+  const recordFlashcardReview = useCallback((cardId: string, mastered: boolean) => {
+    setProgress((current) => {
+      const prev = current.flashcardProgress?.[cardId]
+      return {
+        ...current,
+        flashcardProgress: {
+          ...(current.flashcardProgress ?? {}),
+          [cardId]: {
+            status: mastered ? 'mastered' : 'learning',
+            reviews: (prev?.reviews ?? 0) + 1,
+            lastReviewedAt: new Date().toISOString(),
+          },
+        },
+      }
+    })
+  }, [])
+
+  const resetFlashcardProgress = useCallback((cardIds?: readonly string[]) => {
+    setProgress((current) => {
+      if (!cardIds) return { ...current, flashcardProgress: {} }
+      const next = { ...(current.flashcardProgress ?? {}) }
+      for (const id of cardIds) delete next[id]
+      return { ...current, flashcardProgress: next }
+    })
+  }, [])
+
   const resetProgress = () => setProgress(emptyProgress())
 
   const exportProgress = () => {
@@ -96,7 +206,7 @@ export const useProgress = () => {
     const raw = await file.text()
     let parsed: unknown
     try { parsed = JSON.parse(raw) } catch { throw new Error('El respaldo no contiene JSON válido.') }
-    if (isCurrent(parsed)) setProgress(parsed)
+    if (isCurrentProgressRecord(parsed)) setProgress(parsed)
     else if (isLegacy(parsed)) setProgress(migrate(parsed))
     else throw new Error('Este archivo no es un respaldo válido de GramLab o Grammar Canvas.')
   }
@@ -105,7 +215,26 @@ export const useProgress = () => {
     completed: Object.values(progress.topics).filter((topic) => topic.completed).length,
     attempts: Object.values(progress.topics).reduce((total, topic) => total + topic.attempts, 0),
     notes: Object.values(progress.notes).filter((note) => note.text.trim()).length,
+    customFlashcards: (progress.customFlashcards ?? []).length,
+    masteredFlashcards: Object.values(progress.flashcardProgress ?? {}).filter(
+      (entry) => entry.status === 'mastered',
+    ).length,
   }), [progress])
 
-  return { progress, updateCourse, storageWarning, recordAttempt, saveNote, resetProgress, exportProgress, importProgress, summary }
+  return {
+    progress,
+    updateCourse,
+    storageWarning,
+    recordAttempt,
+    saveNote,
+    addCustomFlashcard,
+    updateCustomFlashcard,
+    deleteCustomFlashcard,
+    recordFlashcardReview,
+    resetFlashcardProgress,
+    resetProgress,
+    exportProgress,
+    importProgress,
+    summary,
+  }
 }

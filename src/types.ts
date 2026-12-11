@@ -166,6 +166,34 @@ export type ProgressRecord = {
   topics: Record<string, TopicProgress>
   notes: Record<string, TopicNote>
   course?: CourseProgress
+  customFlashcards?: FlashcardItem[]
+  flashcardProgress?: Record<string, FlashcardProgressEntry>
+}
+
+export type FlashcardSource = 'course' | 'common' | 'custom'
+
+export type FlashcardItem = {
+  id: string
+  english: string
+  spanish: string
+  category: string
+  level: Level
+  source: FlashcardSource
+  exampleEn?: string
+  exampleEs?: string
+  pronunciationHint?: string
+  lessonLabel?: string
+  lessonId?: string
+  topicId?: string
+  createdAt?: string
+}
+
+export type FlashcardReviewStatus = 'learning' | 'mastered'
+
+export type FlashcardProgressEntry = {
+  status: FlashcardReviewStatus
+  reviews: number
+  lastReviewedAt?: string
 }
 
 export type VerbEntry = {
