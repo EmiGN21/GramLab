@@ -60,6 +60,12 @@ const metadata: Record<string, { category: GrammarCategory; aliases?: string[]; 
   'past-continuous': { category: 'Tenses & time', aliases: ['past progressive', 'pasado continuo'], keywords: ['was were ing while when'] },
   'future-simple': { category: 'Tenses & time', aliases: ['future with will', 'futuro con will'], keywords: ['will', 'prediction', 'promise'] },
   'present-perfect': { category: 'Tenses & time', aliases: ['presente perfecto'], keywords: ['have has participle experience since for'], sections: [section({ id: 'experience', title: 'Experience and a present connection', spanishTitle: 'Experiencia y conexión con el presente', quickAnswer: 'Use have/has + past participle when the result or experience matters, not a finished moment in the past.', spanishQuickAnswer: 'Usa have/has + participio cuando importa el resultado o la experiencia, no un momento pasado terminado.', pattern: 'Subject + have/has + past participle', links: [link('ever-never'), link('already-yet-still'), link('verbs')] })] },
+  'future-continuous': { category: 'Tenses & time', aliases: ['future progressive', 'futuro continuo'], keywords: ['will be ing'] },
+  'past-perfect': { category: 'Tenses & time', aliases: ['pluperfect', 'pasado perfecto'], keywords: ['had participle'] },
+  'future-perfect': { category: 'Tenses & time', aliases: ['futuro perfecto'], keywords: ['will have participle'] },
+  'present-perfect-continuous': { category: 'Tenses & time', aliases: ['present perfect progressive', 'presente perfecto continuo'], keywords: ['have been ing since for'] },
+  'past-perfect-continuous': { category: 'Tenses & time', aliases: ['past perfect progressive', 'pasado perfecto continuo'], keywords: ['had been ing'] },
+  'future-perfect-continuous': { category: 'Tenses & time', aliases: ['future perfect progressive', 'futuro perfecto continuo'], keywords: ['will have been ing'] },
   pronouns: { category: 'Pronouns & determiners', aliases: ['subject pronouns', 'object pronouns', 'possessives', 'her his their'], keywords: ['I me my mine she her hers he him his they them their theirs'] },
   'there-be': { category: 'Everyday usage', aliases: ['there is there are', 'hay'], keywords: ['there was were will be existence'] },
   articles: { category: 'Parts of speech', aliases: ['a an the', 'artículos'], keywords: ['definite indefinite'] },
@@ -188,18 +194,9 @@ const addedItems: GrammarTable[] = [
   ], ['Use How much is…? for price and How many…? for a number of items.'], ['demonstratives', 'countable-quantifiers', 'modals'], ['shopping store price size pay card try on'], ['buying phrases']),
 ]
 
-const advancedTenses: GrammarTable[] = [
-  reference('future-continuous', 'Future Continuous', 'An action in progress in the future', 'B1', 'Tenses & time', 'Use it for an action that will be in progress at a future time.', 'Úsalo para una acción que estará en progreso en un momento futuro.', [{ left: 'form', middle: 'will be + verb-ing', right: 'At eight, I will be studying.' }], ['It does not necessarily describe an interruption; it focuses on future progress.'], ['future-simple', 'present-continuous'], ['future progressive'], ['will be ing']),
-  reference('past-perfect', 'Past Perfect', 'A past before another past', 'B1', 'Tenses & time', 'Use it for an action completed before another past reference.', 'Úsalo para una acción terminada antes de otro punto pasado.', [{ left: 'form', middle: 'had + past participle', right: 'She had left before I arrived.' }], ['The earlier event uses had + past participle.'], ['past-simple', 'verbs'], ['pluperfect pasado perfecto'], ['had participle']),
-  reference('future-perfect', 'Future Perfect', 'Completed before a future point', 'B2', 'Tenses & time', 'Use it for something that will be complete by a future deadline.', 'Úsalo para algo que estará terminado antes de un límite futuro.', [{ left: 'form', middle: 'will have + past participle', right: 'By Friday, we will have finished.' }], ['By marks the deadline, not the duration.'], ['future-simple', 'verbs'], ['futuro perfecto'], ['will have participle']),
-  reference('past-perfect-continuous', 'Past Perfect Continuous', 'Duration before a past point', 'B2', 'Tenses & time', 'Use it to emphasize how long an activity continued before a past point.', 'Úsalo para enfatizar cuánto duró una actividad antes de un punto pasado.', [{ left: 'form', middle: 'had been + verb-ing', right: 'I had been waiting for an hour.' }], ['Use for for duration and since for the starting point.'], ['past-perfect', 'present-perfect-continuous'], ['past perfect progressive'], ['had been ing']),
-  reference('present-perfect-continuous', 'Present Perfect Continuous', 'An activity continuing into the present', 'B1', 'Tenses & time', 'Use it for a continuing or recently stopped activity with present relevance.', 'Úsalo para una actividad que continúa o acaba de parar y todavía importa.', [{ left: 'form', middle: 'have/has been + verb-ing', right: 'She has been studying since noon.' }], ['State verbs usually prefer the Present Perfect simple: I have known her.'], ['present-perfect', 'past-perfect-continuous'], ['present perfect progressive'], ['have been ing since for']),
-  reference('future-perfect-continuous', 'Future Perfect Continuous', 'Duration up to a future point', 'B2', 'Tenses & time', 'Use it to emphasize duration continuing up to a future point.', 'Úsalo para enfatizar una duración que llegará hasta un punto futuro.', [{ left: 'form', middle: 'will have been + verb-ing', right: 'By June, I will have been working here for a year.' }], ['This form is uncommon in everyday conversation; use it when duration is the focus.'], ['future-perfect', 'present-perfect-continuous'], ['future perfect progressive'], ['will have been ing']),
-]
-
 const legacyReady = [...legacyTopics, ...legacyTables].filter((item) => item.status === 'ready')
 
-export const allItems: LearningItem[] = [...legacyReady, ...advancedTenses, ...addedItems].map((item) => {
+export const allItems: LearningItem[] = [...legacyReady, ...addedItems].map((item) => {
   const extra = metadata[item.id]
   return extra ? { ...item, ...extra } : item
 })

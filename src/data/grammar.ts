@@ -12,23 +12,6 @@ const input = (id: string, prompt: string, placeholder: string, acceptedAnswers:
   id, type: 'input', prompt, placeholder, acceptedAnswers, explanation,
 })
 
-const comingTense = (id: string, title: string, level: Level): GrammarTopic => ({
-  id,
-  title,
-  shortTitle: title.replace(' tense', ''),
-  level,
-  category: 'Tense',
-  status: 'coming-soon',
-  overview: 'This pattern is mapped in your grammar canvas and will be expanded in the next study stage.',
-  spanishOverview: 'Esta estructura ya está ubicada en tu mapa; la explicación y práctica llegarán en la siguiente etapa.',
-  uses: [],
-  structures: [],
-  examples: [],
-  traps: [],
-  relatedTopicIds: [],
-  exercises: [],
-})
-
 export const topics: GrammarTopic[] = [
   {
     id: 'present-simple', title: 'Present Simple', shortTitle: 'Present Simple', level: 'A1', category: 'Tense', status: 'ready',
@@ -153,12 +136,138 @@ export const topics: GrammarTopic[] = [
     relatedTopicIds: ['ever-never', 'past-simple', 'have-got'],
     exercises: [choice('pp-1', 'Choose the correct sentence.', ['I have seen her yesterday.', 'I saw her yesterday.', 'I have saw her yesterday.'], 1, 'Yesterday is a finished time, so use the Past Simple: saw.')],
   },
-  comingTense('future-continuous', 'Future Continuous', 'B1'),
-  comingTense('past-perfect', 'Past Perfect', 'B1'),
-  comingTense('future-perfect', 'Future Perfect', 'B2'),
-  comingTense('past-perfect-continuous', 'Past Perfect Continuous', 'B2'),
-  comingTense('present-perfect-continuous', 'Present Perfect Continuous', 'B1'),
-  comingTense('future-perfect-continuous', 'Future Perfect Continuous', 'B2'),
+  {
+    id: 'future-continuous', title: 'Future Continuous', shortTitle: 'Future Continuous', level: 'B1', category: 'Tense', status: 'ready',
+    overview: 'Use it for an action that will be in progress at a specific moment in the future.',
+    spanishOverview: 'Úsalo para una acción que estará en progreso en un momento específico del futuro.',
+    uses: ['actions in progress at a future time', 'polite questions about someone’s plans', 'events expected as part of a routine'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + will be + verb-ing', translation: 'will be stays the same for every subject.', example: 'Tomorrow at 8:00, I will be flying to London.' },
+      { label: 'Negative', formula: 'Subject + will not be + verb-ing', translation: 'will not be = won’t be.', example: 'She will not be working this weekend.' },
+      { label: 'Question', formula: 'Will + subject + be + verb-ing?', translation: 'Place the subject between will and be.', example: 'Will you be waiting at the station?' },
+    ],
+    examples: [
+      { english: 'At noon tomorrow, we will be having lunch.', spanish: 'Mañana al mediodía estaremos almorzando.' },
+      { english: 'Will Miguel be teaching at 6:00 p.m.?', spanish: '¿Miguel estará dando clase a las 6:00 p.m.?' },
+      { english: 'They won’t be traveling during winter.', spanish: 'Ellos no estarán viajando durante el invierno.' },
+    ],
+    traps: ['Do not forget be after will: say “I will be studying”, not “I will studying”.', 'Avoid stative verbs like know or want in continuous form.'],
+    relatedTopicIds: ['future-simple', 'past-continuous', 'future-perfect'],
+    exercises: [
+      choice('fc-1', 'Complete: This time next week, we ___ in New York.', ['will staying', 'will be staying', 'are stay'], 1, 'Future Continuous uses will + be + verb-ing.'),
+      order('fc-2', 'Put the words in order.', ['be', 'she', 'working', 'will', 'late'], 'she will be working late', 'Use subject + will + be + verb-ing.'),
+    ],
+  },
+  {
+    id: 'past-perfect', title: 'Past Perfect', shortTitle: 'Past Perfect', level: 'B1', category: 'Tense', status: 'ready',
+    overview: 'Use it to show that one past action happened before another past action or time.',
+    spanishOverview: 'Úsalo para mostrar que una acción pasada ocurrió antes de otra acción o momento del pasado.',
+    uses: ['the earlier of two past events', 'reported speech after said or told', 'explaining why a past situation happened'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + had + past participle', translation: 'had works with every subject (contracted as ’d).', example: 'The train had left before we arrived.' },
+      { label: 'Negative', formula: 'Subject + had not + past participle', translation: 'had not = hadn’t.', example: 'I had not seen that movie before.' },
+      { label: 'Question', formula: 'Had + subject + past participle?', translation: 'Start with had followed by subject and participle.', example: 'Had she finished the homework?' },
+    ],
+    examples: [
+      { english: 'When I got home, Ana had already cooked dinner.', spanish: 'Cuando llegué a casa, Ana ya había preparado la cena.' },
+      { english: 'We hadn’t studied English before we took this course.', spanish: 'No habíamos estudiado inglés antes de tomar este curso.' },
+      { english: 'Had you visited London before last year?', spanish: '¿Habías visitado Londres antes del año pasado?' },
+    ],
+    traps: ['Do not use Past Perfect for a single past event with no earlier contrast—use Past Simple.', 'Always pair had with the past participle, not the Past Simple: “had gone”, not “had went”.'],
+    relatedTopicIds: ['past-simple', 'present-perfect', 'past-perfect-continuous'],
+    exercises: [
+      choice('pastp-1', 'Choose the correct sentence.', ['She had wrote the email already.', 'She had written the email already.', 'She has written the email before yesterday.'], 1, 'Past Perfect uses had + past participle: had written.'),
+      input('pastp-2', 'Complete: By the time we arrived, the movie ___ started. (have)', 'had', ['had'], 'Before another past action (arrived), use Past Perfect: had.'),
+    ],
+  },
+  {
+    id: 'future-perfect', title: 'Future Perfect', shortTitle: 'Future Perfect', level: 'B2', category: 'Tense', status: 'ready',
+    overview: 'Use it for an action that will already be completed before a specific deadline or point in the future.',
+    spanishOverview: 'Úsalo para una acción que ya habrá terminado antes de una fecha límite o momento del futuro.',
+    uses: ['actions finished before a future deadline', 'measuring milestones by a future year or time', 'confident assumptions about what has happened'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + will have + past participle', translation: 'Often paired with “by tomorrow” or “by 2030”.', example: 'By Friday, I will have finished all lessons.' },
+      { label: 'Negative', formula: 'Subject + will not have + past participle', translation: 'will not have = won’t have.', example: 'They won’t have arrived before midnight.' },
+      { label: 'Question', formula: 'Will + subject + have + past participle?', translation: 'Invert will and subject.', example: 'Will you have saved enough by June?' },
+    ],
+    examples: [
+      { english: 'By December, she will have completed the entire book.', spanish: 'Para diciembre, ella habrá completado todo el libro.' },
+      { english: 'He won’t have packed his bags before the taxi arrives.', spanish: 'Él no habrá empacado sus maletas antes de que llegue el taxi.' },
+      { english: 'Will they have built the bridge by next year?', spanish: '¿Habrán construido el puente para el próximo año?' },
+    ],
+    traps: ['Do not use will has with he or she: always use will have.', 'Pair it with a deadline like “by next Monday” or “before you arrive”.'],
+    relatedTopicIds: ['future-simple', 'future-continuous', 'future-perfect-continuous'],
+    exercises: [
+      choice('fp-1', 'Complete: By 9:00 p.m., Maria ___ dinner.', ['will has cooked', 'will have cooked', 'will be cook'], 1, 'Future Perfect always uses will have + past participle for every subject.'),
+      input('fp-2', 'Complete: By next month, I will ___ finished the basic course.', 'have', ['have'], 'Future Perfect uses will + have + past participle.'),
+    ],
+  },
+  {
+    id: 'present-perfect-continuous', title: 'Present Perfect Continuous', shortTitle: 'Pres. Perf. Cont.', level: 'B1', category: 'Tense', status: 'ready',
+    overview: 'Use it for an activity that started in the past and is still continuing now—or just stopped with a visible result.',
+    spanishOverview: 'Úsalo para una actividad que empezó en el pasado y sigue ocurriendo ahora, o acaba de terminar con un resultado visible.',
+    uses: ['actions continuing up to now (with for / since)', 'emphasizing how long something has been happening', 'recent activity explaining a present result'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + have/has been + verb-ing', translation: 'Use has been for he, she, and it.', example: 'I have been practicing English for two hours.' },
+      { label: 'Negative', formula: 'Subject + have/has not been + verb-ing', translation: 'haven’t been / hasn’t been.', example: 'He hasn’t been sleeping well lately.' },
+      { label: 'Question', formula: 'Have/Has + subject + been + verb-ing?', translation: 'Commonly starts with “How long…?”', example: 'How long have you been waiting?' },
+    ],
+    examples: [
+      { english: 'She has been studying with Miguel since January.', spanish: 'Ella ha estado estudiando con Miguel desde enero.' },
+      { english: 'You look tired—have you been running?', spanish: 'Te ves cansado, ¿has estado corriendo?' },
+      { english: 'They haven’t been living in Miami for very long.', spanish: 'Ellos no han estado viviendo en Miami por mucho tiempo.' },
+    ],
+    traps: ['Use since + starting point (since 2022) and for + duration (for three years).', 'Never omit been: say “I have been waiting”, not “I have waiting”.'],
+    relatedTopicIds: ['present-perfect', 'present-continuous', 'past-perfect-continuous'],
+    exercises: [
+      choice('ppc-1', 'Choose the correct duration sentence.', ['I am living here since 2020.', 'I have been living here since 2020.', 'I have living here since 2020.'], 1, 'Use have/has been + verb-ing with since for actions continuing to the present.'),
+      input('ppc-2', 'Complete: How long has he ___ working here? (be)', 'been', ['been'], 'Present Perfect Continuous requires been between has/have and verb-ing.'),
+    ],
+  },
+  {
+    id: 'past-perfect-continuous', title: 'Past Perfect Continuous', shortTitle: 'Past Perf. Cont.', level: 'B2', category: 'Tense', status: 'ready',
+    overview: 'Use it to emphasize how long an activity had already been in progress before another past event happened.',
+    spanishOverview: 'Úsalo para enfatizar cuánto tiempo había estado ocurriendo una actividad antes de otro evento pasado.',
+    uses: ['duration leading up to a past moment', 'the cause of a visible state in the past', 'ongoing background habits before a change'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + had been + verb-ing', translation: 'Same form for all subjects.', example: 'They had been walking for hours before they found a café.' },
+      { label: 'Negative', formula: 'Subject + had not been + verb-ing', translation: 'had not been = hadn’t been.', example: 'She hadn’t been feeling well all week.' },
+      { label: 'Question', formula: 'Had + subject + been + verb-ing?', translation: 'Ask about duration before a past point.', example: 'Had you been waiting long when the bus came?' },
+    ],
+    examples: [
+      { english: 'The streets were wet because it had been raining.', spanish: 'Las calles estaban mojadas porque había estado lloviendo.' },
+      { english: 'I had been working for five years before I moved to Tokyo.', spanish: 'Yo había estado trabajando cinco años antes de mudarme a Tokio.' },
+      { english: 'Had he been practicing before the audition started?', spanish: '¿Había estado practicando antes de que empezara la audición?' },
+    ],
+    traps: ['Keep the interrupting or later event in Past Simple: “had been waiting when it arrived”.', 'Use Past Perfect Simple (had known, had owned) for non-action verbs.'],
+    relatedTopicIds: ['past-perfect', 'present-perfect-continuous', 'past-continuous'],
+    exercises: [
+      choice('papc-1', 'Complete: When the taxi arrived, we ___ for forty minutes.', ['had been waiting', 'have been waiting', 'were wait'], 0, 'Duration before another past event uses had been + verb-ing.'),
+      order('papc-2', 'Put the words in order.', ['been', 'it', 'raining', 'had'], 'it had been raining', 'Use subject + had + been + verb-ing.'),
+    ],
+  },
+  {
+    id: 'future-perfect-continuous', title: 'Future Perfect Continuous', shortTitle: 'Fut. Perf. Cont.', level: 'B2', category: 'Tense', status: 'ready',
+    overview: 'Use it to measure the total duration an activity will have been happening up to a specific future point.',
+    spanishOverview: 'Úsalo para medir la duración total que una actividad habrá estado ocurriendo hasta un momento futuro.',
+    uses: ['total duration at a future anniversary or milestone', 'ongoing projects evaluated at a future date', 'explaining a future result after continuous effort'],
+    structures: [
+      { label: 'Affirmative', formula: 'Subject + will have been + verb-ing', translation: 'Highlight duration with for + time.', example: 'By June, I will have been teaching for ten years.' },
+      { label: 'Negative', formula: 'Subject + will not have been + verb-ing', translation: 'will not have been = won’t have been.', example: 'He won’t have been living here long by May.' },
+      { label: 'Question', formula: 'Will + subject + have been + verb-ing?', translation: 'Invert will and subject before have been.', example: 'Will they have been driving all night?' },
+    ],
+    examples: [
+      { english: 'By next year, we will have been studying English together for two years.', spanish: 'Para el próximo año, llevaremos dos años estudiando inglés juntos.' },
+      { english: 'At 5:00 p.m., she will have been working for nine straight hours.', spanish: 'A las 5:00 p.m., ella habrá estado trabajando nueve horas seguidas.' },
+      { english: 'How long will you have been living in London by December?', spanish: '¿Cuánto tiempo llevarás viviendo en Londres para diciembre?' },
+    ],
+    traps: ['Use Future Perfect Simple instead if you focus on completed quantity rather than duration.', 'Include both parts of the bridge: will have been + verb-ing.'],
+    relatedTopicIds: ['future-perfect', 'future-continuous', 'present-perfect-continuous'],
+    exercises: [
+      choice('fpc-1', 'Complete: By 2028, she ___ in Singapore for a decade.', ['will have been living', 'will been living', 'has been living'], 0, 'Duration up to a future date requires will have been + verb-ing.'),
+      input('fpc-2', 'Complete: By midnight, they will have ___ driving for six hours.', 'been', ['been'], 'Future Perfect Continuous uses will have + been + verb-ing.'),
+    ],
+  },
 ]
 
 export const tables: GrammarTable[] = [
@@ -327,6 +436,6 @@ export const tenseGrid: Record<string, string> = {
 export const routeByLevel: Array<{ level: Level; title: string; description: string; ids: string[] }> = [
   { level: 'A1', title: 'Core sentence building', description: 'Build clear everyday sentences.', ids: ['pronouns', 'articles', 'there-be', 'present-simple', 'present-continuous', 'past-simple', 'future-simple', 'question-words', 'prepositions', 'countable-quantifiers', 'have-got'] },
   { level: 'A2', title: 'Time, experience & meaning', description: 'Connect ideas across time.', ids: ['past-continuous', 'present-perfect', 'ever-never', 'used-to', 'modals'] },
-  { level: 'B1', title: 'More precise timelines', description: 'Planned next: longer and connected events.', ids: ['future-continuous', 'past-perfect', 'present-perfect-continuous'] },
-  { level: 'B2', title: 'Advanced control', description: 'Planned next: nuanced time and complex patterns.', ids: ['future-perfect', 'past-perfect-continuous', 'future-perfect-continuous'] },
+  { level: 'B1', title: 'More precise timelines', description: 'Connect longer actions and events in order.', ids: ['future-continuous', 'past-perfect', 'present-perfect-continuous'] },
+  { level: 'B2', title: 'Advanced control', description: 'Master nuanced timelines and complex tense combinations.', ids: ['future-perfect', 'past-perfect-continuous', 'future-perfect-continuous'] },
 ]

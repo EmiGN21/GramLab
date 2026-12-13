@@ -45,7 +45,8 @@ import type { CourseProgress, LessonStopId, PracticeStopId, StageId } from './st
 import { expansionStageBackdrops } from './basic-course-expansion'
 import { advancedStageBackdrops } from './advanced-course-expansion'
 import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, packItems } from './pack-inventory'
-import { allItems } from './catalog'
+import { allItems, findItem, tenseGrid } from './catalog'
+import { contentIssues } from './integrity'
 import { MIGUEL_SEQUENCES, getMiguelTip, resolveMiguelFrame } from './miguel-coach-logic'
 import type { MiguelMode, MiguelPoseId } from './miguel-coach-logic'
 import {
@@ -564,11 +565,14 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(eval69.perfect, true)
   })
 
-  it('builds a valid 7-step Profesor Miguel demo tour (with Apuntes & ?demo=1 direct launch) and reversible showcase profile', () => {
-    assert.equal(DEMO_STEPS.length, 7)
+  it('builds a valid 8-step Profesor Miguel demo tour (with Apuntes, Flashcards & ?demo=1 direct launch) and reversible showcase profile', () => {
+    assert.equal(DEMO_STEPS.length, 8)
     const notesStep = DEMO_STEPS.find((step) => step.id === 'notes-guide')
     assert.ok(notesStep, 'Demo tour must include redesigned Apuntes step')
     assert.equal(notesStep.route, '#/topic/pronouns?course=class-1')
+    const flashcardsStep = DEMO_STEPS.find((step) => step.id === 'flashcards')
+    assert.ok(flashcardsStep, 'Demo tour must include interactive Flashcards step')
+    assert.equal(flashcardsStep.route, '#/flashcards')
 
     assert.equal(isDemoLaunchRequested('?demo=1', '#/'), true)
     assert.equal(isDemoLaunchRequested('', '#/?demo=1'), true)
@@ -657,6 +661,19 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
 
     const a2Future = filterLibraryItems(allItems, { level: 'B2', query: 'will', progress: sampleProgress })
     assert.ok(a2Future.some((i) => i.id === 'future-perfect'))
+
+    // Verify all 12 cells in the tense matrix are complete 'ready' topics with structures & interactive exercises
+    const gridIds = Object.values(tenseGrid)
+    assert.equal(gridIds.length, 12)
+    for (const tenseId of gridIds) {
+      const topic = findItem(tenseId)
+      assert.ok(topic, `Missing tense topic ${tenseId}`)
+      assert.equal(topic.status, 'ready', `Tense ${tenseId} should be ready`)
+      assert.ok('structures' in topic && topic.structures.length === 3, `Tense ${tenseId} should have 3 structures`)
+      assert.ok(topic.examples.length >= 3, `Tense ${tenseId} should have 3 bilingual examples`)
+      assert.ok(topic.exercises.length >= 1, `Tense ${tenseId} should have interactive exercise`)
+    }
+    assert.deepEqual(contentIssues, [])
   })
 
   it('provides valid course and high-frequency flashcards, validates custom words, and orders study queues cleanly', () => {

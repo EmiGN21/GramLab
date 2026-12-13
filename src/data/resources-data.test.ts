@@ -53,7 +53,7 @@ test('Resources Backpack — hotspots, verbs, tenses, audiobooks & extras integr
 
     const onlyAaaPut = filterIrregularVerbs('put', 'aaa')
     assert.equal(onlyAaaPut.some((v) => v.id === 'put'), true)
-    assert.equal(filterIrregularVerbs('go', 'aaa').length, 0)
+    assert.equal(filterIrregularVerbs('went', 'aaa').length, 0)
   })
 
   await t.test('every grammar tense row links to an existing catalog topic', () => {
