@@ -168,19 +168,24 @@ function App() {
     setDemoProfileLoaded(true)
   }
 
+  const latestCourseRef = useRef(course)
+  latestCourseRef.current = course
+
   useEffect(() => {
     if (didAutoLaunchDemo.current) return
     if (!isDemoLaunchRequested(window.location.search, window.location.hash)) return
     didAutoLaunchDemo.current = true
-    savedProgressBeforeDemo.current = course
+    savedProgressBeforeDemo.current = latestCourseRef.current
     updateCourse(() => createDemoProfileProgress())
     setDemoProfileLoaded(true)
     setDemoActive(true)
-    setDemoStepIndex(0)
+    const currentHashPath = `#${route.path}`
+    const matchedStep = DEMO_STEPS.findIndex((step) => step.route?.split('?')[0] === currentHashPath)
+    setDemoStepIndex(matchedStep >= 0 ? matchedStep : 0)
     if (route.path === '/') {
       go(DEMO_STEPS[0].route ?? '#/course/stage/nyc-street')
     }
-  }, [course, route.path, updateCourse])
+  }, [route.path, updateCourse])
 
   const demoDock = (
     <DemoShowcaseBar

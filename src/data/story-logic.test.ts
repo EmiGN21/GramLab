@@ -44,7 +44,8 @@ import {
 import type { CourseProgress, LessonStopId, PracticeStopId, StageId } from './story-logic'
 import { expansionStageBackdrops } from './basic-course-expansion'
 import { advancedStageBackdrops } from './advanced-course-expansion'
-import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, packItems } from './pack-inventory'
+import { immersionStageBackdrops } from './immersion-course-expansion'
+import { getPackStats, getUnlockedVerbsCount, isPackItemEarned, masterTensesRows, packItems } from './pack-inventory'
 import { allItems, findItem, tenseGrid } from './catalog'
 import { contentIssues } from './integrity'
 import { MIGUEL_SEQUENCES, getMiguelTip, resolveMiguelFrame } from './miguel-coach-logic'
@@ -109,8 +110,8 @@ function completeStage(progress: CourseProgress, stageId: StageId): CourseProgre
   return next
 }
 
-describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Traveler Pack)', () => {
-  it('defines all 14 geographically ordered cities, 88 stages, and 130+ official embedded YouTube videos', () => {
+describe('GramLab Story Mode — Complete 16-City World (Basic + Advanced + Immersion + Traveler Pack)', () => {
+  it('defines all 16 geographically ordered cities, 96 stages, and 147 unique official embedded YouTube videos', () => {
     assert.deepEqual(
       storyCities.map((c) => c.id),
       [
@@ -128,12 +129,16 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
         'sydney',
         'auckland',
         'singapore',
+        'malta',
+        'hongkong',
       ],
     )
     assert.equal(upcomingWorldCities.length, 0)
-    assert.equal(storyStages.length, 88)
+    assert.equal(storyStages.length, 96)
     assert.equal(stagesForCity('auckland').length, 6)
     assert.equal(stagesForCity('singapore').length, 6)
+    assert.equal(stagesForCity('malta').length, 4)
+    assert.equal(stagesForCity('hongkong').length, 4)
 
     // Verify every single stage & stop is structurally valid and linked cleanly
     for (const stage of storyStages) {
@@ -151,7 +156,7 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
       }
     }
 
-    // Verify all 75 basic classes + all 32 advanced classes + advanced certificate exam exist with valid 11-char IDs
+    // Verify all 75 basic classes + all 32 advanced classes + advanced certificate + Arco III immersion stops exist with unique 11-char IDs
     for (let n = 1; n <= 75; n += 1) {
       assert.ok(isLessonStopId(`class-${n}`), `Missing official basic class-${n}`)
     }
@@ -159,23 +164,34 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
       assert.ok(isLessonStopId(`adv-class-${n}`), `Missing official advanced adv-class-${n}`)
     }
     assert.ok(isLessonStopId('adv-exam-cert'))
+    assert.ok(isLessonStopId('listen-a1-1'))
+    assert.ok(isLessonStopId('story-a1-3'))
+    assert.ok(isLessonStopId('listen-b1-ex'))
+    assert.ok(isLessonStopId('listen-b1-8'))
+    assert.ok(isLessonStopId('audiobook-hp-b1-5'))
     assert.equal(storyLessons['audiobook-hp-c1'].format, 'audiobook')
 
     const lessons = Object.values(storyLessons)
-    assert.ok(lessons.length >= 130, `Expected >= 130 official videos, found ${lessons.length}`)
+    assert.ok(lessons.length >= 147, `Expected >= 147 official videos, found ${lessons.length}`)
+    const seenVideoIds = new Set<string>()
     for (const lesson of lessons) {
       assert.match(lesson.videoId, /^[A-Za-z0-9_-]{11}$/, `Lesson ${lesson.id} must have a valid 11-char YouTube ID`)
+      assert.equal(seenVideoIds.has(lesson.videoId), false, `Duplicate YouTube videoId ${lesson.videoId} on ${lesson.id}`)
+      seenVideoIds.add(lesson.videoId)
     }
   })
 
-  it('allows free exploration across all 14 cities and 88 stages by default', () => {
+  it('allows free exploration across all 16 cities and 96 stages by default', () => {
     const progress = { ...emptyCourse(), started: true }
     for (const city of storyCities) {
       assert.equal(isCityUnlocked(progress, city.id), true)
     }
     assert.equal(isStageUnlocked(progress, 'auckland-ponsonby'), true)
     assert.equal(isStageUnlocked(progress, 'singapore-gardens'), true)
+    assert.equal(isStageUnlocked(progress, 'malta-harbour'), true)
+    assert.equal(isStageUnlocked(progress, 'hongkong-peak'), true)
     assert.equal(isStopUnlocked(progress, 'adv-exam-cert'), true)
+    assert.equal(isStopUnlocked(progress, 'audiobook-hp-b1-5'), true)
   })
 
   it('enforces strict sequential unlocking inside Stage 1 before unlocking Stage 2 when freeExplore is false', () => {
@@ -208,7 +224,7 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(nextCourseStop(progress), 'class-2')
   })
 
-  it('unlocks all 14 cities in exact geographic proximity order when freeExplore is false', () => {
+  it('unlocks all 16 cities in exact geographic proximity order when freeExplore is false', () => {
     let progress = { ...emptyCourse(), started: true, freeExplore: false }
 
     for (let c = 0; c < storyCities.length; c += 1) {
@@ -229,7 +245,8 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     }
 
     assert.equal(isCityCompleted(progress, 'singapore'), true)
-    assert.equal(isStopUnlocked(progress, 'singapore-finale'), true)
+    assert.equal(isCityCompleted(progress, 'hongkong'), true)
+    assert.equal(isStopUnlocked(progress, 'hongkong-finale'), true)
   })
 
   it('progressively fills the Traveler Pack cloth and links every audiobook and grammar notebook to real catalog data', () => {
@@ -305,9 +322,18 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(advancedStageBackdrops['auckland-ponsonby'], 'auckland-ponsonby')
     assert.equal(advancedStageBackdrops['auckland-queen'], 'cozy-town')
     assert.equal(advancedStageBackdrops['singapore-chinatown'], 'urban-murals')
+    assert.equal(immersionStageBackdrops['malta-harbour'], 'malta-valletta')
+    assert.equal(immersionStageBackdrops['hongkong-peak'], 'hongkong-victoria')
+
+    // Duplicate-token 'order' exercises (e.g. two 'I' tokens) must validate cleanly when combined by index
+    const aucklandOrderQ = courseQuestions['adv-p-auckland-eden'][1]
+    assert.equal(aucklandOrderQ.kind, 'order')
+    assert.equal(aucklandOrderQ.options.filter((w) => w === 'I').length, 2)
+    assert.equal(isCourseAnswerCorrect(aucklandOrderQ, aucklandOrderQ.options.join(' ').replace(' I lived', ' lived')), false)
+    assert.equal(isCourseAnswerCorrect(aucklandOrderQ, 'If I lived here, I would hike daily'), true)
   })
 
-  it('tracks practice mistakes for the Cuaderno de Repaso and computes Basic & Master graduation tiers', () => {
+  it('tracks practice mistakes for the Cuaderno de Repaso and computes Basic, Master & Immersion graduation tiers', () => {
     const q1 = courseQuestions['practice-a'][0]
     const q2 = courseQuestions['practice-b'][0]
     let p = emptyCourse()
@@ -337,7 +363,15 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     const singaporeFinal = singaporeStages[singaporeStages.length - 1]
     const masterDone = completeStage(basicDone, singaporeFinal.id)
     assert.equal(getGraduationStatus(masterDone).masterGraduated, true)
+    assert.equal(getGraduationStatus(masterDone).immersionGraduated, false)
     assert.equal(getGraduationStatus(masterDone).tier, 'master-grad')
+
+    // Immersion graduation triggers when Hong Kong final stage completes
+    const hkStages = stagesForCity('hongkong')
+    const hkFinal = hkStages[hkStages.length - 1]
+    const immersionDone = completeStage(masterDone, hkFinal.id)
+    assert.equal(getGraduationStatus(immersionDone).immersionGraduated, true)
+    assert.equal(getGraduationStatus(immersionDone).tier, 'immersion-grad')
   })
 
   it('cycles Profesor Miguel teaching poses cleanly across all welcome, lesson, audiobook, and practice modes', () => {
@@ -592,7 +626,7 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
     assert.equal(demoProfile.homeworks?.['class-69']?.correct, 6)
   })
 
-  it('provides at least 5 distinct foreground environmental animations per ambience across all 88 stages', () => {
+  it('provides at least 5 distinct foreground environmental animations per ambience across all 96 stages', () => {
     for (const ambience of ALL_FOREGROUND_AMBIENCES) {
       const props = getForegroundPropsForAmbience(ambience)
       const distinctKinds = countDistinctForegroundAnimationKinds(ambience)
@@ -673,11 +707,18 @@ describe('GramLab Story Mode — Complete 14-City World (Basic + Advanced + Trav
       assert.ok(topic.examples.length >= 3, `Tense ${tenseId} should have 3 bilingual examples`)
       assert.ok(topic.exercises.length >= 1, `Tense ${tenseId} should have interactive exercise`)
     }
+    assert.equal(masterTensesRows.length, 12)
+    assert.equal(allItems.length, 51)
+    for (const item of allItems) {
+      const hasInteractiveExercise =
+        'exercises' in item ? item.exercises.length >= 1 : Boolean(item.exercise)
+      assert.equal(hasInteractiveExercise, true, `Apunte ${item.id} must have an interactive exercise`)
+    }
     assert.deepEqual(contentIssues, [])
   })
 
   it('provides valid course and high-frequency flashcards, validates custom words, and orders study queues cleanly', () => {
-    assert.ok(courseFlashcards.length >= 45, `Expected >= 45 course flashcards, got ${courseFlashcards.length}`)
+    assert.ok(courseFlashcards.length >= 70, `Expected >= 70 course flashcards, got ${courseFlashcards.length}`)
     assert.ok(commonFlashcards.length >= 45, `Expected >= 45 common flashcards, got ${commonFlashcards.length}`)
 
     const seenIds = new Set<string>()

@@ -1598,7 +1598,7 @@ const advStageSpecs: AdvStageSpec[] = [
     practiceTitle: 'Desafío Maestro C1',
     practiceNpc: 'Miguel',
     practiceRole: 'Profesor guía · Gran Final',
-    practiceGreeting: '¡Lo lograste! 14 ciudades, curso básico y avanzado completos. Último reto:',
+    practiceGreeting: '¡Lo lograste! 14 ciudades del Arco I y II listas. Supera este reto para viajar al Arco III:',
     practiceQuestions: [
       {
         kind: 'choice',
@@ -1626,12 +1626,12 @@ const advStageSpecs: AdvStageSpec[] = [
       },
     ],
     portalId: 'singapore-finale',
-    portalKind: 'Gran Final',
-    portalName: 'Trofeo Mundial GramLab',
-    portalAction: 'Volver al Mapa Mundial',
-    portalTitle: '¡Completaste las 14 Ciudades del Mundo!',
-    portalDetail: 'Has terminado el Curso Básico (75 clases), el Curso Avanzado (32 clases + examen) y los audiolibros. Vuelve al Mapa Mundial para repasar cualquier destino.',
-    nextStageId: 'nyc-street',
+    portalKind: 'Arco III · Inmersión Global',
+    portalName: 'Volar a La Valeta, Malta',
+    portalAction: 'Continuar a Arco III (Malta)',
+    portalTitle: '¡Singapur completado! Viaja a La Valeta, Malta (Arco III)',
+    portalDetail: 'Has terminado el Curso Básico (75 clases) y el Curso Avanzado (32 clases + examen). Continúa con Arco III en Malta y Hong Kong para completar toda la serie de Listening e Historias.',
+    nextStageId: 'malta-harbour',
   },
 ]
 

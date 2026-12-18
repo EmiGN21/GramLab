@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { irregularVerbs } from './verbs'
 import { allItems } from './catalog'
+import { storyLessons } from './story-logic'
 import {
   classifyVerbPattern,
   filterAudiobooks,
@@ -72,12 +73,15 @@ test('Resources Backpack — hotspots, verbs, tenses, audiobooks & extras integr
     )
   })
 
-  await t.test('all 27 official audiobooks & 13 extra videos have valid unique 11-char YouTube IDs', () => {
+  await t.test('all 27 official audiobooks & 13 extra videos have valid unique 11-char YouTube IDs matching active lessons', () => {
+    const activeLessonVideoIds = new Set(Object.values(storyLessons).map((lesson) => lesson.videoId))
+
     assert.equal(miguelAudiobooks.length, 27)
     const audioIds = new Set<string>()
     for (const item of miguelAudiobooks) {
       assert.match(item.youtubeId, /^[A-Za-z0-9_-]{11}$/, `Bad YouTube ID on ${item.id}`)
       assert.equal(audioIds.has(item.youtubeId), false, `Duplicate YouTube ID ${item.youtubeId}`)
+      assert.equal(activeLessonVideoIds.has(item.youtubeId), true, `Audiobook ${item.id} (${item.youtubeId}) not mapped in storyLessons`)
       audioIds.add(item.youtubeId)
     }
     assert.equal(filterAudiobooks('harry-potter').length, 8)
@@ -90,6 +94,7 @@ test('Resources Backpack — hotspots, verbs, tenses, audiobooks & extras integr
     for (const item of miguelExtraVideos) {
       assert.match(item.youtubeId, /^[A-Za-z0-9_-]{11}$/, `Bad extra YouTube ID on ${item.id}`)
       assert.equal(extraIds.has(item.youtubeId), false, `Duplicate extra YouTube ID ${item.youtubeId}`)
+      assert.equal(activeLessonVideoIds.has(item.youtubeId), true, `Extra video ${item.id} (${item.youtubeId}) not mapped in storyLessons`)
       extraIds.add(item.youtubeId)
     }
     assert.equal(filterExtraVideos('music').length, 3)

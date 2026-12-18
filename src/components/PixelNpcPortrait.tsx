@@ -28,6 +28,8 @@ const CITY_LOCAL_NPCS: Record<CityId, Omit<NpcProfile, 'greeting'>> = {
   sydney: { name: 'Noah', role: 'Capitán de ferry en Circular Quay', archetype: 'agent', skin: '#e6b48c', hair: '#6b4423', outfit: '#0369a1', accent: '#fde047' },
   auckland: { name: 'Aroha', role: 'Barista en Ponsonby', archetype: 'barista', skin: '#c68658', hair: '#1a1520', outfit: '#0f766e', accent: '#7ef2d2' },
   singapore: { name: 'Wei', role: 'Curador en Marina Bay', archetype: 'librarian', skin: '#ecc19c', hair: '#181826', outfit: '#4338ca', accent: '#fcd34d' },
+  malta: { name: 'Luca', role: 'Guía del Gran Puerto', archetype: 'guide', skin: '#e8b691', hair: '#2a1d17', outfit: '#b45309', accent: '#38bdf8' },
+  hongkong: { name: 'Mei', role: 'Librera en Tsim Sha Tsui', archetype: 'librarian', skin: '#efd2b5', hair: '#18141e', outfit: '#9d174d', accent: '#fbbf24' },
 }
 
 export function resolveNpcProfile(params: {

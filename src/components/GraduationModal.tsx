@@ -135,7 +135,7 @@ function downloadDiplomaPng({
   })
   ctx.fillStyle = '#c8c0e6'
   ctx.font = '20px sans-serif'
-  ctx.fillText(`Nueva York → Sídney → Singapur · Emitido el ${today}`, 600, 622)
+  ctx.fillText(`Nueva York → Sídney → Singapur → Hong Kong · Emitido el ${today}`, 600, 622)
 
   ctx.fillStyle = '#7ef2d2'
   ctx.font = 'bold 18px monospace'
@@ -176,18 +176,22 @@ export function GraduationModal({
   const avatar = avatarSprites[progress.avatar]
 
   const tierTitle =
-    stats.tier === 'master-grad'
-      ? 'Diploma Maestro A1–C2'
-      : stats.tier === 'basic-grad'
-        ? 'Diploma Curso Básico A1–A2'
-        : 'Pasaporte de Viajero GramLab'
+    stats.tier === 'immersion-grad'
+      ? 'Diploma Global Arco I–III'
+      : stats.tier === 'master-grad'
+        ? 'Diploma Maestro A1–C2'
+        : stats.tier === 'basic-grad'
+          ? 'Diploma Curso Básico A1–A2'
+          : 'Pasaporte de Viajero GramLab'
 
   const tierSubtitle =
-    stats.tier === 'master-grad'
-      ? 'Has recorrido las 14 ciudades anglófonas y completado el Curso Básico y Avanzado.'
-      : stats.tier === 'basic-grad'
-        ? 'Has completado el Arco I desde Nueva York hasta la Ópera de Sídney.'
-        : 'Completa la Ópera de Sídney (Arco I) y Singapur (Arco II) para sellar tus diplomas oficiales.'
+    stats.tier === 'immersion-grad'
+      ? 'Has recorrido las 16 ciudades de Arco I, II y III con todas las clases, exámenes, historias y audiolibros.'
+      : stats.tier === 'master-grad'
+        ? 'Has completado el Curso Básico (12 ciudades) y el Curso Avanzado hasta Singapur.'
+        : stats.tier === 'basic-grad'
+          ? 'Has completado el Arco I desde Nueva York hasta la Ópera de Sídney.'
+          : 'Completa Sídney (Arco I), Singapur (Arco II) y Hong Kong (Arco III) para sellar tus diplomas oficiales.'
 
   return (
     <div
@@ -285,6 +289,16 @@ export function GraduationModal({
               </div>
               <span className="graduation-arc-state">
                 {stats.masterGraduated ? '✓ Sellado' : 'En progreso'}
+              </span>
+            </div>
+
+            <div className={`graduation-arc${stats.immersionGraduated ? ' is-earned' : ''}`}>
+              <div>
+                <strong>Arco III · Inmersión Global (Malta y Hong Kong)</strong>
+                <p>16 sesiones de Listening e Historias A1–B2 + Harry Potter B1–B2 Sesión 5</p>
+              </div>
+              <span className="graduation-arc-state">
+                {stats.immersionGraduated ? '✓ Sellado' : 'En progreso'}
               </span>
             </div>
           </div>

@@ -12,6 +12,13 @@ import {
   advancedStages,
   advancedStops,
 } from './advanced-course-expansion'
+import {
+  immersionCities,
+  immersionLessons,
+  immersionQuestions,
+  immersionStages,
+  immersionStops,
+} from './immersion-course-expansion'
 
 export type CityId =
   | 'nyc'
@@ -28,6 +35,8 @@ export type CityId =
   | 'sydney'
   | 'auckland'
   | 'singapore'
+  | 'malta'
+  | 'hongkong'
 
 export type StageId = string
 
@@ -192,6 +201,7 @@ export const storyCities: StoryCity[] = [
   },
   ...expansionCities,
   ...advancedCities,
+  ...immersionCities,
 ]
 
 export const upcomingWorldCities: UpcomingWorldCity[] = []
@@ -347,6 +357,7 @@ export const storyStages: StoryStage[] = [
   // ===================== CIUDADES 02 A 12 · CURSO BÁSICO COMPLETO (CLASES 9–75) =====================
   ...expansionStages,
   ...advancedStages,
+  ...immersionStages,
 ]
 
 export const storyStops: StoryStop[] = [
@@ -597,6 +608,7 @@ export const storyStops: StoryStop[] = [
 
   ...expansionStops,
   ...advancedStops,
+  ...immersionStops,
 ]
 
 const pronounsRef = { route: '#/topic/pronouns', label: 'Consultar pronombres y posesivos' }
@@ -645,7 +657,7 @@ export const storyLessons: Record<LessonStopId, LessonMeta> = {
     id: 'listening-hp-1', number: 2, badgeLabel: '🎧 Audiolibro · A1–A2', format: 'audiobook', durationLabel: '12:54',
     cityName: 'Nueva York', placeName: 'Club de Lectura · Cafetería',
     title: 'Escucha historias de Harry Potter (Nivel A1–A2)',
-    videoId: 'gY8oQekQbZ4', playlistUrl: LISTENING_PLAYLIST_URL,
+    videoId: 'AG_mt4RrOTg', playlistUrl: LISTENING_PLAYLIST_URL,
     introQuote: 'Entrena tu comprensión auditiva escuchando a Miguel narrar historias adaptadas de Harry Potter a ritmo pausado.',
     topics: [
       ['Paso 1 · Escucha libre', 'Reproduce los primeros 3 minutos sin traducir palabra por palabra; capta la idea general.'],
@@ -724,7 +736,7 @@ export const storyLessons: Record<LessonStopId, LessonMeta> = {
     id: 'listening-hp-2', number: 7, badgeLabel: '🎧 Audiolibro · A1–A2 Pt. 2', format: 'audiobook', durationLabel: '13:40',
     cityName: 'Nueva York', placeName: 'Librería de la Gran Terminal',
     title: 'Practica tu inglés básico con Harry Potter (Pt. 2)',
-    videoId: 'AG_mt4RrOTg', playlistUrl: LISTENING_PLAYLIST_URL,
+    videoId: 'gY8oQekQbZ4', playlistUrl: LISTENING_PLAYLIST_URL,
     introQuote: 'Segunda sesión oficial de listening con Miguel para afinar el oído antes del Examen 1 de Nueva York.',
     topics: [
       ['Escucha activa', 'Identifica preguntas Wh-, artículos a/an/the y rutinas que ya viste en Nueva York.'],
@@ -762,6 +774,7 @@ export const storyLessons: Record<LessonStopId, LessonMeta> = {
   },
   ...expansionLessons,
   ...advancedLessons,
+  ...immersionLessons,
 }
 
 export const courseQuestions: Record<PracticeStopId, StoryQuestion[]> = {
@@ -860,6 +873,7 @@ export const courseQuestions: Record<PracticeStopId, StoryQuestion[]> = {
 
   ...expansionQuestions,
   ...advancedQuestions,
+  ...immersionQuestions,
 }
 
 export const emptyCourse = (): CourseProgress => ({
@@ -1174,7 +1188,7 @@ export function nextCourseStop(progress: CourseProgress): StoryStopId {
       }
     }
   }
-  return 'singapore-finale'
+  return 'hongkong-finale'
 }
 
 export function stopStateInStage(progress: CourseProgress, stopId: StoryStopId): StopVisualState {
@@ -1280,12 +1294,13 @@ export function getPendingMistakes(progress: CourseProgress): MistakeEntry[] {
   return entries
 }
 
-export type GraduationTier = 'traveler' | 'basic-grad' | 'master-grad'
+export type GraduationTier = 'traveler' | 'basic-grad' | 'master-grad' | 'immersion-grad'
 
 export type GraduationStatus = {
   tier: GraduationTier
   basicGraduated: boolean
   masterGraduated: boolean
+  immersionGraduated: boolean
   citiesCompleted: number
   totalCities: number
   stagesCompleted: number
@@ -1339,13 +1354,25 @@ export function getGraduationStatus(progress: CourseProgress): GraduationStatus 
   const masterGraduated =
     allCitiesDone || (singaporeFinalStage ? isStageCompleted(progress, singaporeFinalStage) : false)
 
-  const tier: GraduationTier = masterGraduated ? 'master-grad' : basicGraduated ? 'basic-grad' : 'traveler'
+  const hongkongStages = findCity('hongkong').stages
+  const hongkongFinalStage = hongkongStages[hongkongStages.length - 1]
+  const immersionGraduated =
+    allCitiesDone || (hongkongFinalStage ? isStageCompleted(progress, hongkongFinalStage) : false)
+
+  const tier: GraduationTier = immersionGraduated
+    ? 'immersion-grad'
+    : masterGraduated
+      ? 'master-grad'
+      : basicGraduated
+        ? 'basic-grad'
+        : 'traveler'
   const overallPercent = Math.round((stagesCompleted / Math.max(1, storyStages.length)) * 100)
 
   return {
     tier,
     basicGraduated,
     masterGraduated,
+    immersionGraduated,
     citiesCompleted,
     totalCities: storyCities.length,
     stagesCompleted,

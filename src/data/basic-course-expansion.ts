@@ -37,6 +37,8 @@ export type BackdropKey =
   | 'auckland-ponsonby'
   | 'urban-murals'
   | 'cozy-town'
+  | 'malta-valletta'
+  | 'hongkong-victoria'
 
 const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PL46G4t0fsnaJXK_SfaWdxHThKuvgCOnAZ'
 const LISTENING_PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PL46G4t0fsnaKg8FXKsuij7TSiq8rQV-xt'
@@ -1813,7 +1815,7 @@ const stageSpecs: StageSpec[] = [
       id: 'listening-hp-b1', kind: '🎧 Audiolibro B1–B2', badgeLabel: '🎧 Audiolibro · B1–B2', format: 'audiobook',
       durationLabel: '13:15', placeName: 'Club Harry Potter Londres',
       title: 'Listening: Aprende inglés con Harry Potter (Nivel B1–B2)',
-      videoId: '0Gs3o8P2lsM', playlistUrl: LISTENING_PLAYLIST_URL,
+      videoId: '1hcSQ_ll2bg', playlistUrl: LISTENING_PLAYLIST_URL,
       greeting: '¡Subimos de nivel en Londres! Escucha a Miguel leer Harry Potter nivel B1–B2 para entrenar tu oído intermedio.',
       topics: [
         ['Reto B1–B2', 'Intenta escuchar los primeros 4 minutos sin mirar subtítulos.'],

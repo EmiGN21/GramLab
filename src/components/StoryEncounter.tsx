@@ -245,12 +245,13 @@ function ExerciseInput({
   submit: (answer: string) => void
 }) {
   const [input, setInput] = useState('')
-  const [ordered, setOrdered] = useState<string[]>([])
+  const [ordered, setOrdered] = useState<number[]>([])
   const hasAnswer = answer !== undefined
 
   function handleCheck(event: FormEvent) {
     event.preventDefault()
-    const response = question.kind === 'order' ? ordered.join(' ') : input.trim()
+    const response =
+      question.kind === 'order' ? ordered.map((idx) => question.options[idx]).join(' ') : input.trim()
     if (response && !hasAnswer) submit(response)
   }
 
@@ -287,17 +288,17 @@ function ExerciseInput({
       {question.kind === 'order' ? (
         <>
           <p className="course-answer" aria-live="polite" lang={ordered.length ? 'en' : 'es'}>
-            {ordered.join(' ') || 'Selecciona las palabras en orden.'}
+            {ordered.map((idx) => question.options[idx]).join(' ') || 'Selecciona las palabras en orden.'}
           </p>
           <div className="course-options">
-            {question.options.map((word) => (
+            {question.options.map((word, idx) => (
               <button
-                key={word}
+                key={`${word}-${idx}`}
                 type="button"
                 className="course-option"
                 lang="en"
-                disabled={ordered.includes(word)}
-                onClick={() => setOrdered((words) => [...words, word])}
+                disabled={ordered.includes(idx)}
+                onClick={() => setOrdered((indices) => [...indices, idx])}
               >
                 {word}
               </button>
@@ -306,7 +307,7 @@ function ExerciseInput({
               type="button"
               className="course-secondary"
               disabled={!ordered.length}
-              onClick={() => setOrdered((words) => words.slice(0, -1))}
+              onClick={() => setOrdered((indices) => indices.slice(0, -1))}
             >
               Deshacer
             </button>
@@ -545,13 +546,17 @@ export function PracticeEncounter({
     }))
     if (
       onCelebrateGraduation &&
-      (stop.stageId === 'sydney-opera' || stop.stageId === 'singapore-gardens') &&
+      (stop.stageId === 'sydney-opera' ||
+        stop.stageId === 'singapore-gardens' ||
+        stop.stageId === 'hongkong-peak') &&
       isStageCompleted(nextProgress, stop.stageId)
     ) {
       onCelebrateGraduation(
-        stop.stageId === 'singapore-gardens'
-          ? '¡Graduación Maestra · Singapur Completado!'
-          : '¡Graduación del Curso Básico · Ópera de Sídney!',
+        stop.stageId === 'hongkong-peak'
+          ? '¡Graduación Global · 16 Ciudades Completadas!'
+          : stop.stageId === 'singapore-gardens'
+            ? '¡Graduación Maestra · Singapur Completado!'
+            : '¡Graduación del Curso Básico · Ópera de Sídney!',
       )
     }
   }

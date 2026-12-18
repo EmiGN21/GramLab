@@ -44,6 +44,10 @@ import capetownCityDistrictMap from '../assets/images/map_capetown_district_1795
 import sydneyCityDistrictMap from '../assets/images/map_sydney_district_1795990727784.jpg'
 import aucklandCityDistrictMap from '../assets/images/map_auckland_district_1795997202917.jpg'
 import singaporeCityDistrictMap from '../assets/images/map_singapore_district_1795997205539.jpg'
+import maltaCityDistrictMap from '../assets/images/map_malta_district_1797402465457.jpg'
+import hongkongCityDistrictMap from '../assets/images/map_hongkong_district_1797402465492.jpg'
+import maltaVallettaScene from '../assets/images/scene_malta_valletta_1797402467950.jpg'
+import hongkongVictoriaScene from '../assets/images/scene_hongkong_victoria_1797402467924.jpg'
 
 import worldTravelMap from '../assets/images/map_world_travel_1795978901058.jpg'
 import avatar1 from '../assets/course-night/avatar-1.png'
@@ -60,6 +64,7 @@ import lesson1Art from '../assets/course-pilot/lesson-1.png'
 import { expansionStageBackdrops } from './basic-course-expansion'
 import type { BackdropKey } from './basic-course-expansion'
 import { advancedStageBackdrops } from './advanced-course-expansion'
+import { immersionStageBackdrops } from './immersion-course-expansion'
 import type { AvatarId, CityId, StageId } from './story-logic'
 import type { MiguelPoseId } from './miguel-coach-logic'
 
@@ -91,6 +96,8 @@ const backdropImages: Record<BackdropKey, string> = {
   'auckland-ponsonby': aucklandPonsonbyScene,
   'urban-murals': urbanMuralsScene,
   'cozy-town': cozyTownScene,
+  'malta-valletta': maltaVallettaScene,
+  'hongkong-victoria': hongkongVictoriaScene,
 }
 
 export const stageSceneImages: Record<StageId, string> = {
@@ -100,6 +107,9 @@ export const stageSceneImages: Record<StageId, string> = {
   ),
   ...Object.fromEntries(
     Object.entries(advancedStageBackdrops).map(([stageId, key]) => [stageId, backdropImages[key]]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(immersionStageBackdrops).map(([stageId, key]) => [stageId, backdropImages[key]]),
   ),
 }
 
@@ -118,6 +128,8 @@ export const cityOverworldImages: Record<CityId, string> = {
   sydney: sydneyCityDistrictMap,
   auckland: aucklandCityDistrictMap,
   singapore: singaporeCityDistrictMap,
+  malta: maltaCityDistrictMap,
+  hongkong: hongkongCityDistrictMap,
 }
 
 export const worldTravelMapImage = worldTravelMap

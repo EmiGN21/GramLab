@@ -82,7 +82,7 @@ function Welcome({ go, started, activeStageId, sound, onQuickStart, onStartDemo 
           <p className="course-kicker">Miguel · Tu guía · Modo Historia</p>
           <h2>¡Bienvenido a GramLab!</h2>
           <p>
-            Soy Miguel. Recorre 14 ciudades de habla inglesa con el curso básico y avanzado completos, tareas verificables al final de cada clase, audiolibros de Harry Potter y tu mochila de viaje.
+            Soy Miguel. Recorre 16 ciudades por todo el mundo con el curso básico y avanzado completos, la serie de inmersión e historias en audio, tareas verificables y tu mochila de viaje.
           </p>
           <div className="course-actions">
             <button

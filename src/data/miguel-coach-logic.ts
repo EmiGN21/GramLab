@@ -81,7 +81,7 @@ export const MIGUEL_SEQUENCES: Record<MiguelMode, MiguelSequenceConfig> = {
 
 const MIGUEL_TIPS: Record<MiguelMode, readonly string[]> = {
   welcome: [
-    '¡Hola! Soy Miguel. Vamos a recorrer 14 ciudades practicando inglés real paso a paso.',
+    '¡Hola! Soy Miguel. Vamos a recorrer 16 ciudades practicando inglés real paso a paso.',
     'Cada clase desbloquea cuadernos y apuntes en tu Mochila de GramLab.',
   ],
   lesson: [

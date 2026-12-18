@@ -740,7 +740,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-taylor',
-    youtubeId: 'z4q7M9c2v4s',
+    youtubeId: 'WBc7hPR6aBE',
     title: 'Aprende inglés con Taylor Swift',
     category: 'music',
     categoryLabel: 'Música',
@@ -749,7 +749,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-telenovelas',
-    youtubeId: 'gG2n0Q9F4q0',
+    youtubeId: 'hp_gLpsHJHk',
     title: 'Aprende inglés con Telenovelas',
     category: 'music',
     categoryLabel: 'Escenas',
@@ -758,7 +758,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-speaking',
-    youtubeId: 'eD3mP2c2L9k',
+    youtubeId: 'tMX2Dlwd0xc',
     title: 'Práctica de Speaking · Suelta la lengua en inglés',
     category: 'speaking',
     categoryLabel: 'Speaking',
@@ -767,7 +767,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-errores',
-    youtubeId: '8pN2lR4X3qM',
+    youtubeId: 'jmX-KjECfqA',
     title: 'Errores básicos que debes evitar en inglés',
     category: 'speaking',
     categoryLabel: 'Guía práctica',
@@ -776,7 +776,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-everyday',
-    youtubeId: 'K3q9Z1rT6wA',
+    youtubeId: 'nukSNFV4YxU',
     title: 'Everyday vs. Every day · Diferencia definitiva',
     category: 'speaking',
     categoryLabel: 'Guía práctica',
@@ -785,7 +785,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-ingles-real',
-    youtubeId: 'mR4wQ8L7p2Y',
+    youtubeId: 'u4Lfg5uk9pE',
     title: 'Inglés Real · Cierre del Curso Básico',
     category: 'speaking',
     categoryLabel: 'Gran Final',
@@ -794,7 +794,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-exam-1',
-    youtubeId: 'B5n0s2w4a5A',
+    youtubeId: 'CXNEu4AQspk',
     title: 'Examen 1 · Evaluación de Nueva York (Clases 1 a 8)',
     category: 'exams',
     categoryLabel: 'Examen',
@@ -803,7 +803,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-exam-2',
-    youtubeId: 't0R1s9q3m2I',
+    youtubeId: 'kRQ-8Vf3bEg',
     title: 'Examen 2 · Evaluación de Toronto (Clases 9 a 20)',
     category: 'exams',
     categoryLabel: 'Examen',
@@ -812,7 +812,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-exam-3',
-    youtubeId: '4K7y2b8X1pE',
+    youtubeId: 'ZcWZV7iaROc',
     title: 'Examen 3 · Evaluación de Los Ángeles (Clases 21 a 33)',
     category: 'exams',
     categoryLabel: 'Examen',
@@ -821,7 +821,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-prac-1',
-    youtubeId: 'l2P7m4k9R1s',
+    youtubeId: '2aSsPR1Jemo',
     title: 'Práctica Guiada 1 · San Francisco',
     category: 'exams',
     categoryLabel: 'Práctica',
@@ -830,7 +830,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-prac-2',
-    youtubeId: 'n8V3c6x2Q5w',
+    youtubeId: 'fylwbhuAiuY',
     title: 'Práctica Guiada 2 · San Francisco',
     category: 'exams',
     categoryLabel: 'Práctica',
@@ -839,7 +839,7 @@ export const miguelExtraVideos: MiguelExtraVideo[] = [
   },
   {
     id: 'extra-prac-3',
-    youtubeId: 'p4F9d1s7H8k',
+    youtubeId: 'xG7VsFXPRas',
     title: 'Práctica Guiada 3 · San Francisco',
     category: 'exams',
     categoryLabel: 'Práctica',

@@ -62,9 +62,9 @@ export const DEMO_STEPS: ReadonlyArray<DemoStep> = [
   },
   {
     id: 'world-map',
-    shortLabel: '7. 14 Ciudades',
-    title: 'Mapa Mundial · Curso Básico y Avanzado',
-    pitch: 'Ruta geográfica completa: 12 ciudades de Arco I (Curso Básico hasta Sídney) + 2 ciudades de Arco II (Curso Avanzado hasta Singapur).',
+    shortLabel: '7. 16 Ciudades',
+    title: 'Mapa Mundial · Arco I, II y III',
+    pitch: 'Ruta geográfica completa: 12 ciudades de Arco I (Básico a Sídney), 2 de Arco II (Avanzado hasta Singapur) y 2 de Arco III (Inmersión en Malta y Hong Kong).',
     action: 'route',
     route: '#/course/world',
   },

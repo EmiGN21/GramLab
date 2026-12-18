@@ -179,7 +179,7 @@ function MistakeReviewDrill({
   onResolve: (questionId: string) => void
 }) {
   const [input, setInput] = useState('')
-  const [ordered, setOrdered] = useState<string[]>([])
+  const [ordered, setOrdered] = useState<number[]>([])
   const [feedback, setFeedback] = useState<{ questionId: string; correct: boolean; given: string } | null>(null)
 
   const current = mistakes[0]
@@ -211,7 +211,7 @@ function MistakeReviewDrill({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const response = q.kind === 'order' ? ordered.join(' ') : input.trim()
+    const response = q.kind === 'order' ? ordered.map((idx) => q.options[idx]).join(' ') : input.trim()
     if (response) checkAnswer(response)
   }
 
@@ -244,17 +244,17 @@ function MistakeReviewDrill({
           {q.kind === 'order' ? (
             <>
               <p className="pack-review-ordered" lang={ordered.length ? 'en' : 'es'}>
-                {ordered.join(' ') || 'Toca las palabras en orden:'}
+                {ordered.map((idx) => q.options[idx]).join(' ') || 'Toca las palabras en orden:'}
               </p>
               <div className="pack-review-options">
-                {q.options.map((word) => (
+                {q.options.map((word, idx) => (
                   <button
-                    key={word}
+                    key={`${word}-${idx}`}
                     type="button"
                     className="pack-review-opt"
                     lang="en"
-                    disabled={ordered.includes(word)}
-                    onClick={() => setOrdered((w) => [...w, word])}
+                    disabled={ordered.includes(idx)}
+                    onClick={() => setOrdered((indices) => [...indices, idx])}
                   >
                     {word}
                   </button>
@@ -263,7 +263,7 @@ function MistakeReviewDrill({
                   type="button"
                   className="course-secondary"
                   disabled={!ordered.length}
-                  onClick={() => setOrdered((w) => w.slice(0, -1))}
+                  onClick={() => setOrdered((indices) => indices.slice(0, -1))}
                 >
                   Borrar
                 </button>
@@ -623,6 +623,10 @@ export function TravelerPackModal({
                   <li>
                     <strong>Arco II · Curso Avanzado (Singapur)</strong>
                     <p>{gradStatus.masterGraduated ? '✓ Sello Maestro A1–C2 conseguido.' : 'Completa Gardens by the Bay en Singapur para tu Diploma Maestro.'}</p>
+                  </li>
+                  <li>
+                    <strong>Arco III · Inmersión Global (Hong Kong)</strong>
+                    <p>{gradStatus.immersionGraduated ? '✓ Sello de Inmersión Global conseguido.' : 'Completa Victoria Peak en Hong Kong para sellar tu ruta completa de 16 ciudades.'}</p>
                   </li>
                 </ul>
                 <div className="pack-sheet-actions">

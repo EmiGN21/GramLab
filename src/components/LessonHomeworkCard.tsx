@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   HOMEWORK_CATEGORY_LABELS,
@@ -35,17 +35,25 @@ export function LessonHomeworkCard({
   const [showModels, setShowModels] = useState(false)
   const [showSlides, setShowSlides] = useState(false)
   const [formNotice, setFormNotice] = useState('')
+  const onEvaluationChangeRef = useRef(onEvaluationChange)
+  onEvaluationChangeRef.current = onEvaluationChange
+
+  const savedKey = savedRecord
+    ? `${savedRecord.submittedAt}|${savedRecord.answers.join('\u0000')}`
+    : ''
 
   useEffect(() => {
     const initialAnswers = (homework?.tasks ?? []).map((_, idx) => savedRecord?.answers[idx] ?? '')
     setAnswers(initialAnswers)
     const nextEval = homework && savedRecord ? evaluateHomeworkSubmission(homework, savedRecord.answers) : null
     setEvaluation(nextEval)
+    setExpanded(Boolean(savedRecord))
     setShowModels(false)
     setShowSlides(false)
     setFormNotice('')
-    onEvaluationChange?.(nextEval)
-  }, [homework, lessonId])
+    onEvaluationChangeRef.current?.(nextEval)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homework, lessonId, savedKey])
 
   if (!homework) return null
   const activeHomework = homework
